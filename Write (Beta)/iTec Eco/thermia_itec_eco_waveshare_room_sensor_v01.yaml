@@ -701,9 +701,10 @@ uart:
                     int16_t value) {
 
                   if (source == 3 && slave_id == 0x0A && address == 0xB3C4) {
+                    // Low byte is signed int8_t (-128..+127 C), high byte is 0x00.
                     publish_float_if_changed(
                       id(thermia_room_bus_outdoor_temperature),
-                      float(value),
+                      float(int8_t(uint8_t(value & 0xFF))),
                       0.5f
                     );
                     return;
@@ -719,9 +720,10 @@ uart:
                   }
 
                   if (source == 3 && slave_id == 0x06 && address == 0xAFE0) {
+                    // Low byte is signed int8_t (-128..+127 C), high byte is 0x00.
                     publish_float_if_changed(
                       id(thermia_dcm_outdoor_temperature),
-                      float(value),
+                      float(int8_t(uint8_t(value & 0xFF))),
                       0.5f
                     );
                     return;
