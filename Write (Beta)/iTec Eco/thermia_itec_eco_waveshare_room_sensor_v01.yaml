@@ -1459,11 +1459,108 @@ uart:
                 // These are controller-originated FC16 pages. No response/TX.
                 // =============================================================
 
+                if (slave == 0x0F && start == 0x0410 && count >= 20) {
+                  const int16_t dhw_start = reg_s(0x041D);
+                  const int16_t dhw_time = reg_s(0x041E);
+                  const int16_t topup_interval = reg_s(0x041F);
+                  const int16_t topup_time = reg_s(0x0420);
+                  const int16_t topup_stop = reg_s(0x0421);
+                  const int16_t dhw_sensor_infl_raw = reg_s(0x0422);
+                  const int16_t dhw_econ_infl_raw = reg_s(0x0423);
+
+                  if (dhw_start >= 20 && dhw_start <= 70) {
+                    publish_float_if_changed(id(thermia_dhw_start_setting), float(dhw_start), 0.5f);
+                  }
+                  if (dhw_time >= 0 && dhw_time <= 180) {
+                    publish_float_if_changed(id(thermia_dhw_time_setting), float(dhw_time), 0.5f);
+                  }
+                  if (topup_interval >= 0 && topup_interval <= 365) {
+                    publish_float_if_changed(id(thermia_dhw_topup_interval_setting), float(topup_interval), 0.5f);
+                  }
+                  if (topup_time >= 0 && topup_time <= 72) {
+                    publish_float_if_changed(id(thermia_dhw_topup_time_setting), float(topup_time), 0.5f);
+                  }
+                  if (topup_stop >= 40 && topup_stop <= 85) {
+                    publish_float_if_changed(id(thermia_dhw_topup_stop_setting), float(topup_stop), 0.5f);
+                  }
+                  if (dhw_sensor_infl_raw >= 0 && dhw_sensor_infl_raw <= 20) {
+                    publish_float_if_changed(id(thermia_dhw_sensor_influence_setting), float(5 * dhw_sensor_infl_raw), 0.5f);
+                  }
+                  if (dhw_econ_infl_raw >= 0 && dhw_econ_infl_raw <= 20) {
+                    publish_float_if_changed(id(thermia_dhw_economy_influence_setting), float(5 * dhw_econ_infl_raw), 0.5f);
+                  }
+                }
+
+                if (slave == 0x0F && start == 0x0456 && count >= 12) {
+                  const int16_t aux_max_steps = reg_s(0x0456);
+                  const int16_t aux_start_raw = reg_s(0x0457);
+                  const int16_t aux_start_delay = reg_s(0x0459);
+                  const int16_t freeze_protection = reg_s(0x0461);
+
+                  if (aux_max_steps >= 0 && aux_max_steps <= 5) {
+                    publish_float_if_changed(id(thermia_aux_max_steps_setting), float(aux_max_steps), 0.5f);
+                  }
+                  if (aux_start_raw >= 0 && aux_start_raw <= 100) {
+                    publish_float_if_changed(id(thermia_aux_start_setting), float(-15 * aux_start_raw), 0.5f);
+                  }
+                  if (aux_start_delay >= 0 && aux_start_delay <= 300) {
+                    publish_float_if_changed(id(thermia_aux_start_delay_setting), float(aux_start_delay), 0.5f);
+                  }
+                  if (freeze_protection == 0 || freeze_protection == 1) {
+                    publish_bool_if_changed(id(thermia_freeze_protection_setting), freeze_protection == 1);
+                  }
+                }
+
+                if (slave == 0x0F && start == 0x0492 && count >= 11) {
+                  const int16_t opt_circ_flow = reg_s(0x0492);
+                  const int16_t opt_standby_flow = reg_s(0x0493);
+                  const int16_t opt_heat_max_flow = reg_s(0x0494);
+                  const int16_t opt_heat_min_flow = reg_s(0x0496);
+                  const int16_t opt_dhw_min_flow = reg_s(0x0497);
+                  const int16_t opt_max_dhw = reg_s(0x049A);
+                  const int16_t opt_min_dhw = reg_s(0x049B);
+                  const int16_t opt_circ_delta = reg_s(0x049C);
+
+                  if (opt_circ_flow >= 0 && opt_circ_flow <= 100) {
+                    publish_float_if_changed(id(thermia_optimum_circ_flow_setting), float(opt_circ_flow), 0.5f);
+                  }
+                  if (opt_standby_flow >= 0 && opt_standby_flow <= 100) {
+                    publish_float_if_changed(id(thermia_optimum_standby_flow_setting), float(opt_standby_flow), 0.5f);
+                  }
+                  if (opt_heat_max_flow >= 0 && opt_heat_max_flow <= 100) {
+                    publish_float_if_changed(id(thermia_optimum_heat_max_flow_setting), float(opt_heat_max_flow), 0.5f);
+                  }
+                  if (opt_heat_min_flow >= 0 && opt_heat_min_flow <= 100) {
+                    publish_float_if_changed(id(thermia_optimum_heat_min_flow_setting), float(opt_heat_min_flow), 0.5f);
+                  }
+                  if (opt_dhw_min_flow >= 0 && opt_dhw_min_flow <= 100) {
+                    publish_float_if_changed(id(thermia_optimum_dhw_min_flow_setting), float(opt_dhw_min_flow), 0.5f);
+                  }
+                  if (opt_max_dhw >= 20 && opt_max_dhw <= 80) {
+                    publish_float_if_changed(id(thermia_optimum_max_dhw_setting), float(opt_max_dhw), 0.5f);
+                  }
+                  if (opt_min_dhw >= 20 && opt_min_dhw <= 80) {
+                    publish_float_if_changed(id(thermia_optimum_min_dhw_setting), float(opt_min_dhw), 0.5f);
+                  }
+                  if (opt_circ_delta >= 0 && opt_circ_delta <= 30) {
+                    publish_float_if_changed(id(thermia_optimum_circ_delta_setting), float(opt_circ_delta), 0.5f);
+                  }
+                }
+
                 if (slave == 0x0F && start == 0x042E && count >= 15) {
                   const int16_t enabled = reg_s(0x042E);
                   const int16_t mode = reg_s(0x042F);
+                  const int16_t heating_start_raw = reg_s(0x0431);
+                  const int16_t heating_stop_raw = reg_s(0x0432);
                   const int16_t startup_ht = reg_s(0x0433);
                   const int16_t heating_time = reg_s(0x0434);
+
+                  if (heating_start_raw >= -100 && heating_start_raw <= 100) {
+                    publish_float_if_changed(id(thermia_heating_start_setting), float(-5 * heating_start_raw), 0.5f);
+                  }
+                  if (heating_stop_raw >= -100 && heating_stop_raw <= 100) {
+                    publish_float_if_changed(id(thermia_heating_stop_setting), float(-5 * heating_stop_raw), 0.5f);
+                  }
 
                   if (enabled == 0 || enabled == 1) {
                     id(thermia_dhw_enabled_saved) = (enabled == 1);
@@ -3002,6 +3099,146 @@ sensor:
   # ===========================================================================
 
   - platform: template
+    id: thermia_dhw_start_setting
+    name: "Hot Water Start"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_dhw_time_setting
+    name: "Hot Water Time"
+    unit_of_measurement: "min"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_dhw_topup_interval_setting
+    name: "Hot Water Top-Up Interval"
+    unit_of_measurement: "d"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_dhw_topup_time_setting
+    name: "Hot Water Top-Up Time"
+    unit_of_measurement: "h"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_dhw_topup_stop_setting
+    name: "Hot Water Top-Up Stop"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_dhw_sensor_influence_setting
+    name: "Hot Water Sensor Influence"
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_dhw_economy_influence_setting
+    name: "Hot Water Economy Influence"
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_heating_start_setting
+    name: "Heating Start Degree-Minutes"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_heating_stop_setting
+    name: "Heating Stop Degree-Minutes"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_aux_max_steps_setting
+    name: "Aux Heater Max Steps"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_aux_start_setting
+    name: "Aux Heater Start"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_aux_start_delay_setting
+    name: "Aux Heater Start Delay"
+    unit_of_measurement: "min"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_optimum_circ_flow_setting
+    name: "Optimum Circulation Flow"
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_optimum_standby_flow_setting
+    name: "Optimum Standby Flow"
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_optimum_heat_max_flow_setting
+    name: "Optimum Heating Max Flow"
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_optimum_heat_min_flow_setting
+    name: "Optimum Heating Min Flow"
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_optimum_dhw_min_flow_setting
+    name: "Optimum Hot Water Min Flow"
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_optimum_max_dhw_setting
+    name: "Optimum Max Hot Water"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_optimum_min_dhw_setting
+    name: "Optimum Min Hot Water"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: thermia_optimum_circ_delta_setting
+    name: "Optimum Circulation Delta T"
+    unit_of_measurement: "K"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
     id: thermia_startup_ht_setting
     name: "Startup HT (candidate)"
     unit_of_measurement: "min"
@@ -3088,6 +3325,10 @@ binary_sensor:
   - platform: template
     id: thermia_dhw_enabled_setting
     name: "Hot Water Enabled"
+
+  - platform: template
+    id: thermia_freeze_protection_setting
+    name: "Freeze Protection"
 
   - platform: template
     id: thermia_cooling_enabled_setting
