@@ -62,8 +62,3 @@ Follow [BETA_FEEDBACK.md](BETA_FEEDBACK.md) for the test sequence and report tem
 
 If communication becomes abnormal or a write fails, stop new actions, use ABORT if available, verify the original setting locally and restore the previous known-good firmware or Passive configuration. Do not erase controller/ESP storage merely to upgrade.
 
-## Development information
-
-See [CHANGELOG.md](CHANGELOG.md). The optional [`validation/` directory](Universal%20beta/validation/) contains offline release metadata and checks, not ESPHome target validation. No private approval provider, OEM firmware archive or raw private captures are intended for distribution. A project license does not grant rights to redistribute third-party proprietary material.
-
-The separate [iTec Eco room-sensor beta](../Write%20(Beta)/iTec%20Eco/) is unchanged.
