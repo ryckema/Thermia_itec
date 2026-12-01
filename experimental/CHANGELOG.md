@@ -1,5 +1,19 @@
 # CM930 Universal development history
 
+## 1.0.0 PUBLIC — experimental distribution
+
+**SOURCE / OFFLINE TESTED — PREPARED / NOT RUN** for the public edition.
+
+- Universal modular ESPHome configuration with six model selections and three firmware profiles: Passive, DCM Read Only and Write User.
+- Stable firmware/model/profile metadata, optional Community Test Mode and calendar details where supported.
+- Service profile and installer-write permission excluded; read-only Service refresh retained where qualified.
+- Public recording-based session route only; unknown challenges refused.
+- Private energy and calibration models excluded.
+- Enhanced XTR and Vanilla dashboards with standard tabs and English installation documentation.
+- All 18 model/profile combinations passed the restricted offline resolver. Public ESPHome target compilation, physical communication and live HA rendering remain open.
+
+The private RC1 reference build was live on XTR M 3N / CM930 2.4.2 on 1 December 2026. CURRENT 4/4, Service readback 17/17 and controller-confirmed user and selected Service operations were observed. Those results are development-baseline evidence, not PUBLIC-edition validation. XT and other XTR variants are assumed; other model families remain experimental.
+
 ## 0.1.0-beta.1 — planned, not published as firmware
 
 ### dev012 — beta cleanup
