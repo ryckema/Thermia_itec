@@ -1,0 +1,35 @@
+min_version: 2026.9.0
+name: ${device_name}
+friendly_name: ${friendly_name}
+build_flags:
+- "-Wa,--auto-litpools"
+- "-DTHERMIA_FIRMWARE_PROFILE=0"
+- "-DTHERMIA_MODEL_MASK=${(1 if show_itec_1stgen else 0) + (2 if show_eco else 0) + (4 if show_split else 0) + (8 if show_xt
+  else 0) + (16 if show_xtr else 0) + (32 if show_atec else 0)}"
+- "-DTHERMIA_COMPOSED_MODEL_MASK=1"
+- "-DTHERMIA_HA_MODEL_SELECTED=${1 if show_itec_1stgen or show_eco or show_split or show_xt or show_xtr or show_atec else
+  0}"
+includes:
+- components/thermia_itec/required_model.h
+- components/thermia_itec/native_build_policy.h
+- components/thermia_itec/frame_parser.h
+- components/thermia_itec/model_registry.h
+- components/thermia_itec/model_identity.h
+- components/thermia_itec/model_decoder.h
+- components/thermia_itec/model_geometry.h
+- components/thermia_itec/model_session_evidence.h
+- components/thermia_itec/ordered_startup.h
+- components/thermia_itec/read_lifecycle.h
+- components/thermia_itec/propagated_temperature.h
+- components/thermia_itec/publication.h
+- components/thermia_itec/direct_passive.h
+- components/thermia_itec/passive_performance.h
+- components/thermia_itec/passive_alarms.h
+- components/thermia_itec/shared_core_helpers.h
+- components/thermia_itec/fixed_register_buffers.h
+- components/thermia_itec/read_transaction.h
+- components/thermia_itec/universal_monitor.h
+on_boot:
+- priority: -100
+  then:
+  - output.turn_off: rs485_de_low

@@ -1,0 +1,7 @@
+ssid: !secret wifi_ssid
+password: !secret wifi_password
+power_save_mode: none
+reboot_timeout: 30min
+ap:
+  ssid: "Thermia Fallback Hotspot"
+  password: !secret thermia_fallback_password

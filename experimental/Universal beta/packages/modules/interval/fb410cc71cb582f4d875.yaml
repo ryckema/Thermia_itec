@@ -1,0 +1,55 @@
+- interval: 5s
+  then:
+  - lambda: |-
+      const uint32_t now = millis();
+      auto &monitor = thermia_clean::universal::monitor();
+      auto emit = [](auto *out, float x) {
+        if (x != 0.0f && x != 1.0f) {
+          if (out->has_state()) out->invalidate_state();
+        } else {
+          const bool v = x == 1.0f;
+          if (!out->has_state() || out->state != v) out->publish_state(v);
+        }
+      };
+      if constexpr ((THERMIA_COMPOSED_MODEL_MASK & 16) != 0) {
+        const auto alarms = monitor.alarms(now);
+        emit(id(rc5_alarm_01), alarms.values[0]);
+        emit(id(rc5_alarm_02), alarms.values[1]);
+        emit(id(rc5_alarm_03), alarms.values[2]);
+        emit(id(rc5_alarm_04), alarms.values[3]);
+        emit(id(rc5_alarm_05), alarms.values[4]);
+        emit(id(rc5_alarm_06), alarms.values[5]);
+        emit(id(rc5_alarm_07), alarms.values[6]);
+        emit(id(rc5_alarm_08), alarms.values[7]);
+        emit(id(rc5_alarm_09), alarms.values[8]);
+        emit(id(rc5_alarm_10), alarms.values[9]);
+        emit(id(rc5_alarm_11), alarms.values[10]);
+        emit(id(rc5_alarm_12), alarms.values[11]);
+        emit(id(rc5_alarm_13), alarms.values[12]);
+        emit(id(rc5_alarm_14), alarms.values[13]);
+        emit(id(rc5_alarm_15), alarms.values[14]);
+        emit(id(rc5_alarm_16), alarms.values[15]);
+        emit(id(rc5_alarm_17), alarms.values[16]);
+        emit(id(rc5_alarm_18), alarms.values[17]);
+        emit(id(rc5_alarm_19), alarms.values[18]);
+        emit(id(rc5_alarm_20), alarms.values[19]);
+        emit(id(rc5_alarm_21), alarms.values[20]);
+        emit(id(rc5_alarm_22), alarms.values[21]);
+        emit(id(rc5_alarm_23), alarms.values[22]);
+        emit(id(rc5_alarm_24), alarms.values[23]);
+        emit(id(rc5_alarm_25), alarms.values[24]);
+        emit(id(rc5_alarm_26), alarms.values[25]);
+        emit(id(rc5_alarm_27), alarms.values[26]);
+        emit(id(rc5_alarm_28), alarms.values[27]);
+        emit(id(rc5_alarm_29), alarms.values[28]);
+        emit(id(rc5_alarm_30), alarms.values[29]);
+        emit(id(rc5_alarm_active), alarms.active());
+      }
+      emit(id(rc5_qualified_defrost), monitor.qualified_defrost(now));
+      if constexpr ((THERMIA_COMPOSED_MODEL_MASK & 31) != 0) emit(id(rc2_direct_compressor_running), monitor.direct_value(thermia_clean::universal::DirectPassive::compressor_running,now));
+- interval: 5s
+  then:
+  - lambda: |
+      const auto wall=id(rc5_ha_time).now();
+      thermia_clean::universal::monitor().set_day(wall.is_valid() && wall.year>=2000 && wall.year<=2099 ? uint32_t(wall.year)*10000u+uint32_t(wall.month)*100u+uint32_t(wall.day_of_month):0u);
+      thermia_clean::universal::monitor().expire(millis());

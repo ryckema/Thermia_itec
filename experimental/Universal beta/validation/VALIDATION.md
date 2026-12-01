@@ -1,0 +1,5 @@
+# Public release validation
+
+SOURCE / OFFLINE TESTED. All 18 model/profile selections were reconstructed and checked against the public manifest, including dangling references after removal and 36 normal/test-control visibility cases. Passive has no TX pin. Service profile selection is absent and C++ profile 3 is rejected. Host C++ build policy tests passed for profiles 0, 1, 2 (including read-only wire-boundary checks); the actual XTR owner host harness passed for profile 2 after adapting its host-only umbrella include to omit the removed private energy header. ATEC installer test targets are denied. Both dashboard YAMLs parsed; Enhanced JS/Jinja syntax passed, Vanilla uses built-in cards only. The previously published exact recording route was checked against the public Write User 1.1 source.
+
+Not performed: actual ESPHome schema validation/target compilation, flash, physical public native communication or writes, and HA live dashboard rendering. Internal RC1 results are baseline evidence, not public-edition validation. This is not an independent security or licensing audit.

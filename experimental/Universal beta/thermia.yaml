@@ -1,0 +1,22 @@
+# Thermia Universal C++ Core 1.0.0 PUBLIC
+# ESPHome 2026.9.0. Start with RX-only Passive. Preserve existing identity and wiring.
+substitutions:
+  device_name: "thermia-itec-xtr"
+  friendly_name: "Thermia iTec XTR"
+
+  # passive | dcm_read_only | write_user
+  firmware_profile: "passive"
+  # itec | eco | split | xt | xtr | atec
+  heatpump_model: "xtr"
+
+  show_duplicate_entities: false
+  show_advanced_diagnostics: false
+  show_optional_hydraulics: false
+  show_test_controls: false
+
+  uart_tx_pin: GPIO17
+  uart_rx_pin: GPIO18
+  rs485_de_pin: GPIO21
+
+packages:
+  thermia: !include packages/profiles/${heatpump_model}/${firmware_profile}.yaml

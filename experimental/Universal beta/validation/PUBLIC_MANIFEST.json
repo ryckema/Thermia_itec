@@ -1,0 +1,186 @@
+{
+  "version": "1.0.0",
+  "edition": "PUBLIC",
+  "status": "SOURCE / OFFLINE TESTED",
+  "experiment_status": "PREPARED / NOT RUN",
+  "baseline": "Internal Core 1.0 FINAL (private source retained)",
+  "public_recording_reference": "ryckema/Thermia_itec Write User 1.1, blob 850212bb9a9f4751b83bb9b1986c3c6b546e343b; previously published single exact match, unknown rejected",
+  "profiles": [
+    "passive",
+    "dcm_read_only",
+    "write_user"
+  ],
+  "models": [
+    "itec",
+    "eco",
+    "split",
+    "xt",
+    "xtr",
+    "atec"
+  ],
+  "profile_combinations": [
+    {
+      "model": "itec",
+      "firmware_profile": "passive",
+      "source_id": "45e5fa373938e116",
+      "canonical_merged_sha256": "3f47716957aa6279494fa3aff65ddbb68b52b13a9bf47cd14c3596bc46504cef",
+      "module_count": 15,
+      "removed_entities": 4
+    },
+    {
+      "model": "itec",
+      "firmware_profile": "dcm_read_only",
+      "source_id": "592dd25973dc1621",
+      "canonical_merged_sha256": "172aabaafbc9ef75045cfec9c3433495d9a9bae4b3aa846e93903ee894971199",
+      "module_count": 22,
+      "removed_entities": 90
+    },
+    {
+      "model": "itec",
+      "firmware_profile": "write_user",
+      "source_id": "fda06f6b0abceb08",
+      "canonical_merged_sha256": "d998085ed042c176957aab9edca1e4895f2cd35868a86dcec00c25293206a61f",
+      "module_count": 22,
+      "removed_entities": 90
+    },
+    {
+      "model": "eco",
+      "firmware_profile": "passive",
+      "source_id": "04f9fed1029f3e6f",
+      "canonical_merged_sha256": "a2aaec75417dfec72c7566e61bceeb097a669399c0914471a10fb14fbb536bd2",
+      "module_count": 15,
+      "removed_entities": 4
+    },
+    {
+      "model": "eco",
+      "firmware_profile": "dcm_read_only",
+      "source_id": "f1746ea562e091dd",
+      "canonical_merged_sha256": "68ffe9772302161db8063f4424047ebf966d57f9cc2b0f296e7c8aeef42ddca9",
+      "module_count": 22,
+      "removed_entities": 90
+    },
+    {
+      "model": "eco",
+      "firmware_profile": "write_user",
+      "source_id": "5f0bb66665dded61",
+      "canonical_merged_sha256": "d41375bb74219003d40562087761fb2bb9f6b8579610687174585aa3d25ec733",
+      "module_count": 22,
+      "removed_entities": 90
+    },
+    {
+      "model": "split",
+      "firmware_profile": "passive",
+      "source_id": "296d014acd971966",
+      "canonical_merged_sha256": "b8d166fb64170e8269b1cb9061b1570e24e4900162b39bf64e31c50e975b9366",
+      "module_count": 15,
+      "removed_entities": 4
+    },
+    {
+      "model": "split",
+      "firmware_profile": "dcm_read_only",
+      "source_id": "eb63432b587c0e8c",
+      "canonical_merged_sha256": "1d09b21b29b884b9ef862020cacf3c629a990a403a0158b635fbb9fbee075568",
+      "module_count": 22,
+      "removed_entities": 90
+    },
+    {
+      "model": "split",
+      "firmware_profile": "write_user",
+      "source_id": "ab81b9923407887d",
+      "canonical_merged_sha256": "6870ec870341627bfb0f2b21b2014a17d5b072a0e81692701e682fd480b731e5",
+      "module_count": 22,
+      "removed_entities": 90
+    },
+    {
+      "model": "xt",
+      "firmware_profile": "passive",
+      "source_id": "45b8bd7479d6543d",
+      "canonical_merged_sha256": "2c1b3d869f79d76abadacdf199e3f078057c27a8f738c70e51a99837b4e459fe",
+      "module_count": 15,
+      "removed_entities": 4
+    },
+    {
+      "model": "xt",
+      "firmware_profile": "dcm_read_only",
+      "source_id": "66698168e59cf303",
+      "canonical_merged_sha256": "5730776de8d0f821070199d77d255484c2134eca80ae667bb56cc67690198eeb",
+      "module_count": 22,
+      "removed_entities": 90
+    },
+    {
+      "model": "xt",
+      "firmware_profile": "write_user",
+      "source_id": "86ef73f73395d4c4",
+      "canonical_merged_sha256": "df5d8d771ec5f22f456d3d176e3ea4e92a28aa0e1769882f618fec3f99689f09",
+      "module_count": 22,
+      "removed_entities": 90
+    },
+    {
+      "model": "xtr",
+      "firmware_profile": "passive",
+      "source_id": "e10a2c1ec2de5cdc",
+      "canonical_merged_sha256": "5cb8f8676a99c1140c78c18eaa4666b71cdc07487523b332d3d67d73dd2773d2",
+      "module_count": 15,
+      "removed_entities": 4
+    },
+    {
+      "model": "xtr",
+      "firmware_profile": "dcm_read_only",
+      "source_id": "e0fef9c414e2192d",
+      "canonical_merged_sha256": "1eef007f5b633998b92268b2ad16074f14a9b5c8322e7c4bf4304fa1c75506b4",
+      "module_count": 22,
+      "removed_entities": 93
+    },
+    {
+      "model": "xtr",
+      "firmware_profile": "write_user",
+      "source_id": "df37ac582f1f90ec",
+      "canonical_merged_sha256": "5244e5d3fc22c140c4f8b3cf03fbb77be5cbd4aa17eb99ddfac0fac4c086904c",
+      "module_count": 22,
+      "removed_entities": 93
+    },
+    {
+      "model": "atec",
+      "firmware_profile": "passive",
+      "source_id": "ccd2cc189ee5a604",
+      "canonical_merged_sha256": "acef895dd8902a74836e5d4d0d8b5b9808eb64db9afcee6876f254ebdc115e66",
+      "module_count": 15,
+      "removed_entities": 4
+    },
+    {
+      "model": "atec",
+      "firmware_profile": "dcm_read_only",
+      "source_id": "e8d2b4d3f8fc5619",
+      "canonical_merged_sha256": "616928be7d72822e77a523e9d2766f1950efa4f04544dba58b1a4cf025cca31c",
+      "module_count": 22,
+      "removed_entities": 90
+    },
+    {
+      "model": "atec",
+      "firmware_profile": "write_user",
+      "source_id": "8cf4700e69a933a6",
+      "canonical_merged_sha256": "b154d580b3d8a4530a102399c831e95ace117a06e6780af3d2fa4084b6a3e154",
+      "module_count": 22,
+      "removed_entities": 90
+    }
+  ],
+  "module_count": 98,
+  "private_energy_removed": true,
+  "private_approval_disabled": true,
+  "target_compiled": false,
+  "live": false,
+  "visibility_checks": 36,
+  "host_policy_tests": {
+    "profiles_0_1_2": "PASS",
+    "profile_3_compile": "EXPECTED REJECTION",
+    "xtr_actual_owner_profile_2": "PASS (adapted host-only umbrella; private energy include removed)"
+  },
+  "dashboard_checks": {
+    "views_each": 6,
+    "enhanced_js_syntax": 24,
+    "enhanced_jinja_syntax": 61,
+    "vanilla_custom_cards": 0,
+    "ha_live_render": false
+  },
+  "atec_installer_tests": "disabled and removed from select options"
+}

@@ -1,0 +1,3 @@
+encryption:
+  key: !secret thermia_api_encryption_key
+reboot_timeout: 0s

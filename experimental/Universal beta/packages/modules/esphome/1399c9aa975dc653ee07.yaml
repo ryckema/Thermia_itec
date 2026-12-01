@@ -1,0 +1,130 @@
+min_version: 2026.9.0
+build_flags:
+- "-Wa,--auto-litpools"
+- "-DTHERMIA_FIRMWARE_PROFILE=1"
+- "-DTHERMIA_RUNTIME_PROTOCOL_TRACE=${1 if (show_runtime_protocol_trace | string | lower) == 'true' else 0}"
+- "-DTHERMIA_MODEL_MASK=${(1 if show_itec_1stgen else 0) + (2 if show_eco else 0) + (4 if show_split else 0) + (8 if show_xt
+  else 0) + (16 if show_xtr else 0) + (32 if show_atec else 0)}"
+- "-DTHERMIA_COMPOSED_MODEL_MASK=16"
+- "-DTHERMIA_HA_MODEL_SELECTED=${1 if show_itec_1stgen or show_eco or show_split or show_xt or show_xtr or show_atec else
+  0}"
+includes:
+- components/thermia_itec/required_model.h
+- components/thermia_itec/model_build.h
+- components/thermia_itec/model_targets_xtr.h
+- components/thermia_itec/model_registry.h
+- components/thermia_itec/model_geometry.h
+- components/thermia_itec/read_lifecycle.h
+- components/thermia_itec/read_transaction.h
+- components/thermia_itec/ordered_startup.h
+- components/thermia_itec/native_build_policy.h
+- components/thermia_itec/universal_user_controls.h
+- components/thermia_itec/bindings.h
+- components/thermia_itec/common.h
+- components/thermia_itec/fixed_register_buffers.h
+- components/thermia_itec/initializers.h
+- components/thermia_itec/model_identity.h
+- components/thermia_itec/parameter_registry.h
+- components/thermia_itec/publication.h
+- components/thermia_itec/pure_initializers.h
+- components/thermia_itec/runtime_state.h
+- components/thermia_itec/migration_runtime.h
+- components/thermia_itec/migration_registers.h
+- components/thermia_itec/migration_helpers.h
+- components/thermia_itec/service_adapter.h
+- components/thermia_itec/migration_service.h
+- components/thermia_itec/controls.h
+- components/thermia_itec/service_controls.h
+- components/thermia_itec/service_engine.h
+- components/thermia_itec/service_scheduler.h
+- components/thermia_itec/status.h
+- components/thermia_itec/shared_core_helpers.h
+- components/thermia_itec/universal_rc3_native_policy.h
+- components/thermia_itec/frame_parser.h
+- components/thermia_itec/native_session_engine.h
+- components/thermia_itec/universal_native_engine.h
+- components/thermia_itec/legacy_session_observer.h
+- components/thermia_itec/legacy_session_watchdog.h
+- components/thermia_itec/native_lifecycle_coordinator.h
+- components/thermia_itec/legacy_semantic_readback.h
+- components/thermia_itec/legacy_fc03_body.h
+- components/thermia_itec/legacy_fc03_service_migration.h
+- components/thermia_itec/legacy_fc16_body.h
+- components/thermia_itec/legacy_fc16_service_migration.h
+- components/thermia_itec/legacy_fc16_ack_body.h
+- components/thermia_itec/legacy_fc16_ack_migration.h
+- components/thermia_itec/legacy_recovery_body.h
+- components/thermia_itec/legacy_recovery_migration.h
+- components/thermia_itec/legacy_refresh_body.h
+- components/thermia_itec/legacy_refresh_service_migration.h
+- components/thermia_itec/session_policy.h
+- components/thermia_itec/rs485_owner_io.h
+- components/thermia_itec/legacy_owner_body.h
+- components/thermia_itec/legacy_owner_service_migration.h
+name: ${device_name}
+friendly_name: ${friendly_name}
+on_boot:
+- priority: -100
+  then:
+  - delay: 1s
+  - lambda: |-
+      // WU11: first installation or migration starts with automatic clock correction OFF.
+      // Subsequent reboots preserve only the user's explicit opt-in.
+      if(!id(wu11_clock_opt_in_initialized)) {
+        id(svcclk_auto_sync_enable).turn_off();
+        id(wu11_clock_opt_in_initialized)=true;
+        id(svcclk_daily_last_check_epoch)=0u;
+      }
+      // Restore cached settings only after this device has previously
+      // observed a genuine Thermia 0x0F FC10 03E8..03F5 frame.
+      if (id(thermia_settings_cache_valid) && !::thermia_clean::native_engine::LifecycleCoordinator::foreign_context(${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route,id(cm930u_saved_profile),::thermia_clean::migration_runtime::runtime().universal.cm930u_pending_start)) {
+        id(thermia_heating_curve)->publish_state(id(thermia_heating_curve_saved));
+        id(thermia_heating_min)->publish_state(id(thermia_heating_min_saved));
+        id(thermia_heating_max)->publish_state(id(thermia_heating_max_saved));
+        id(thermia_curve_plus5)->publish_state(id(thermia_curve_plus5_saved));
+        id(thermia_curve_zero)->publish_state(id(thermia_curve_zero_saved));
+        id(thermia_curve_minus5)->publish_state(id(thermia_curve_minus5_saved));
+        id(thermia_heating_stop)->publish_state(id(thermia_heating_stop_saved));
+        id(thermia_reduced_temperature)->publish_state(id(thermia_reduced_temperature_saved));
+        id(thermia_room_factor)->publish_state(id(thermia_room_factor_saved));
+        id(thermia_room_setpoint_mirror)->publish_state(id(thermia_room_setpoint_mirror_saved));
+
+        ESP_LOGI(
+          "thermia_persist",
+          "Restored validated settings cache: curve=%.0f min=%.0f max=%.0f corr=[%.0f,%.0f,%.0f] stop=%.0f reduced=%.0f room_factor=%.0f room_setpoint=%.0f",
+          id(thermia_heating_curve_saved),
+          id(thermia_heating_min_saved),
+          id(thermia_heating_max_saved),
+          id(thermia_curve_plus5_saved),
+          id(thermia_curve_zero_saved),
+          id(thermia_curve_minus5_saved),
+          id(thermia_heating_stop_saved),
+          id(thermia_reduced_temperature_saved),
+          id(thermia_room_factor_saved),
+          id(thermia_room_setpoint_mirror_saved)
+        );
+      } else {
+        ESP_LOGI(
+          "thermia_persist",
+          "No applicable restored settings cache; waiting for controller observation."
+        );
+      }
+- priority: -200
+  then:
+  - lambda: |-
+      // C5BN: ESP boot alone is never proof of a controller restart.
+      // RX_ONLY until the existing watchdog observes a real >=5s
+      // total bus outage AFTER this ESP has observed controller 0x02.
+      // Recovery will reuse the proven C5AR R1/FC16 UART-owner path.
+      id(waveshare_rs485_direction).turn_off();
+      ::thermia_clean::migration_runtime::runtime().session.write_active=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_stage=99;
+      ::thermia_clean::migration_runtime::runtime().session.c5_oem_internal_acceptance=0u;
+      ::thermia_clean::migration_runtime::runtime().session.c5_oem_accepted_fc16_start=0u;
+      id(thermia_write_active)->publish_state(false);
+      id(thermia_write_status)->publish_state("DEV032 / BOOT RX ONLY / PERMANENT QUALIFIED OFFER WATCH / DE LOW");
+      ::thermia_clean::migration_runtime::runtime().session.svc16_auto_cold_armed=::thermia_clean::native_engine::LifecycleCoordinator::legacy_admitted(::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict,${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route,::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched); // U010: restored installation authorization; no inherited session.
+      (void)0; // compatibility global, no button or 10-minute expiry.
+      id(svc16_auto_cold_status)->publish_state(::thermia_clean::migration_runtime::runtime().session.svc16_auto_cold_armed ? "AUTO READY / qualified controller offer only / DE LOW" : "DISCOVERY / native entry disabled / DE LOW");
+      ESP_LOGW("thermia_write","[U011] BOOT_PROFILE nativeAllowed=%u saved=%u NO_TX DE_LOW",unsigned(::thermia_clean::migration_runtime::runtime().session.svc16_auto_cold_armed),unsigned(id(cm930u_install_profile)));
+      ESP_LOGE("thermia_write","\033[38;5;130m[C5BN] BOOT RX_ONLY / WATCH VALID CONTROLLER-0x02 THEN >=5s COMPLETE BUS LOSS / DE_LOW NO_TX\033[0m");

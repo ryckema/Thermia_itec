@@ -1,0 +1,253 @@
+- platform: template
+  id: rc5_alarm_01
+  name: "Alarms | Auxiliary Heater Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_02
+  name: "Alarms | Condenser Pump Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_03
+  name: "Alarms | System Circulation Pump Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_04
+  name: "Alarms | Circulation Pump Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_05
+  name: "Alarms | Outdoor Temperature Sensor Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_06
+  name: "Alarms | Tank Sensor Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_07
+  name: "Alarms | Supply Temperature Sensor Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_08
+  name: "Alarms | System Supply Sensor Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_09
+  name: "Alarms | Return Temperature Sensor Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_10
+  name: "Alarms | Four-Way Valve Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_11
+  name: "Alarms | Buffer Tank Sensor Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_12
+  name: "Alarms | Hot Water Sensor Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_13
+  name: "Alarms | Hot Water Top Sensor Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_14
+  name: "Alarms | Condenser Inlet Sensor Fault (Split)"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_15
+  name: "Alarms | Condenser Outlet Sensor Fault (Split)"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_16
+  name: "Alarms | Refrigerant 1 Sensor Fault (Split)"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_17
+  name: "Alarms | Outdoor Compressor Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_18
+  name: "Alarms | Outdoor Unit Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_19
+  name: "Alarms | Outdoor Communication Kit Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_20
+  name: "Alarms | Room Sensor Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_21
+  name: "Alarms | Unsupported HUB Card Version"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_22
+  name: "Alarms | Distribution Circuit 1 Sensor Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_23
+  name: "Alarms | Distribution Circuit 2 Sensor Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_24
+  name: "Alarms | Pool Sensor Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_25
+  name: "Alarms | Unsupported Outdoor Unit"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_26
+  name: "Alarms | Indoor HUB Communication Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_27
+  name: "Alarms | Communication Kit Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_28
+  name: "Alarms | Expansion Card Communication Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_29
+  name: "Alarms | Internet Gateway Communication Fault"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_30
+  name: "Alarms | Outdoor Compressor Down"
+  device_class: problem
+  internal: ${not show_xtr}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: rc5_alarm_active
+  name: "Alarms | Mapped Alarm Active"
+  device_class: problem
+  internal: ${not show_xtr}
+- platform: template
+  id: rc5_qualified_defrost
+  name: "Operation | Defrost Active"
+  device_class: running
+- platform: template
+  id: rc2_direct_compressor_running
+  name: "Compressor | Running"
+  device_class: running
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  disabled_by_default: false
+- platform: template
+  id: core098_cm930u_value_dhw_enabled
+  name: "Hot Water | Enabled"
+  internal: false
+- platform: template
+  id: core098_cm930u_value_cooling
+  name: "Cooling | Enabled"
+  internal: false
+- platform: template
+  id: core098_cm930u_value_heat_active
+  name: "Operation | Heating Active"
+  internal: false
+  device_class: running
+- platform: template
+  id: core098_cm930u_value_dhw_active
+  name: "Operation | Hot Water Active"
+  internal: false
+  device_class: running
+- platform: template
+  id: core098_cm930u_value_defrost_building
+  name: "Operation | Defrost From Heating"
+  internal: false
+  device_class: running
+- platform: template
+  id: core098_cm930u_value_defrost_dhw
+  name: "Operation | Defrost From Hot Water"
+  internal: false
+  device_class: running

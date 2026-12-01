@@ -1,0 +1,32 @@
+# Core 1.0.0 PUBLIC — split / passive
+substitutions:
+  show_itec_1stgen: false
+  show_eco: false
+  show_split: true
+  show_xt: false
+  show_xtr: false
+  show_atec: false
+  cm930_panel_version_hint: '0'
+  show_calendar_details: true
+  show_service_details: false
+  show_unqualified_service_controls: false
+  show_experimental_controls: ${show_test_controls}
+  show_energy_simple: false
+  show_energy_advanced: false
+  show_calibration: false
+  show_runtime_protocol_trace: false
+esphome: !include ../../modules/esphome/7131c89ab3be4ea7427b.yaml
+esp32: !include ../../modules/esp32/5fd9582ca9ef2cdd28e4.yaml
+wifi: !include ../../modules/wifi/d5479bc76296bcf2f9db.yaml
+api: !include ../../modules/api/d56820bcb15fd15fc460.yaml
+ota: !include ../../modules/ota/e7dafea668e65f087400.yaml
+logger: !include ../../modules/logger/cce411e5c08f328215f7.yaml
+output: !include ../../modules/output/76078cf465c2b0265d96.yaml
+uart: !include ../../modules/uart/3668f2c590f89607edd8.yaml
+time: !include ../../modules/time/882c2497eeef7aba0e1a.yaml
+preferences: !include ../../modules/preferences/18d6364a2f9bf4c65557.yaml
+globals: !include ../../modules/globals/37517e5f3dc66819f61f.yaml
+interval: !include ../../modules/interval/fb410cc71cb582f4d875.yaml
+sensor: !include ../../modules/sensor/502b91020a87302858de.yaml
+text_sensor: !include ../../modules/text_sensor/b9e3fc7c2a6884bf7940.yaml
+binary_sensor: !include ../../modules/binary_sensor/951f75121e7176c4f95a.yaml

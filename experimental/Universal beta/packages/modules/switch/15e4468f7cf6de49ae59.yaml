@@ -1,0 +1,649 @@
+- platform: template
+  id: svc58_topology_permission
+  internal: true
+  name: "Configuration | Service | Installation Topology (Blocked)"
+  entity_category: config
+  icon: mdi:alert-octagon-outline
+  disabled_by_default: true
+  optimistic: false
+  restore_mode: ALWAYS_OFF
+  turn_on_action:
+  - lambda: |-
+      id(svc58_topology_permission).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(svc58_topology_permission).publish_state(false);
+- platform: template
+  id: svc36_stop_trial_enable
+  internal: true
+  name: "Configuration | Service | Enable Service Writes"
+  entity_category: config
+  icon: mdi:flask-outline
+  disabled_by_default: false
+  optimistic: false
+  restore_mode: ALWAYS_OFF
+  turn_on_action:
+  - lambda: |-
+      id(svc36_stop_trial_enable).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(svc36_stop_trial_enable).publish_state(false);
+- platform: template
+  id: svc48_cool_room_service_control
+  internal: true
+  name: "Configuration | Service | Cooling Room Sensor"
+  entity_category: config
+  icon: mdi:home-thermometer-outline
+  optimistic: false
+  restore_mode: ALWAYS_OFF
+  lambda: |-
+    if (!(::thermia_clean::migration_service::qualified(::thermia_clean::migration_runtime::runtime().session.write_arm_ms,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_code,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version,::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict,::thermia_clean::native_engine::LifecycleCoordinator::alternate_selected(${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route)))) return {};
+    auto& runtime_view=::thermia_clean::migration_service::shared_runtime_view();
+    static thermia_clean::Bindings_svc48_cool_room_read bindings{
+      runtime_view, id(thermia_bus_healthy)
+    };
+    return thermia_clean::svc48_cool_room_read(bindings);
+  turn_on_action:
+  - lambda: |-
+      id(svc48_cool_room_service_control).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(svc48_cool_room_service_control).publish_state(false);
+- platform: template
+  id: svc54_compressor_stop_service_control
+  internal: true
+  name: "Configuration | Service | Defrost Compressor Stop"
+  entity_category: config
+  icon: mdi:snowflake
+  optimistic: false
+  restore_mode: ALWAYS_OFF
+  lambda: |-
+    if (!(::thermia_clean::migration_service::qualified(::thermia_clean::migration_runtime::runtime().session.write_arm_ms,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_code,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version,::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict,::thermia_clean::native_engine::LifecycleCoordinator::alternate_selected(${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route)))) return {};
+    auto& runtime_view=::thermia_clean::migration_service::shared_runtime_view();
+    static thermia_clean::Bindings_svc48_cool_room_read bindings{
+      runtime_view, id(thermia_bus_healthy)
+    };
+    return thermia_clean::svc54_compressor_stop_read(bindings);
+  turn_on_action:
+  - lambda: |-
+      id(svc54_compressor_stop_service_control).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(svc54_compressor_stop_service_control).publish_state(false);
+- platform: template
+  id: svc54_dhw_priority_service_control
+  internal: true
+  name: "Configuration | Service | Defrost Hot Water Energy Priority"
+  entity_category: config
+  icon: mdi:water-boiler
+  optimistic: false
+  restore_mode: ALWAYS_OFF
+  lambda: |-
+    if (!(::thermia_clean::migration_service::qualified(::thermia_clean::migration_runtime::runtime().session.write_arm_ms,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_code,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version,::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict,::thermia_clean::native_engine::LifecycleCoordinator::alternate_selected(${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route)))) return {};
+    auto& runtime_view=::thermia_clean::migration_service::shared_runtime_view();
+    static thermia_clean::Bindings_svc48_cool_room_read bindings{
+      runtime_view, id(thermia_bus_healthy)
+    };
+    return thermia_clean::svc54_dhw_priority_read(bindings);
+  turn_on_action:
+  - lambda: |-
+      id(svc54_dhw_priority_service_control).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(svc54_dhw_priority_service_control).publish_state(false);
+- platform: template
+  id: svc55_freeze
+  internal: true
+  name: "Configuration | Service | Auxiliary Heating Freeze Protection"
+  entity_category: config
+  icon: mdi:snowflake
+  optimistic: false
+  restore_mode: ALWAYS_OFF
+  lambda: |-
+    if (!(::thermia_clean::migration_service::qualified(::thermia_clean::migration_runtime::runtime().session.write_arm_ms,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_code,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version,::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict,::thermia_clean::native_engine::LifecycleCoordinator::alternate_selected(${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route)))) return {};
+    auto& runtime_view=::thermia_clean::migration_service::shared_runtime_view();
+    static thermia_clean::Bindings_svc48_cool_room_read bindings{
+      runtime_view, id(thermia_bus_healthy)
+    };
+    return thermia_clean::svc55_freeze_read(bindings);
+  turn_on_action:
+  - lambda: |-
+      id(svc55_freeze).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(svc55_freeze).publish_state(false);
+- platform: template
+  id: svc28_refresh_enable
+  internal: ${cm930_hide_legacy_controls}
+  name: "Configuration | Enable Extended Automatic Parameter Refresh"
+  entity_category: config
+  icon: mdi:database-sync
+  optimistic: true
+  restore_mode: RESTORE_DEFAULT_ON
+  turn_on_action:
+  - lambda: |-
+      // Dev034: all twelve locally observed scoped read pages; enabled by default.
+      ::thermia_clean::migration_registers::refresh().svc28_failed=0u;
+      ::thermia_clean::read_lifecycle::service_refresh_policy().reset();
+      ESP_LOGW("svc28", "EXTENDED_REFRESH_ENABLED / all 12 scoped pages / one outstanding / no setting writes");
+  turn_off_action:
+  - lambda: |-
+      // Cancel only our own unsent intent. A sent request may finish its ACK.
+      if(::thermia_clean::migration_registers::refresh().svc28_index<12u && ::thermia_clean::migration_registers::refresh().svc28_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+         ::thermia_clean::migration_registers::refresh().native_app_times[1]==::thermia_clean::migration_registers::refresh().svc28_arm_ms && !::thermia_clean::migration_registers::refresh().native_app_flags[0] &&
+         ::thermia_clean::migration_registers::refresh().native_app_masks[0]==(uint64_t(1)<<::thermia_clean::migration_registers::refresh().svc28_ledger_index)) {
+        ::thermia_clean::migration_registers::app_transition(9u /* CANCEL_UNSENT_SERVICE */,0u,0u,0u,::thermia_clean::migration_registers::refresh().native_app_masks,::thermia_clean::migration_registers::refresh().native_app_times,::thermia_clean::migration_registers::refresh().native_app_phase,::thermia_clean::migration_registers::refresh().native_app_flags,::thermia_clean::migration_registers::refresh().main01_m6_app_page_ms);::thermia_clean::migration_registers::refresh().svc28_index=255u;
+      }
+- platform: template
+  id: svcclk_auto_sync_enable
+  internal: true
+  name: "Configuration | Automatic Time Sync"
+  disabled_by_default: false
+  entity_category: config
+  icon: mdi:clock-sync
+  optimistic: false
+  restore_mode: ALWAYS_OFF
+  turn_on_action:
+  - lambda: |-
+      id(svcclk_auto_sync_enable).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(svcclk_auto_sync_enable).publish_state(false);
+- platform: template
+  id: cal32_day_monday
+  internal: true
+  name: "Calendar | Monday"
+  entity_category: config
+  icon: mdi:calendar-week
+  optimistic: false
+  lambda: |-
+    return (::thermia_clean::migration_runtime::runtime().calendar.cal32_stage[4u]&0x01u)!=0u;
+  turn_on_action:
+  - lambda: |-
+      id(cal32_day_monday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(cal32_day_monday).publish_state(false);
+- platform: template
+  id: cal32_day_tuesday
+  internal: true
+  name: "Calendar | Tuesday"
+  entity_category: config
+  icon: mdi:calendar-week
+  optimistic: false
+  lambda: |-
+    return (::thermia_clean::migration_runtime::runtime().calendar.cal32_stage[4u]&0x02u)!=0u;
+  turn_on_action:
+  - lambda: |-
+      id(cal32_day_tuesday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(cal32_day_tuesday).publish_state(false);
+- platform: template
+  id: cal32_day_wednesday
+  internal: true
+  name: "Calendar | Wednesday"
+  entity_category: config
+  icon: mdi:calendar-week
+  optimistic: false
+  lambda: |-
+    return (::thermia_clean::migration_runtime::runtime().calendar.cal32_stage[4u]&0x04u)!=0u;
+  turn_on_action:
+  - lambda: |-
+      id(cal32_day_wednesday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(cal32_day_wednesday).publish_state(false);
+- platform: template
+  id: cal32_day_thursday
+  internal: true
+  name: "Calendar | Thursday"
+  entity_category: config
+  icon: mdi:calendar-week
+  optimistic: false
+  lambda: |-
+    return (::thermia_clean::migration_runtime::runtime().calendar.cal32_stage[4u]&0x08u)!=0u;
+  turn_on_action:
+  - lambda: |-
+      id(cal32_day_thursday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(cal32_day_thursday).publish_state(false);
+- platform: template
+  id: cal32_day_friday
+  internal: true
+  name: "Calendar | Friday"
+  entity_category: config
+  icon: mdi:calendar-week
+  optimistic: false
+  lambda: |-
+    return (::thermia_clean::migration_runtime::runtime().calendar.cal32_stage[4u]&0x10u)!=0u;
+  turn_on_action:
+  - lambda: |-
+      id(cal32_day_friday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(cal32_day_friday).publish_state(false);
+- platform: template
+  id: cal32_day_saturday
+  internal: true
+  name: "Calendar | Saturday"
+  entity_category: config
+  icon: mdi:calendar-week
+  optimistic: false
+  lambda: |-
+    return (::thermia_clean::migration_runtime::runtime().calendar.cal32_stage[4u]&0x20u)!=0u;
+  turn_on_action:
+  - lambda: |-
+      id(cal32_day_saturday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(cal32_day_saturday).publish_state(false);
+- platform: template
+  id: cal32_day_sunday
+  internal: true
+  name: "Calendar | Sunday"
+  entity_category: config
+  icon: mdi:calendar-week
+  optimistic: false
+  lambda: |-
+    return (::thermia_clean::migration_runtime::runtime().calendar.cal32_stage[4u]&0x40u)!=0u;
+  turn_on_action:
+  - lambda: |-
+      id(cal32_day_sunday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(cal32_day_sunday).publish_state(false);
+- platform: template
+  id: w2r87_f3_day_monday
+  internal: true
+  name: "Configuration | Silent Mode | Monday (Stage Only)"
+  entity_category: config
+  disabled_by_default: true
+  icon: mdi:calendar-week
+  optimistic: false
+  lambda: |-
+    return (::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_stage[4u] & 0x01u)!=0u;
+  turn_on_action:
+  - lambda: |-
+      id(w2r87_f3_day_monday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(w2r87_f3_day_monday).publish_state(false);
+- platform: template
+  id: w2r87_f3_day_tuesday
+  internal: true
+  name: "Configuration | Silent Mode | Tuesday (Stage Only)"
+  entity_category: config
+  disabled_by_default: true
+  icon: mdi:calendar-week
+  optimistic: false
+  lambda: |-
+    return (::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_stage[4u] & 0x02u)!=0u;
+  turn_on_action:
+  - lambda: |-
+      id(w2r87_f3_day_tuesday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(w2r87_f3_day_tuesday).publish_state(false);
+- platform: template
+  id: w2r87_f3_day_wednesday
+  internal: true
+  name: "Configuration | Silent Mode | Wednesday (Stage Only)"
+  entity_category: config
+  disabled_by_default: true
+  icon: mdi:calendar-week
+  optimistic: false
+  lambda: |-
+    return (::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_stage[4u] & 0x04u)!=0u;
+  turn_on_action:
+  - lambda: |-
+      id(w2r87_f3_day_wednesday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(w2r87_f3_day_wednesday).publish_state(false);
+- platform: template
+  id: w2r87_f3_day_thursday
+  internal: true
+  name: "Configuration | Silent Mode | Thursday (Stage Only)"
+  entity_category: config
+  disabled_by_default: true
+  icon: mdi:calendar-week
+  optimistic: false
+  lambda: |-
+    return (::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_stage[4u] & 0x08u)!=0u;
+  turn_on_action:
+  - lambda: |-
+      id(w2r87_f3_day_thursday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(w2r87_f3_day_thursday).publish_state(false);
+- platform: template
+  id: w2r87_f3_day_friday
+  internal: true
+  name: "Configuration | Silent Mode | Friday (Stage Only)"
+  entity_category: config
+  disabled_by_default: true
+  icon: mdi:calendar-week
+  optimistic: false
+  lambda: |-
+    return (::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_stage[4u] & 0x10u)!=0u;
+  turn_on_action:
+  - lambda: |-
+      id(w2r87_f3_day_friday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(w2r87_f3_day_friday).publish_state(false);
+- platform: template
+  id: w2r87_f3_day_saturday
+  internal: true
+  name: "Configuration | Silent Mode | Saturday (Stage Only)"
+  entity_category: config
+  disabled_by_default: true
+  icon: mdi:calendar-week
+  optimistic: false
+  lambda: |-
+    return (::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_stage[4u] & 0x20u)!=0u;
+  turn_on_action:
+  - lambda: |-
+      id(w2r87_f3_day_saturday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(w2r87_f3_day_saturday).publish_state(false);
+- platform: template
+  id: w2r87_f3_day_sunday
+  internal: true
+  name: "Configuration | Silent Mode | Sunday (Stage Only)"
+  entity_category: config
+  disabled_by_default: true
+  icon: mdi:calendar-week
+  optimistic: false
+  lambda: |-
+    return (::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_stage[4u] & 0x40u)!=0u;
+  turn_on_action:
+  - lambda: |-
+      id(w2r87_f3_day_sunday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(w2r87_f3_day_sunday).publish_state(false);
+- platform: template
+  id: w2r52_controller_gap_one_shot
+  internal: true
+  disabled_by_default: true
+  name: "Configuration | DCM Controller-Only Recovery One-Shot (Experimental)"
+  entity_category: config
+  icon: mdi:shield-refresh
+  optimistic: true
+  restore_mode: ALWAYS_OFF
+  turn_on_action:
+  - lambda: |-
+      ::thermia_clean::migration_runtime::runtime().session.w2r52_controller_gap_arm_ms=millis();
+      ESP_LOGE("thermia_write", "\033[31m[W2R52] CONTROLLER_ONLY_RECOVERY_ARMED oneShot=1 valid120s=1 existingS92Only=1 noSettingTX=1\033[0m");
+  turn_off_action:
+  - lambda: |-
+      ::thermia_clean::migration_runtime::runtime().session.w2r52_controller_gap_arm_ms=0u;
+      ESP_LOGW("thermia_write","[W2R52] CONTROLLER_ONLY_RECOVERY_DISARMED noTX=1");
+- platform: template
+  id: w2r77_automatic_validated_writes
+  internal: true
+  name: "Configuration | Automatic Validated Parameter Writes"
+  entity_category: config
+  icon: mdi:shield-check
+  disabled_by_default: true
+  lambda: |-
+    return ::thermia_clean::migration_runtime::runtime().transactions.w2r77_auto_requested;
+  turn_on_action:
+  - lambda: |-
+      id(w2r77_automatic_validated_writes).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(w2r77_automatic_validated_writes).publish_state(false);
+- platform: template
+  id: c5dh_periodic_current_enabled
+  internal: true
+  disabled_by_default: true
+  name: "Configuration | DCM Periodic Native CURRENT Refresh"
+  entity_category: config
+  icon: mdi:refresh-auto
+  optimistic: true
+  restore_mode: ALWAYS_ON
+  turn_on_action:
+  - lambda: |-
+      ESP_LOGW("main01_m6", "[C5DM] PERIODIC_CURRENT_ENABLED BOOT_DEFAULT_OR_HA / SAME_NATIVE_READ / noDirectTX=1 / WRITE_USER_EXPLICIT_ENABLE_ONLY=1");
+  turn_off_action:
+  - lambda: |-
+      if (::thermia_clean::migration_registers::refresh().c5dk_auto_current_pending_kind==2) {
+        ::thermia_clean::migration_registers::refresh().c5dk_auto_current_pending_kind=0;
+        ::thermia_clean::migration_registers::refresh().c5dk_auto_current_pending_epoch=0;
+        ::thermia_clean::migration_registers::refresh().c5dk_auto_current_pending_generation=0;
+        ::thermia_clean::migration_registers::refresh().main01_refresh_last_result="PERIODIC_DISABLED / PENDING AUTO READ CANCELLED / NO TX";
+      }
+      // MAIN04-B: disabling periodic refresh also revokes a pending
+      // *unsent* periodic retry, never a previously transmitted request.
+      if (::thermia_clean::migration_registers::refresh().main04b_retry_pending_kind==2u) {
+        ::thermia_clean::migration_registers::refresh().main04b_retry_pending_kind=0u;
+        ::thermia_clean::migration_registers::refresh().main04b_retry_pending_epoch=0u;
+        ::thermia_clean::migration_registers::refresh().main04b_retry_pending_generation=0u;
+      }
+      ESP_LOGW("main01_m6", "[C5DK] PERIODIC_CURRENT_DISABLED / pending AUTO read revoked / in-flight already-sent read not cancelled");
+- platform: template
+  id: c5ds_cal_auto_enabled
+  internal: true
+  disabled_by_default: true
+  name: "Configuration | DCM Automatic Calendar Refresh"
+  entity_category: config
+  icon: mdi:calendar-sync
+  optimistic: true
+  restore_mode: ALWAYS_ON
+  turn_on_action:
+  - lambda: |-
+      ::thermia_clean::migration_runtime::runtime().calendar.c5ds_cal_auto_lockout=false;
+      ::thermia_clean::migration_runtime::runtime().calendar.c5ds_cal_auto_recovery_used=false;
+      ::thermia_clean::migration_runtime::runtime().calendar.c5ds_cal_auto_waiting=false;
+      ::thermia_clean::migration_runtime::runtime().calendar.c5ds_cal_auto_arm_ms=0;
+      ::thermia_clean::migration_runtime::runtime().calendar.c5ds_cal_auto_last_attempt_ms=0;
+      ESP_LOGW("main01_m6","[C5DS-CAL4] AUTO_CAL_ENABLED bootDefaultOrHA=1 scoped12pages=1 ownerGuards=UNCHANGED noDirectTX=1 noHAWrites=1");
+  turn_off_action:
+  - lambda: |-
+      // Cancels ONLY an unsent arm attributable to the auto calendar owner;
+      // a physically sent request is never undone or duplicated.
+      if (::thermia_clean::migration_runtime::runtime().calendar.c5ds_cal_auto_waiting && ::thermia_clean::migration_runtime::runtime().calendar.c5ds_cal_auto_arm_ms!=0 &&
+          ::thermia_clean::migration_registers::refresh().native_app_times[1]==::thermia_clean::migration_runtime::runtime().calendar.c5ds_cal_auto_arm_ms &&
+          !::thermia_clean::migration_registers::refresh().native_app_flags[0]) {
+        ::thermia_clean::migration_registers::app_transition(11u /* REVOKE_ARM_EPOCH */,0u,0u,0u,::thermia_clean::migration_registers::refresh().native_app_masks,::thermia_clean::migration_registers::refresh().native_app_times,::thermia_clean::migration_registers::refresh().native_app_phase,::thermia_clean::migration_registers::refresh().native_app_flags,::thermia_clean::migration_registers::refresh().main01_m6_app_page_ms);
+        if(::thermia_clean::migration_runtime::runtime().transactions.w104_paged_active) id(w104_paged_resync_status).publish_state("ABORTED / native session reset / NO RETRY");
+        ::thermia_clean::migration_runtime::runtime().transactions.w104_paged_active=false; ::thermia_clean::migration_runtime::runtime().transactions.w104_paged_batch_mask=0u; ::thermia_clean::migration_runtime::runtime().transactions.w104_paged_batch_started_ms=0u;
+        // Exactly this auto-owned, unsent 12-page generation. A sent
+        // physical read cannot be undone. Preserve all raw cache data.
+        const uint64_t cal_scope=((uint64_t(1)<<12)-1u)<<11;
+        ::thermia_clean::migration_registers::app_transition(12u /* REVOKE_CALENDAR_SCOPE */,cal_scope,0u,0u,::thermia_clean::migration_registers::refresh().native_app_masks,::thermia_clean::migration_registers::refresh().native_app_times,::thermia_clean::migration_registers::refresh().native_app_phase,::thermia_clean::migration_registers::refresh().native_app_flags,::thermia_clean::migration_registers::refresh().main01_m6_app_page_ms);
+      }
+      ::thermia_clean::migration_runtime::runtime().calendar.c5ds_cal_auto_waiting=false;
+      ::thermia_clean::migration_runtime::runtime().calendar.c5ds_cal_auto_arm_ms=0;
+      ESP_LOGW("main01_m6","[C5DS-CAL4] AUTO_CAL_DISABLED noNewReadTX=1 existingInFlightUnchanged=1");
+- platform: template
+  id: exp394_cal_monday
+  internal: true
+  disabled_by_default: false
+  name: "Calendar | Hot Water | Monday"
+  entity_category: config
+  icon: mdi:calendar-week
+  optimistic: false
+  restore_mode: ALWAYS_OFF
+  turn_on_action:
+  - lambda: |-
+      id(exp394_cal_monday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(exp394_cal_monday).publish_state(false);
+- platform: template
+  id: exp394_cal_tuesday
+  internal: true
+  disabled_by_default: false
+  name: "Calendar | Hot Water | Tuesday"
+  entity_category: config
+  icon: mdi:calendar-week
+  optimistic: false
+  restore_mode: ALWAYS_OFF
+  turn_on_action:
+  - lambda: |-
+      id(exp394_cal_tuesday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(exp394_cal_tuesday).publish_state(false);
+- platform: template
+  id: exp394_cal_wednesday
+  internal: true
+  disabled_by_default: false
+  name: "Calendar | Hot Water | Wednesday"
+  entity_category: config
+  icon: mdi:calendar-week
+  optimistic: false
+  restore_mode: ALWAYS_OFF
+  turn_on_action:
+  - lambda: |-
+      id(exp394_cal_wednesday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(exp394_cal_wednesday).publish_state(false);
+- platform: template
+  id: exp394_cal_thursday
+  internal: true
+  disabled_by_default: false
+  name: "Calendar | Hot Water | Thursday"
+  entity_category: config
+  icon: mdi:calendar-week
+  optimistic: false
+  restore_mode: ALWAYS_OFF
+  turn_on_action:
+  - lambda: |-
+      id(exp394_cal_thursday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(exp394_cal_thursday).publish_state(false);
+- platform: template
+  id: exp394_cal_friday
+  internal: true
+  disabled_by_default: false
+  name: "Calendar | Hot Water | Friday"
+  entity_category: config
+  icon: mdi:calendar-week
+  optimistic: false
+  restore_mode: ALWAYS_OFF
+  turn_on_action:
+  - lambda: |-
+      id(exp394_cal_friday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(exp394_cal_friday).publish_state(false);
+- platform: template
+  id: exp394_cal_saturday
+  internal: true
+  disabled_by_default: false
+  name: "Calendar | Hot Water | Saturday"
+  entity_category: config
+  icon: mdi:calendar-week
+  optimistic: false
+  restore_mode: ALWAYS_OFF
+  turn_on_action:
+  - lambda: |-
+      id(exp394_cal_saturday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(exp394_cal_saturday).publish_state(false);
+- platform: template
+  id: exp394_cal_sunday
+  internal: true
+  disabled_by_default: false
+  name: "Calendar | Hot Water | Sunday"
+  entity_category: config
+  icon: mdi:calendar-week
+  optimistic: false
+  restore_mode: ALWAYS_OFF
+  turn_on_action:
+  - lambda: |-
+      id(exp394_cal_sunday).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(exp394_cal_sunday).publish_state(false);
+- platform: template
+  id: svc4_0532_auto_enabled
+  internal: true
+  name: "Configuration | Service | Auto Refresh Installation 0532 (Experimental)"
+  entity_category: config
+  disabled_by_default: true
+  icon: mdi:refresh-auto
+  optimistic: true
+  restore_mode: ALWAYS_OFF
+  turn_on_action:
+  - lambda: |-
+      if(::thermia_clean::migration_registers::refresh().svc4_0532_lockout || ::thermia_clean::migration_registers::refresh().svc4_0532_requests>=12u) {
+        id(svc4_0532_auto_enabled).publish_state(false);
+        id(svc4_0532_status)->publish_state("DENIED / bounded session read budget exhausted; reboot before new experiment");
+        return;
+      }
+      id(svc4_0532_status)->publish_state("ENABLED by HA / read at age 210s / max 12 read cycles per ESP boot / NO SETTING TX");
+  turn_off_action:
+  - lambda: |-
+      // An unsent ONLY-0532 request can be withdrawn; a physically sent
+      // native read can finish. Do not cancel any other owner's ledger.
+      const uint64_t scope=uint64_t(1)<<9;
+      if(::thermia_clean::migration_registers::refresh().native_app_masks[0]==scope &&
+         ::thermia_clean::migration_registers::refresh().native_app_times[1]!=0u &&
+         !::thermia_clean::migration_registers::refresh().native_app_flags[0] &&
+         ::thermia_clean::migration_registers::refresh().native_app_times[3]==::thermia_clean::migration_registers::refresh().svc4_0532_request_epoch) {
+        ::thermia_clean::migration_registers::app_transition(10u /* CANCEL_UNSENT_INSTALLATION */,0u,0u,0u,::thermia_clean::migration_registers::refresh().native_app_masks,::thermia_clean::migration_registers::refresh().native_app_times,::thermia_clean::migration_registers::refresh().native_app_phase,::thermia_clean::migration_registers::refresh().native_app_flags,::thermia_clean::migration_registers::refresh().main01_m6_app_page_ms);
+      }
+      id(svc4_0532_status)->publish_state("OFF / no further automatic installation reads / NO TX");
+- platform: template
+  id: svc5_0410_auto_enabled
+  internal: true
+  optimistic: true
+  restore_mode: ALWAYS_OFF
+- platform: gpio
+  id: waveshare_rs485_direction
+  internal: true
+  restore_mode: ALWAYS_OFF
+  pin:
+    number: ${rs485_de_pin}
+    inverted: false
+- platform: template
+  id: exp378_sww_enabled_control
+  internal: true
+  name: "Hot Water | Enabled"
+  entity_category: config
+  icon: mdi:water-boiler
+  optimistic: false
+  turn_on_action:
+  - lambda: |-
+      id(exp378_sww_enabled_control).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(exp378_sww_enabled_control).publish_state(false);
+- platform: template
+  id: exp379_cooling_enabled_control
+  internal: true
+  name: "Cooling | Enabled"
+  entity_category: config
+  icon: mdi:snowflake
+  optimistic: false
+  turn_on_action:
+  - lambda: |-
+      id(exp379_cooling_enabled_control).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(exp379_cooling_enabled_control).publish_state(false);
+- platform: template
+  id: cm930u_individual_test
+  internal: true
+  name: "Configuration | CM930 TEST Next Individual Setting"
+  entity_category: config
+  icon: mdi:flask-outline
+  optimistic: false
+  restore_mode: ALWAYS_OFF
+  turn_on_action:
+  - lambda: |-
+      id(cm930u_individual_test).publish_state(false);
+  turn_off_action:
+  - lambda: |-
+      id(cm930u_individual_test).publish_state(false);

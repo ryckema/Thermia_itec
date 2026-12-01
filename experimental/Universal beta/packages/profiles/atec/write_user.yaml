@@ -1,0 +1,52 @@
+# Core 1.0.0 PUBLIC — atec / write_user
+substitutions:
+  show_itec_1stgen: false
+  show_eco: false
+  show_split: false
+  show_xt: false
+  show_xtr: false
+  show_atec: true
+  cm930_hide_legacy_controls: 'false'
+  cm930_view_hide_atec: ${not show_atec}
+  cm930_view_hide_itec: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  cm930_view_disable_duplicates: ${(show_xtr and not (show_itec_1stgen or show_eco or show_split or show_xt or show_atec)
+    and not show_duplicate_entities)}
+  cm930_xtr_native_enabled: 'false'
+  cm930_modern_trial_enabled: 'false'
+  cm930_atec_trial_enabled: 'false'
+  cm930_atec_write_trial_enabled: 'false'
+  cm930_atec_rejoin_enabled: 'false'
+  cm930_modern_expected_version: '0'
+  cm930_modern_expected_product: '65535'
+  cm930_panel_version_hint: '0'
+  show_calendar_details: true
+  show_service_details: true
+  show_unqualified_service_controls: false
+  show_experimental_controls: ${show_test_controls}
+  show_energy_simple: false
+  show_energy_advanced: false
+  show_calibration: false
+  show_runtime_protocol_trace: false
+esphome: !include ../../modules/esphome/550c2fddbb30c4a3b959.yaml
+esp32: !include ../../modules/esp32/83f31c9fb70c79873479.yaml
+psram: !include ../../modules/psram/a7ca1780b66993ceb420.yaml
+preferences: !include ../../modules/preferences/18d6364a2f9bf4c65557.yaml
+api: !include ../../modules/api/52fb830ae520b82e4c71.yaml
+ota: !include ../../modules/ota/46f6939ca4b80ccc4482.yaml
+wifi: !include ../../modules/wifi/99d7fbc4610b2a0add9a.yaml
+captive_portal: null
+debug: !include ../../modules/debug/3d4d3f8cf3a1a3a3b856.yaml
+logger: !include ../../modules/logger/640f2d82957cc17058f8.yaml
+time: !include ../../modules/time/bef2ddb154709f8d7aa2.yaml
+switch: !include ../../modules/switch/b2880f9026173e77fae9.yaml
+globals: !include ../../modules/globals/3e8c765ed036aeab7ae3.yaml
+uart: !include ../../modules/uart/43fd6a4d81be60ea45bc.yaml
+sensor: !include ../../modules/sensor/0285f7e2ae1e00a99f9d.yaml
+binary_sensor: !include ../../modules/binary_sensor/27924824dc9d824062a3.yaml
+text_sensor: !include ../../modules/text_sensor/4c602489bed08d75c914.yaml
+script: !include ../../modules/script/28c88b4e88ad400420c0.yaml
+number: !include ../../modules/number/c5e632ecadafd87c230f.yaml
+datetime: !include ../../modules/datetime/d13f0f03cd7c8cc05a26.yaml
+select: !include ../../modules/select/a22a8530077b73786045.yaml
+button: !include ../../modules/button/e767fb011210edf9d916.yaml
+interval: !include ../../modules/interval/997b2905745a50d578c7.yaml

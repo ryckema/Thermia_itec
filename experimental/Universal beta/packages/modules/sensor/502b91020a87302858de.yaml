@@ -1,0 +1,1219 @@
+- platform: template
+  id: rc5_alarm_count
+  internal: ${not show_xtr}
+  name: "Alarms | Mapped Active Alarm Count"
+  update_interval: ${"never" if ((not show_xtr) | string | lower) == "true" else ("5s")}
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().alarms(millis()).count(),*id(rc5_alarm_count));
+- platform: template
+  id: rc5_today_starts
+  name: "Performance | Compressor Observed Starts Today"
+  update_interval: 15s
+  accuracy_decimals: 0
+  state_class: total_increasing
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().performance_value(thermia_clean::universal::PassivePerformance::today_starts,millis()),*id(rc5_today_starts));
+- platform: template
+  id: rc5_today_running
+  name: "Performance | Compressor Observed Running Time Today"
+  device_class: duration
+  update_interval: 15s
+  accuracy_decimals: 2
+  unit_of_measurement: "h"
+  state_class: total_increasing
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().performance_value(thermia_clean::universal::PassivePerformance::today_running,millis()),*id(rc5_today_running));
+- platform: template
+  id: rc5_today_duty
+  name: "Performance | Compressor Observed Duty Cycle Today"
+  update_interval: 15s
+  accuracy_decimals: 1
+  unit_of_measurement: "%"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().performance_value(thermia_clean::universal::PassivePerformance::today_duty,millis()),*id(rc5_today_duty));
+- platform: template
+  id: rc5_today_hz
+  name: "Performance | Compressor Mean Running Frequency Today"
+  device_class: frequency
+  update_interval: 15s
+  accuracy_decimals: 1
+  unit_of_measurement: "Hz"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().performance_value(thermia_clean::universal::PassivePerformance::today_hz,millis()),*id(rc5_today_hz));
+- platform: template
+  id: rc5_today_observed
+  name: "Performance | Compressor Observation Time Today"
+  device_class: duration
+  update_interval: 15s
+  accuracy_decimals: 2
+  unit_of_measurement: "h"
+  state_class: total_increasing
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().performance_value(thermia_clean::universal::PassivePerformance::today_observed,millis()),*id(rc5_today_observed));
+- platform: template
+  id: rc5_current_off
+  name: "Performance | Compressor Current Observed Off Time"
+  device_class: duration
+  update_interval: 15s
+  accuracy_decimals: 1
+  unit_of_measurement: "min"
+  state_class: measurement
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().performance_value(thermia_clean::universal::PassivePerformance::current_off,millis()),*id(rc5_current_off));
+- platform: template
+  id: rc5_last_off
+  name: "Performance | Compressor Last Completed Off Time"
+  device_class: duration
+  update_interval: 15s
+  accuracy_decimals: 1
+  unit_of_measurement: "min"
+  state_class: measurement
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().performance_value(thermia_clean::universal::PassivePerformance::last_off,millis()),*id(rc5_last_off));
+- platform: template
+  id: rc5_defrost_count
+  name: "Performance | Completed Direct Defrost Cycles Since Boot"
+  update_interval: 15s
+  accuracy_decimals: 0
+  state_class: total_increasing
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().performance_value(thermia_clean::universal::PassivePerformance::defrost_count,millis()),*id(rc5_defrost_count));
+- platform: template
+  id: rc5_defrost_last
+  name: "Performance | Last Completed Direct Defrost Duration"
+  device_class: duration
+  update_interval: 15s
+  accuracy_decimals: 1
+  unit_of_measurement: "min"
+  state_class: measurement
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().performance_value(thermia_clean::universal::PassivePerformance::defrost_last,millis()),*id(rc5_defrost_last));
+- platform: template
+  id: rc5_defrost_mean
+  name: "Performance | Mean Completed Direct Defrost Duration"
+  device_class: duration
+  update_interval: 15s
+  accuracy_decimals: 1
+  unit_of_measurement: "min"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().performance_value(thermia_clean::universal::PassivePerformance::defrost_mean,millis()),*id(rc5_defrost_mean));
+- platform: template
+  id: rc5_supply_deviation
+  name: "Performance | Supply Deviation (OEM Paired)"
+  device_class: temperature_delta
+  update_interval: 5s
+  accuracy_decimals: 1
+  unit_of_measurement: "K"
+  state_class: measurement
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().supply_deviation(millis()),*id(rc5_supply_deviation));
+- platform: template
+  id: rc5_pump_command
+  internal: ${not show_xtr}
+  name: "Hydraulics | Circulation Pump Command"
+  update_interval: ${"never" if ((not show_xtr) | string | lower) == "true" else ("5s")}
+  accuracy_decimals: 0
+  unit_of_measurement: "%"
+  state_class: measurement
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().pump_primary(millis()),*id(rc5_pump_command));
+- platform: template
+  id: rc5_pump_secondary
+  internal: ${not show_xtr or not show_advanced_diagnostics}
+  name: "Diagnostic XTR | Circulation Pump Command 07E0"
+  update_interval: ${"never" if ((not show_xtr or not show_advanced_diagnostics) | string | lower) == "true" else ("5s")}
+  accuracy_decimals: 0
+  unit_of_measurement: "%"
+  state_class: measurement
+  entity_category: diagnostic
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().pump_secondary(millis()),*id(rc5_pump_secondary));
+- platform: template
+  id: rc5_pump_diff
+  internal: ${not show_xtr or not show_advanced_diagnostics}
+  name: "Diagnostic XTR | Pump Command Difference A80F Minus 07E0"
+  update_interval: ${"never" if ((not show_xtr or not show_advanced_diagnostics) | string | lower) == "true" else ("5s")}
+  accuracy_decimals: 0
+  unit_of_measurement: "%"
+  state_class: measurement
+  entity_category: diagnostic
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().pump_primary(millis())-thermia_clean::universal::monitor().pump_secondary(millis()),*id(rc5_pump_diff));
+- platform: template
+  id: rc2_direct_xtr_current
+  internal: ${not show_xtr}
+  name: "Compressor | Current"
+  device_class: current
+  state_class: measurement
+  unit_of_measurement: A
+  accuracy_decimals: 1
+  update_interval: ${"never" if ((not show_xtr) | string | lower) == "true" else ("5s")}
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_xtr_current(millis()),*id(rc2_direct_xtr_current));
+- platform: template
+  id: rc2_direct_supply
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Heating | Supply Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 0
+  disabled_by_default: false
+  unit_of_measurement: "°C"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::supply,millis()),*id(rc2_direct_supply));
+- platform: template
+  id: rc2_direct_dhw_top
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Hot Water | Upper Tank Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 0
+  disabled_by_default: false
+  unit_of_measurement: "°C"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::dhw_top,millis()),*id(rc2_direct_dhw_top));
+- platform: template
+  id: rc2_direct_dhw_mid
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Hot Water | Main Tank Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 0
+  disabled_by_default: false
+  unit_of_measurement: "°C"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::dhw_mid,millis()),*id(rc2_direct_dhw_mid));
+- platform: template
+  id: rc2_direct_outdoor
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Heating | Outdoor Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 0
+  disabled_by_default: false
+  unit_of_measurement: "°C"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::outdoor,millis()),*id(rc2_direct_outdoor));
+- platform: template
+  id: rc2_direct_room
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Heating | Room Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 1
+  disabled_by_default: false
+  unit_of_measurement: "°C"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::room,millis()),*id(rc2_direct_room));
+- platform: template
+  id: rc2_direct_condenser_in
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Outdoor Unit | Condenser Inlet Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 1
+  disabled_by_default: false
+  unit_of_measurement: "°C"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::condenser_in,millis()),*id(rc2_direct_condenser_in));
+- platform: template
+  id: rc2_direct_condenser_out
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Outdoor Unit | Condenser Outlet Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 1
+  disabled_by_default: false
+  unit_of_measurement: "°C"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::condenser_out,millis()),*id(rc2_direct_condenser_out));
+- platform: template
+  id: rc2_direct_refrigerant1
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Outdoor Unit | Refrigerant Temperature 1"
+  device_class: temperature
+  state_class: measurement
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 1
+  disabled_by_default: false
+  unit_of_measurement: "°C"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::refrigerant1,millis()),*id(rc2_direct_refrigerant1));
+- platform: template
+  id: rc2_direct_discharge
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Outdoor Unit | Discharge Gas Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 1
+  disabled_by_default: false
+  unit_of_measurement: "°C"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::discharge,millis()),*id(rc2_direct_discharge));
+- platform: template
+  id: rc2_direct_refrigerant2
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Outdoor Unit | Refrigerant Temperature 2"
+  device_class: temperature
+  state_class: measurement
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 1
+  disabled_by_default: false
+  unit_of_measurement: "°C"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::refrigerant2,millis()),*id(rc2_direct_refrigerant2));
+- platform: template
+  id: rc2_direct_ambient
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Outdoor Unit | Ambient Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 1
+  disabled_by_default: false
+  unit_of_measurement: "°C"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::ambient,millis()),*id(rc2_direct_ambient));
+- platform: template
+  id: rc2_direct_compressor_temp
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Compressor | Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 1
+  disabled_by_default: false
+  unit_of_measurement: "°C"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::compressor_temp,millis()),*id(rc2_direct_compressor_temp));
+- platform: template
+  id: rc2_direct_high_pressure
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Outdoor Unit | High Pressure"
+  device_class: pressure
+  state_class: measurement
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 1
+  disabled_by_default: false
+  unit_of_measurement: "bar"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::high_pressure,millis()),*id(rc2_direct_high_pressure));
+- platform: template
+  id: rc2_direct_odu_target
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Outdoor Unit | Target Temperature"
+  state_class: measurement
+  device_class: temperature
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 1
+  disabled_by_default: false
+  unit_of_measurement: "°C"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::odu_target,millis()),*id(rc2_direct_odu_target));
+- platform: template
+  id: rc2_direct_frequency
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Compressor | Frequency"
+  device_class: frequency
+  state_class: measurement
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 0
+  disabled_by_default: false
+  unit_of_measurement: "Hz"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::frequency,millis()),*id(rc2_direct_frequency));
+- platform: template
+  id: rc2_direct_current_raw
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Advanced Diagnostics | Compressor Current Raw"
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 0
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::current_raw,millis()),*id(rc2_direct_current_raw));
+- platform: template
+  id: rc2_direct_fan
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Outdoor Unit | Fan Speed"
+  state_class: measurement
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 0
+  disabled_by_default: false
+  unit_of_measurement: "rpm"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::fan,millis()),*id(rc2_direct_fan));
+- platform: template
+  id: rc2_direct_valve
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Outdoor Unit | Expansion Valve Steps"
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 0
+  disabled_by_default: false
+  unit_of_measurement: "steps"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::valve,millis()),*id(rc2_direct_valve));
+- platform: template
+  id: rc2_direct_odu_state
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Advanced Diagnostics | Outdoor Unit Sequence Raw"
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 0
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::odu_state,millis()),*id(rc2_direct_odu_state));
+- platform: template
+  id: rc2_direct_odu_flags
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Advanced Diagnostics | Outdoor Unit Status Flags Raw"
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 0
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::odu_flags,millis()),*id(rc2_direct_odu_flags));
+- platform: template
+  id: rc2_direct_defrost_flag
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Outdoor Unit | Defrost Bit (Observational)"
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 0
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::defrost_flag,millis()),*id(rc2_direct_defrost_flag));
+- platform: template
+  id: rc2_direct_condenser_delta
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Outdoor Unit | Condenser Temperature Difference"
+  state_class: measurement
+  device_class: temperature_delta
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 1
+  disabled_by_default: false
+  unit_of_measurement: "K"
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::condenser_delta,millis()),*id(rc2_direct_condenser_delta));
+- platform: template
+  id: rc2_direct_fan_running
+  internal: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  name: "Outdoor Unit | Fan Running (0 or 1)"
+  update_interval: ${"never" if ((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)) | string | lower)
+    == "true" else ("5s")}
+  accuracy_decimals: 0
+  disabled_by_default: false
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().direct_value(thermia_clean::universal::DirectPassive::fan_running,millis()),*id(rc2_direct_fan_running));
+- platform: template
+  id: cm930u_value_supply
+  name: "CM930 Source | Supply Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(0),millis()),*id(cm930u_value_supply));
+- platform: template
+  id: cm930u_value_return_temp
+  name: "Hydraulics | Return Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(1),millis()),*id(cm930u_value_return_temp));
+  disabled_by_default: false
+- platform: template
+  id: cm930u_value_outdoor
+  name: "CM930 Source | Outdoor Temperature (OEM)"
+  device_class: temperature
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(2),millis()),*id(cm930u_value_outdoor));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_dhw_top
+  name: "CM930 Source | Hot Water Top Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(3),millis()),*id(cm930u_value_dhw_top));
+- platform: template
+  id: cm930u_value_dhw_mid
+  name: "CM930 Source | Hot Water Middle Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(4),millis()),*id(cm930u_value_dhw_mid));
+- platform: template
+  id: cm930u_value_room
+  name: "CM930 Source | Room Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 1
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(5),millis()),*id(cm930u_value_room));
+- platform: template
+  id: cm930u_value_sys_supply
+  name: "Hydraulics | System Supply Temperature (CM930 Source)"
+  device_class: temperature
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(6),millis()),*id(cm930u_value_sys_supply));
+  disabled_by_default: false
+- platform: template
+  id: cm930u_value_supply_target
+  name: "CM930 Source | Supply Target"
+  state_class: measurement
+  device_class: temperature
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(7),millis()),*id(cm930u_value_supply_target));
+- platform: template
+  id: cm930u_value_system_target
+  name: "CM930 Source | System Supply Target"
+  state_class: measurement
+  device_class: temperature
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(8),millis()),*id(cm930u_value_system_target));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_dhw_weighted
+  name: "Hot Water | Weighted Temperature (CM930 Source)"
+  device_class: temperature
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(9),millis()),*id(cm930u_value_dhw_weighted));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_curve
+  name: "CM930 Source | Heating Curve"
+  device_class: temperature
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(10),millis()),*id(cm930u_value_curve));
+- platform: template
+  id: cm930u_value_curve_min
+  name: "CM930 Source | Heating Minimum"
+  device_class: temperature
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(11),millis()),*id(cm930u_value_curve_min));
+- platform: template
+  id: cm930u_value_curve_max
+  name: "CM930 Source | Heating Maximum"
+  device_class: temperature
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(12),millis()),*id(cm930u_value_curve_max));
+- platform: template
+  id: cm930u_value_heat_stop
+  name: "CM930 Source | Heating Stop"
+  device_class: temperature
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(13),millis()),*id(cm930u_value_heat_stop));
+- platform: template
+  id: cm930u_value_room_target
+  name: "CM930 Source | Room Setpoint"
+  device_class: temperature
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(14),millis()),*id(cm930u_value_room_target));
+- platform: template
+  id: cm930u_value_dhw_start
+  name: "CM930 Source | Hot Water Start"
+  device_class: temperature
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(15),millis()),*id(cm930u_value_dhw_start));
+- platform: template
+  id: cm930u_value_dhw_stop
+  name: "CM930 Source | Hot Water Stop"
+  device_class: temperature
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(16),millis()),*id(cm930u_value_dhw_stop));
+- platform: template
+  id: cm930u_value_curve_plus
+  name: "CM930 Source | Curve Plus 5"
+  device_class: temperature_delta
+  unit_of_measurement: "K"
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(17),millis()),*id(cm930u_value_curve_plus));
+- platform: template
+  id: cm930u_value_curve_zero
+  name: "CM930 Source | Curve 0"
+  device_class: temperature_delta
+  unit_of_measurement: "K"
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(18),millis()),*id(cm930u_value_curve_zero));
+- platform: template
+  id: cm930u_value_curve_minus
+  name: "CM930 Source | Curve Minus 5"
+  device_class: temperature_delta
+  unit_of_measurement: "K"
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(19),millis()),*id(cm930u_value_curve_minus));
+- platform: template
+  id: cm930u_value_room_factor
+  name: "CM930 Source | Room Factor"
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(20),millis()),*id(cm930u_value_room_factor));
+- platform: template
+  id: cm930u_value_dhw_enabled
+  name: "CM930 Source | Hot Water Enabled (0⁄1)"
+  on_value:
+    then:
+    - lambda: |-
+        auto *out = id(core098_cm930u_value_dhw_enabled);
+        if (x != 0.0f && x != 1.0f) {
+          if (out->has_state()) out->invalidate_state();
+        } else {
+          const bool value = x == 1.0f;
+          if (!out->has_state() || out->state != value) out->publish_state(value);
+        }
+  internal: ${(not show_duplicate_entities)}
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(21),millis()),*id(cm930u_value_dhw_enabled));
+- platform: template
+  id: cm930u_value_dhw_mode
+  name: "Hot Water | Mode Code (CM930 Source)"
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(22),millis()),*id(cm930u_value_dhw_mode));
+- platform: template
+  id: cm930u_value_dhw_time
+  name: "CM930 Source | Hot Water Max Time"
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: min
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(23),millis()),*id(cm930u_value_dhw_time));
+- platform: template
+  id: cm930u_value_legionella_interval
+  name: "CM930 Source | Legionella Interval"
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: d
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(24),millis()),*id(cm930u_value_legionella_interval));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_legionella_time
+  name: "CM930 Source | Legionella Minimum Time"
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: h
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(25),millis()),*id(cm930u_value_legionella_time));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_dhw_influence
+  name: "CM930 Source | Hot Water Sensor Influence"
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: '%'
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(26),millis()),*id(cm930u_value_dhw_influence));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_dhw_eco_influence
+  name: "CM930 Source | Hot Water Eco Sensor Influence"
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: '%'
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(27),millis()),*id(cm930u_value_dhw_eco_influence));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_mode
+  name: "Operation | Mode Code (CM930 Source)"
+  on_value:
+    then:
+    - lambda: |-
+        auto *out = id(core098_operation_mode_readback);
+        const char *label = "Unavailable";
+        if (x == 0.0f) label = "Off";
+        else if (x == 1.0f) label = "Auto";
+        else if (x == 2.0f) label = "Compressor";
+        else if (x == 3.0f) label = "Auxiliary Heater";
+        else if (x == 4.0f) label = "Hot Water";
+        if (!out->has_state() || out->state != label) out->publish_state(label);
+  internal: ${((show_xtr and not (show_itec_1stgen or show_eco or show_split or show_xt or show_atec)) and not show_duplicate_entities)}
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(28),millis()),*id(cm930u_value_mode));
+- platform: template
+  id: cm930u_value_cooling
+  name: "CM930 Source | Cooling Enabled (0⁄1)"
+  on_value:
+    then:
+    - lambda: |-
+        auto *out = id(core098_cm930u_value_cooling);
+        if (x != 0.0f && x != 1.0f) {
+          if (out->has_state()) out->invalidate_state();
+        } else {
+          const bool value = x == 1.0f;
+          if (!out->has_state() || out->state != value) out->publish_state(value);
+        }
+  internal: ${(not show_duplicate_entities)}
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(29),millis()),*id(cm930u_value_cooling));
+- platform: template
+  id: cm930u_value_integral
+  internal: ${not show_atec}
+  name: "CM930 Source | Heating Demand Integral (Atec)"
+  update_interval: ${"never" if ((not show_atec) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(30),millis()),*id(cm930u_value_integral));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_pid
+  name: "CM930 Source | Heating Demand PID (iTec)"
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(31),millis()),*id(cm930u_value_pid));
+- platform: template
+  id: cm930u_value_integral_start
+  internal: ${not show_atec}
+  name: "CM930 Source | Heating Integral Start (Atec)"
+  update_interval: ${"never" if ((not show_atec) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(32),millis()),*id(cm930u_value_integral_start));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_heat_time
+  name: "CM930 Source | Heating Max Time"
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: min
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(33),millis()),*id(cm930u_value_heat_time));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_condenser_in
+  name: "CM930 Source | ODU Condenser in"
+  device_class: temperature
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 1
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(34),millis()),*id(cm930u_value_condenser_in));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_condenser_out
+  name: "CM930 Source | ODU Condenser Out"
+  device_class: temperature
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 1
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(35),millis()),*id(cm930u_value_condenser_out));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_discharge
+  name: "CM930 Source | ODU Discharge Pipe"
+  device_class: temperature
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 1
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(36),millis()),*id(cm930u_value_discharge));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_ambient
+  name: "CM930 Source | ODU Ambient"
+  device_class: temperature
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 1
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(37),millis()),*id(cm930u_value_ambient));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_compressor_top
+  name: "CM930 Source | ODU Compressor Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 1
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(38),millis()),*id(cm930u_value_compressor_top));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_frequency
+  name: "CM930 Source | ODU Compressor Frequency"
+  device_class: frequency
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: Hz
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(39),millis()),*id(cm930u_value_frequency));
+- platform: template
+  id: cm930u_value_fan
+  name: "CM930 Source | ODU Fan Speed"
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: rpm
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(40),millis()),*id(cm930u_value_fan));
+- platform: template
+  id: cm930u_value_valve
+  name: "CM930 Source | ODU Expansion Valve Steps"
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(41),millis()),*id(cm930u_value_valve));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_current
+  name: "CM930 Source | ODU Current (OEM Phase Correction)"
+  device_class: current
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 1
+  unit_of_measurement: A
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(42),millis()),*id(cm930u_value_current));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_evap_pressure
+  internal: ${not show_atec}
+  name: "CM930 Source | Atec OEM Evaporation Pressure"
+  update_interval: ${"never" if ((not show_atec) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 1
+  unit_of_measurement: bar
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(43),millis()),*id(cm930u_value_evap_pressure));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_suction
+  internal: ${not show_atec}
+  name: "CM930 Source | Atec OEM Suction Temperature"
+  state_class: measurement
+  device_class: temperature
+  update_interval: ${"never" if ((not show_atec) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 1
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(44),millis()),*id(cm930u_value_suction));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_heat_active
+  name: "CM930 Source | Heating Active (0⁄1)"
+  on_value:
+    then:
+    - lambda: |-
+        auto *out = id(core098_cm930u_value_heat_active);
+        if (x != 0.0f && x != 1.0f) {
+          if (out->has_state()) out->invalidate_state();
+        } else {
+          const bool value = x == 1.0f;
+          if (!out->has_state() || out->state != value) out->publish_state(value);
+        }
+  internal: ${(not show_duplicate_entities)}
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(45),millis()),*id(cm930u_value_heat_active));
+- platform: template
+  id: cm930u_value_dhw_active
+  name: "CM930 Source | Hot Water Active (0⁄1)"
+  on_value:
+    then:
+    - lambda: |-
+        auto *out = id(core098_cm930u_value_dhw_active);
+        if (x != 0.0f && x != 1.0f) {
+          if (out->has_state()) out->invalidate_state();
+        } else {
+          const bool value = x == 1.0f;
+          if (!out->has_state() || out->state != value) out->publish_state(value);
+        }
+  internal: ${(not show_duplicate_entities)}
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(46),millis()),*id(cm930u_value_dhw_active));
+- platform: template
+  id: cm930u_value_defrost_building
+  name: "CM930 Source | Defrost Building (0⁄1)"
+  on_value:
+    then:
+    - lambda: |-
+        auto *out = id(core098_cm930u_value_defrost_building);
+        if (x != 0.0f && x != 1.0f) {
+          if (out->has_state()) out->invalidate_state();
+        } else {
+          const bool value = x == 1.0f;
+          if (!out->has_state() || out->state != value) out->publish_state(value);
+        }
+  internal: ${(not show_duplicate_entities)}
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(47),millis()),*id(cm930u_value_defrost_building));
+- platform: template
+  id: cm930u_value_defrost_dhw
+  name: "CM930 Source | Defrost Hot Water (0⁄1)"
+  on_value:
+    then:
+    - lambda: |-
+        auto *out = id(core098_cm930u_value_defrost_dhw);
+        if (x != 0.0f && x != 1.0f) {
+          if (out->has_state()) out->invalidate_state();
+        } else {
+          const bool value = x == 1.0f;
+          if (!out->has_state() || out->state != value) out->publish_state(value);
+        }
+  internal: ${(not show_duplicate_entities)}
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(48),millis()),*id(cm930u_value_defrost_dhw));
+- platform: template
+  id: cm930u_value_defrost_odu
+  name: "CM930 Source | ODU Defrost (0⁄1)"
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(49),millis()),*id(cm930u_value_defrost_odu));
+- platform: template
+  id: cm930u_value_compressor_hours
+  name: "Compressor | Total Running Time (CM930 Source)"
+  state_class: total_increasing
+  device_class: duration
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: h
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(50),millis()),*id(cm930u_value_compressor_hours));
+- platform: template
+  id: cm930u_value_heating_hours
+  name: "CM930 Source | Heating Hours"
+  state_class: total_increasing
+  device_class: duration
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: h
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(51),millis()),*id(cm930u_value_heating_hours));
+- platform: template
+  id: cm930u_value_dhw_hours
+  name: "CM930 Source | Hot Water Hours"
+  state_class: total_increasing
+  device_class: duration
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: h
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(52),millis()),*id(cm930u_value_dhw_hours));
+- platform: template
+  id: cm930u_value_defrost_count
+  name: "CM930 Source | Defrost Counter (OEM)"
+  state_class: total_increasing
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(53),millis()),*id(cm930u_value_defrost_count));
+- platform: template
+  id: cm930u_value_atec_heat_hysteresis
+  internal: ${not show_atec}
+  name: "CM930 Source | ATEC Heating Hysteresis"
+  update_interval: ${"never" if ((not show_atec) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 0
+  unit_of_measurement: K
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(54),millis()),*id(cm930u_value_atec_heat_hysteresis));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_atec_max_return
+  internal: ${not show_atec}
+  name: "CM930 Source | ATEC Maximum Return Temperature"
+  update_interval: ${"never" if ((not show_atec) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(55),millis()),*id(cm930u_value_atec_max_return));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_atec_start_interval
+  internal: ${not show_atec}
+  name: "CM930 Source | ATEC Heating Start Interval"
+  update_interval: ${"never" if ((not show_atec) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 0
+  unit_of_measurement: min
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(56),millis()),*id(cm930u_value_atec_start_interval));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_atec_outdoor_stop
+  internal: ${not show_atec}
+  name: "CM930 Source | ATEC Outdoor Stop Temperature"
+  update_interval: ${"never" if ((not show_atec) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(57),millis()),*id(cm930u_value_atec_outdoor_stop));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_setback
+  name: "CM930 Source | Heat Setback Temperature"
+  device_class: temperature
+  update_interval: 10s
+  accuracy_decimals: 0
+  unit_of_measurement: °C
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(58),millis()),*id(cm930u_value_setback));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_eco_heat_start
+  internal: ${not show_eco}
+  name: "CM930 Source | Eco 8 Heating START [0431]"
+  update_interval: ${"never" if ((not show_eco) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 0
+  unit_of_measurement: °min
+  entity_category: diagnostic
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(59),millis()),*id(cm930u_value_eco_heat_start));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_eco_heat_stop
+  internal: ${not show_eco}
+  name: "CM930 Source | Eco 8 Heating STOP [0432]"
+  update_interval: ${"never" if ((not show_eco) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 0
+  unit_of_measurement: °min
+  entity_category: diagnostic
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(60),millis()),*id(cm930u_value_eco_heat_stop));
+  disabled_by_default: true
+- platform: template
+  id: cm930u_value_eco_defrost_priority
+  internal: ${not show_eco}
+  name: "CM930 Source | Eco 8 Defrost DHW Priority [047F] (0⁄1)"
+  update_interval: ${"never" if ((not show_eco) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 0
+  entity_category: diagnostic
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().value(static_cast<thermia_clean::universal::cm930_decode::Key>(61),millis()),*id(cm930u_value_eco_defrost_priority));
+  disabled_by_default: true
+- platform: template
+  id: eco_output_0
+  internal: ${not show_eco}
+  name: "Eco 8 | Heater Stage 1 Output"
+  update_interval: ${"never" if ((not show_eco) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().eco_output(0,millis()),*id(eco_output_0));
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: eco_output_1
+  internal: ${not show_eco}
+  name: "Eco 8 | Heater Stage 2 Output"
+  update_interval: ${"never" if ((not show_eco) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().eco_output(1,millis()),*id(eco_output_1));
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: eco_output_2
+  internal: ${not show_eco}
+  name: "Eco 8 | Heater Combined Stage"
+  update_interval: ${"never" if ((not show_eco) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().eco_output(2,millis()),*id(eco_output_2));
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: eco_output_3
+  internal: ${not show_eco}
+  name: "Eco 8 | Bypass Cooling Output"
+  update_interval: ${"never" if ((not show_eco) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().eco_output(3,millis()),*id(eco_output_3));
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: eco_output_4
+  internal: ${not show_eco}
+  name: "Eco 8 | Potential Free Output"
+  update_interval: ${"never" if ((not show_eco) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().eco_output(4,millis()),*id(eco_output_4));
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: eco_output_5
+  internal: ${not show_eco}
+  name: "Eco 8 | External Auxiliary Output"
+  update_interval: ${"never" if ((not show_eco) | string | lower) == "true" else ("10s")}
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().eco_output(5,millis()),*id(eco_output_5));
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: propagated_room_outdoor
+  name: "CM930 Source | Room Bus Outdoor Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().propagated(true,millis()),*id(propagated_room_outdoor));
+  unit_of_measurement: °C
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: propagated_accessory_outdoor
+  name: "CM930 Source | Accessory Bus Outdoor Temperature"
+  device_class: temperature
+  state_class: measurement
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(thermia_clean::universal::monitor().propagated(false,millis()),*id(propagated_accessory_outdoor));
+  unit_of_measurement: °C
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: valid_frames
+  internal: ${not (show_advanced_diagnostics or show_test_controls)}
+  name: "Diagnostic | Valid Frames"
+  update_interval: 10s
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(float(thermia_clean::universal::monitor().frames),*id(valid_frames));
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: rx_drops
+  internal: ${not (show_advanced_diagnostics or show_test_controls)}
+  name: "Diagnostic | RX Drops"
+  update_interval: ${"never" if ((not (show_advanced_diagnostics or show_test_controls)) | string | lower) == "true" else
+    ("10s")}
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(float(thermia_clean::universal::monitor().parser.drops),*id(rx_drops));
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: rx_resync
+  internal: ${not (show_advanced_diagnostics or show_test_controls)}
+  name: "Diagnostic | RX Resyncs"
+  update_interval: ${"never" if ((not (show_advanced_diagnostics or show_test_controls)) | string | lower) == "true" else
+    ("10s")}
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(float(thermia_clean::universal::monitor().parser.resync_steps),*id(rx_resync));
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: rx_ambiguous
+  internal: ${not (show_advanced_diagnostics or show_test_controls)}
+  name: "Diagnostic | RX Ambiguous Frames"
+  update_interval: ${"never" if ((not (show_advanced_diagnostics or show_test_controls)) | string | lower) == "true" else
+    ("10s")}
+  accuracy_decimals: 0
+  lambda: |-
+    return thermia_clean::publication::number_if_changed(float(thermia_clean::universal::monitor().parser.ambiguous),*id(rx_ambiguous));
+  entity_category: diagnostic
+  disabled_by_default: true

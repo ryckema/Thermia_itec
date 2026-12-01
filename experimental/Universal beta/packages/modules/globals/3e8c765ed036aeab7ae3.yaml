@@ -1,0 +1,49 @@
+- {id: cm930u_install_profile, type: uint8_t, restore_value: yes, initial_value: '0'}
+- {id: cm930u_saved_profile, type: uint32_t, restore_value: yes, initial_value: '0'}
+- {id: svcclk_daily_last_write_epoch, type: uint32_t, restore_value: yes, initial_value: '0'}
+- {id: svcclk_daily_last_check_epoch, type: uint32_t, restore_value: yes, initial_value: '0'}
+- {id: wu11_clock_opt_in_initialized, type: bool, restore_value: yes, initial_value: 'false'}
+- id: thermia_settings_cache_valid
+  type: bool
+  restore_value: yes
+  initial_value: 'false'
+- id: thermia_heating_curve_saved
+  type: float
+  restore_value: yes
+  initial_value: '35.0'
+- id: thermia_heating_min_saved
+  type: float
+  restore_value: yes
+  initial_value: '20.0'
+- id: thermia_heating_max_saved
+  type: float
+  restore_value: yes
+  initial_value: '40.0'
+- id: thermia_curve_plus5_saved
+  type: float
+  restore_value: yes
+  initial_value: '0.0'
+- id: thermia_curve_zero_saved
+  type: float
+  restore_value: yes
+  initial_value: '0.0'
+- id: thermia_curve_minus5_saved
+  type: float
+  restore_value: yes
+  initial_value: '0.0'
+- id: thermia_heating_stop_saved
+  type: float
+  restore_value: yes
+  initial_value: '20.0'
+- id: thermia_reduced_temperature_saved
+  type: float
+  restore_value: yes
+  initial_value: '20.0'
+- id: thermia_room_factor_saved
+  type: float
+  restore_value: yes
+  initial_value: '2.0'
+- id: thermia_room_setpoint_mirror_saved
+  type: float
+  restore_value: yes
+  initial_value: '22.0'

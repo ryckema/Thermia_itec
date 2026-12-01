@@ -1,0 +1,284 @@
+- platform: template
+  id: core098_operation_mode_readback
+  name: "Operation | Mode"
+  internal: ${not (show_xtr and not (show_itec_1stgen or show_eco or show_split or show_xt or show_atec))}
+  update_interval: never
+- platform: template
+  id: rc5_alarm_summary
+  internal: ${not show_xtr}
+  name: "Alarms | Summary (XTR)"
+  update_interval: ${"never" if ((not show_xtr) | string | lower) == "true" else ("5s")}
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().alarms(millis()).summary(),*id(rc5_alarm_summary));
+- platform: template
+  id: rc5_activity
+  name: "Operation | Operating Activity"
+  update_interval: 5s
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().activity(millis()),*id(rc5_activity));
+- platform: template
+  id: rc5_state
+  name: "Operation | Operating State"
+  update_interval: 5s
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().operating_state(millis()),*id(rc5_state));
+- platform: template
+  id: rc5_quality
+  name: "Diagnostic | Operating Data Quality"
+  update_interval: 5s
+  entity_category: diagnostic
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().quality(millis()),*id(rc5_quality));
+- platform: template
+  id: rc5_defrost_source
+  name: "Diagnostic | Defrost Source"
+  update_interval: 5s
+  entity_category: diagnostic
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().defrost_source(millis()),*id(rc5_defrost_source));
+- platform: template
+  id: rc5_pump_source
+  internal: ${not show_xtr or not show_advanced_diagnostics}
+  name: "Diagnostic XTR | Pump Command Source"
+  update_interval: ${"never" if ((not show_xtr or not show_advanced_diagnostics) | string | lower) == "true" else ("5s")}
+  entity_category: diagnostic
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().pump_source(millis()),*id(rc5_pump_source));
+- platform: template
+  id: rc5_clock
+  internal: ${not show_xtr}
+  name: "Controller XTR | Last Received Clock"
+  update_interval: ${"never" if ((not show_xtr) | string | lower) == "true" else ("5s")}
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().clock(millis()),*id(rc5_clock));
+- platform: template
+  id: rc5_history_01
+  internal: ${not show_xtr or not show_advanced_diagnostics}
+  name: "Alarms | History 1 (XTR)"
+  update_interval: ${"never" if ((not show_xtr or not show_advanced_diagnostics) | string | lower) == "true" else ("5s")}
+  entity_category: diagnostic
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().history(0,millis()),*id(rc5_history_01));
+- platform: template
+  id: rc5_history_02
+  internal: ${not show_xtr or not show_advanced_diagnostics}
+  name: "Alarms | History 2 (XTR)"
+  update_interval: ${"never" if ((not show_xtr or not show_advanced_diagnostics) | string | lower) == "true" else ("5s")}
+  entity_category: diagnostic
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().history(1,millis()),*id(rc5_history_02));
+- platform: template
+  id: rc5_history_03
+  internal: ${not show_xtr or not show_advanced_diagnostics}
+  name: "Alarms | History 3 (XTR)"
+  update_interval: ${"never" if ((not show_xtr or not show_advanced_diagnostics) | string | lower) == "true" else ("5s")}
+  entity_category: diagnostic
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().history(2,millis()),*id(rc5_history_03));
+- platform: template
+  id: rc5_history_04
+  internal: ${not show_xtr or not show_advanced_diagnostics}
+  name: "Alarms | History 4 (XTR)"
+  update_interval: ${"never" if ((not show_xtr or not show_advanced_diagnostics) | string | lower) == "true" else ("5s")}
+  entity_category: diagnostic
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().history(3,millis()),*id(rc5_history_04));
+- platform: template
+  id: rc5_history_05
+  internal: ${not show_xtr or not show_advanced_diagnostics}
+  name: "Alarms | History 5 (XTR)"
+  update_interval: ${"never" if ((not show_xtr or not show_advanced_diagnostics) | string | lower) == "true" else ("5s")}
+  entity_category: diagnostic
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().history(4,millis()),*id(rc5_history_05));
+- platform: template
+  id: rc5_history_06
+  internal: ${not show_xtr or not show_advanced_diagnostics}
+  name: "Alarms | History 6 (XTR)"
+  update_interval: ${"never" if ((not show_xtr or not show_advanced_diagnostics) | string | lower) == "true" else ("5s")}
+  entity_category: diagnostic
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().history(5,millis()),*id(rc5_history_06));
+- platform: template
+  id: rc5_history_07
+  internal: ${not show_xtr or not show_advanced_diagnostics}
+  name: "Alarms | History 7 (XTR)"
+  update_interval: ${"never" if ((not show_xtr or not show_advanced_diagnostics) | string | lower) == "true" else ("5s")}
+  entity_category: diagnostic
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().history(6,millis()),*id(rc5_history_07));
+- platform: template
+  id: rc5_history_08
+  internal: ${not show_xtr or not show_advanced_diagnostics}
+  name: "Alarms | History 8 (XTR)"
+  update_interval: ${"never" if ((not show_xtr or not show_advanced_diagnostics) | string | lower) == "true" else ("5s")}
+  entity_category: diagnostic
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().history(7,millis()),*id(rc5_history_08));
+- platform: template
+  id: rc5_history_09
+  internal: ${not show_xtr or not show_advanced_diagnostics}
+  name: "Alarms | History 9 (XTR)"
+  update_interval: ${"never" if ((not show_xtr or not show_advanced_diagnostics) | string | lower) == "true" else ("5s")}
+  entity_category: diagnostic
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().history(8,millis()),*id(rc5_history_09));
+- platform: template
+  id: rc5_history_10
+  internal: ${not show_xtr or not show_advanced_diagnostics}
+  name: "Alarms | History 10 (XTR)"
+  update_interval: ${"never" if ((not show_xtr or not show_advanced_diagnostics) | string | lower) == "true" else ("5s")}
+  entity_category: diagnostic
+  disabled_by_default: true
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().history(9,millis()),*id(rc5_history_10));
+- platform: template
+  id: observed_model
+  name: Universal | Observed Model
+  update_interval: 10s
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().description(millis()),*id(observed_model));
+- platform: template
+  id: qualification
+  name: Universal | Model Qualification
+  update_interval: 10s
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().qualification(millis()),*id(qualification));
+- platform: template
+  id: behaviour
+  name: "Universal | Model Behaviour (Reference Only)"
+  internal: ${(not show_advanced_diagnostics)}
+  update_interval: 10s
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().behaviour(millis()),*id(behaviour));
+- platform: template
+  id: geometry
+  internal: ${not (show_advanced_diagnostics or show_test_controls)}
+  name: Universal | Observed Page Geometry
+  update_interval: 10s
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().geometry(millis()),*id(geometry));
+- platform: template
+  id: session_coverage
+  internal: ${not (show_advanced_diagnostics or show_test_controls)}
+  name: Universal | Observed Session Page Coverage
+  entity_category: diagnostic
+  update_interval: 10s
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().session_coverage(millis()),*id(session_coverage));
+- platform: template
+  id: dhw_mode
+  name: "Hot Water | Mode"
+  update_interval: 10s
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().dhw_mode(millis()),*id(dhw_mode));
+- platform: template
+  id: raw_identity
+  name: "Universal | Raw Identity"
+  internal: ${(not (show_advanced_diagnostics or show_test_controls))}
+  update_interval: 10s
+  entity_category: diagnostic
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().raw_identity(millis()),*id(raw_identity));
+- platform: template
+  id: decoder_status
+  internal: ${not (show_advanced_diagnostics or show_test_controls)}
+  name: "Universal | Decoder Coverage"
+  update_interval: 10s
+  entity_category: diagnostic
+  lambda: |-
+    return thermia_clean::publication::text_if_changed(thermia_clean::universal::monitor().decoder_status(millis()),*id(decoder_status));
+- platform: template
+  name: "Diagnostic | Firmware Build"
+  id: core05_passive_build
+  entity_category: diagnostic
+  update_interval: 60s
+  lambda: |-
+    return thermia_clean::publication::text_if_changed("Thermia Universal C++ | Core 1.0.0 PUBLIC | passive | models=0x20 | src=ccd2cc189ee5a604", *id(core05_passive_build));
+- platform: template
+  id: core0910_fw_version
+  name: "Diagnostic | Firmware Version"
+  entity_category: diagnostic
+  internal: false
+  disabled_by_default: false
+  update_interval: 60s
+  lambda: |-
+    return {"1.0.0"};
+- platform: template
+  id: core0910_fw_profile
+  name: "Diagnostic | Firmware Profile"
+  entity_category: diagnostic
+  internal: false
+  disabled_by_default: false
+  update_interval: 60s
+  lambda: |-
+    return {"passive"};
+- platform: template
+  id: core0910_fw_model
+  name: "Diagnostic | Heat Pump Model"
+  entity_category: diagnostic
+  internal: false
+  disabled_by_default: false
+  update_interval: 60s
+  lambda: |-
+    return {"atec"};
+- platform: template
+  id: rc1_model_compatibility
+  name: Diagnostic | Model Compatibility
+  entity_category: diagnostic
+  internal: false
+  disabled_by_default: false
+  update_interval: 60s
+  lambda: |-
+    return {"EXPERIMENTAL"};
+- platform: template
+  id: rc1_service_scope
+  name: Diagnostic | Service Scope
+  entity_category: diagnostic
+  internal: false
+  disabled_by_default: false
+  update_interval: 60s
+  lambda: |-
+    return {"No installer writes in this profile"};
+- platform: template
+  id: rc1_energy_scope
+  name: Diagnostic | Energy Scope
+  entity_category: diagnostic
+  internal: false
+  disabled_by_default: false
+  update_interval: 60s
+  lambda: return {"Private energy models not included in PUBLIC"};
+- platform: template
+  id: rc1_community_mode
+  name: Diagnostic | Community Test Mode
+  entity_category: diagnostic
+  internal: false
+  disabled_by_default: false
+  update_interval: 60s
+  lambda: |-
+    return {"${ 'enabled' if show_test_controls else 'disabled' }"};
+- platform: template
+  id: rc1_test_report
+  name: Diagnostic | Community Test Report
+  entity_category: diagnostic
+  internal: ${not show_test_controls}
+  disabled_by_default: false
+  update_interval: ${ '15s' if show_test_controls else 'never' }
+  lambda: |-
+    const auto &s=::thermia_clean::universal::monitor();
+    std::string report="1.0.0 PUBLIC atec/passive | frames="+std::to_string(s.frames)+" drops="+std::to_string(s.parser.drops)+" resync="+std::to_string(s.parser.resync_steps)+" ambiguous="+std::to_string(s.parser.ambiguous);
+    report += " | id=" + (id(observed_model).has_state() ? id(observed_model).state.substr(0, 45) : std::string("unknown"));
+    report += " | qual=" + (id(qualification).has_state() ? id(qualification).state.substr(0, 42) : std::string("unknown"));
+    return {report.substr(0,250)};
