@@ -5,7 +5,7 @@
 
 Local monitoring and control of Thermia / Danfoss heat pumps using ESPHome and Home Assistant. This community project is not an official Thermia product.
 
-> **Availability:** The Core 1.0 PUBLIC source bundle is prepared. Install from this directory only once `thermia.yaml`, `packages/` and `components/` are present together. Until then, use the existing [XTR Write User 1.1 release](../Thermia%20iTec%20XTR/thermia_itec_xtr_write_user_1.1.yaml).
+> **Availability:** The [Core 1.0 PUBLIC source bundle](Universal%20beta/) is available in this repository. Public target compilation and live validation are still pending. For the existing validated XTR-specific release, see [Write User 1.1](../Thermia%20iTec%20XTR/thermia_itec_xtr_write_user_1.1.yaml).
 
 ## Firmware profiles
 
@@ -34,8 +34,8 @@ These are controller mappings, not guarantees for all product/firmware combinati
 ## Installation
 
 1. Back up your previous ESPHome configuration and heat pump settings. Use ESPHome 2026.9.0, the version used for the development baseline.
-2. Copy `thermia.yaml`, `packages/` and `components/` together into your ESPHome configuration directory. Preserve the relative paths. Do not mix public and private edition components.
-3. Edit `thermia.yaml`: select the actual model and start with `firmware_profile: "passive"`. Retain existing device identity and credentials when upgrading. The supplied GPIO17/18/21 defaults are not universal board pin assignments.
+2. Copy [`thermia.yaml`](Universal%20beta/thermia.yaml), `packages/` and `components/` from `experimental/Universal beta/` together into your ESPHome configuration directory. Preserve the relative paths. Do not mix public and private edition components.
+3. Edit `thermia.yaml`: select the actual model and start with `firmware_profile: "passive"`. The model-neutral defaults are `device_name: "thermia-itec"` and `friendly_name: "Thermia iTec"` (HA entity prefix `thermia_itec_`). Retain existing device identity and credentials when upgrading; remap the dashboard prefix if necessary. The supplied GPIO17/18/21 defaults are not universal board pin assignments.
 4. Configure your own local `secrets.yaml` with `wifi_ssid`, `wifi_password`, `thermia_api_encryption_key` and `thermia_fallback_password` where applicable. Use a valid ESPHome API key; never publish credentials.
 5. Validate with `esphome config thermia.yaml`, then compile with `esphome compile thermia.yaml`. For a first installation, flash via USB with the RS485 connection disconnected. Check wiring before connecting. For an existing compatible device, use OTA. Add the device using the ESPHome integration in Home Assistant.
 
@@ -49,12 +49,12 @@ The public release retains the previously published recording-based approval rou
 
 ## Dashboards
 
-Once the dashboard files are present, choose one YAML in `dashboard/`:
+Choose one YAML in [`Universal beta/dashboard/`](Universal%20beta/dashboard/):
 
-- **Enhanced XTR:** animated hydraulic overview and custom cards. Requires Mushroom, Button Card, Auto Entities, ApexCharts Card and Card Mod frontend resources (HACS or manual installation).
+- **Enhanced:** animated XTR hydraulic overview and custom cards; shared model-aware native sections for other models. Requires Mushroom, Button Card, Auto Entities, ApexCharts Card and Card Mod frontend resources (HACS or manual installation).
 - **Vanilla:** built-in Home Assistant cards only, no HACS.
 
-Both use ordinary HA tabs and profile-dependent card visibility. See `dashboard/README.md` for installation, resource links and entity-ID mapping. Neither includes private energy or installer-write views.
+Both use ordinary HA tabs and profile-dependent card visibility. See [dashboard/README.md](Universal%20beta/dashboard/README.md) for installation, resource links and entity-ID mapping. Neither includes private energy or installer-write views.
 
 ## Testing and feedback
 
@@ -64,6 +64,6 @@ If communication becomes abnormal or a write fails, stop new actions, use ABORT 
 
 ## Development information
 
-See [CHANGELOG.md](CHANGELOG.md). The optional `validation/` directory, when present, contains offline release metadata and checks, not ESPHome target validation. No private approval provider, OEM firmware archive or raw private captures are intended for distribution. A project license does not grant rights to redistribute third-party proprietary material.
+See [CHANGELOG.md](CHANGELOG.md). The optional [`validation/` directory](Universal%20beta/validation/) contains offline release metadata and checks, not ESPHome target validation. No private approval provider, OEM firmware archive or raw private captures are intended for distribution. A project license does not grant rights to redistribute third-party proprietary material.
 
 The separate [iTec Eco room-sensor beta](../Write%20(Beta)/iTec%20Eco/) is unchanged.

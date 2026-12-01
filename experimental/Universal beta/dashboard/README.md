@@ -4,12 +4,12 @@ Choose **one** dashboard YAML. Both use standard top tabs: Overview, Write User,
 
 ## Which dashboard?
 
-| | Enhanced XTR | Vanilla |
+| | Enhanced | Vanilla |
 |---|---|---|
-| File | `Thermia_Control_Center_1.0_PUBLIC_Enhanced_XTR.yaml` | `Thermia_Control_Center_1.0_PUBLIC_Vanilla.yaml` |
+| File | `Thermia_Control_Center_1.0_PUBLIC_Enhanced.yaml` | `Thermia_Control_Center_1.0_PUBLIC_Vanilla.yaml` |
 | Cards | HACS frontend resources + built-in cards | Built-in Home Assistant cards only |
-| Hydraulic visualization | Animated XTR overview | Standard entity cards and history graphs |
-| Model scope | XTR presentation | Shared public entity names across six models; availability-filtered, experimental outside XTR |
+| Hydraulic visualization | Animated XTR overview; native cards for other models | Standard entity cards and history graphs |
+| Model scope | All six model selections; XTR visual layout, shared availability-filtered sections for other models | All six model selections; model/profile and availability-filtered |
 | Profile scope | Passive, DCM Read Only, Write User | Same |
 
 ## Enhanced frontend requirements
@@ -30,9 +30,9 @@ Vanilla requires none of these. It uses standard Sections, Entities, conditional
 
 1. Install the selected public firmware and add the ESPHome device to Home Assistant. Wait for the firmware metadata and runtime entities to appear.
 2. In HA, go to Settings > Dashboards, create an empty dashboard and open it. Enter Edit dashboard > Raw configuration editor. Paste the entire chosen YAML file, replacing the empty dashboard configuration. Save. Do not paste the whole file into a single card editor.
-3. The included entity IDs use the default prefix `thermia_itec_xtr_`. If your HA registry uses another prefix, replace that prefix throughout the selected YAML with your actual device entity prefix before pasting. E.g. if Developer Tools > States shows `sensor.my_heat_pump_diagnostic_firmware_profile`, use `my_heat_pump_`. Existing registry IDs or collision suffixes may need individual remapping. The configured model metadata is not the same as the observed hardware identity.
+3. The included entity IDs use the default prefix `thermia_itec_` (ESPHome `device_name: "thermia-itec"`, `friendly_name: "Thermia iTec"`). This prefix is the same for all six model selections. **Existing installations:** preserve your old device name and friendly name when upgrading; change the dashboard prefix to match your existing entity registry instead of renaming the device. If your HA registry uses another prefix, replace that prefix throughout the selected YAML with your actual device entity prefix before pasting. E.g. if Developer Tools > States shows `sensor.my_heat_pump_diagnostic_firmware_profile`, use `my_heat_pump_`. Existing registry IDs or collision suffixes may need individual remapping. The configured model metadata is not the same as the observed hardware identity.
 4. Check Overview and Diagnostics first. If enhanced cards show a missing custom element, verify frontend resources and reload the browser. Enable optional diagnostic entities only as needed. Profile-specific tabs stay visible but unsupported cards are hidden or a notice is displayed. Firmware guards remain authoritative regardless of dashboard content.
 
 Official HA references: [Dashboards](https://www.home-assistant.io/dashboards/), [Conditional card](https://www.home-assistant.io/dashboards/conditional/), [Entities card](https://www.home-assistant.io/dashboards/entities/).
 
-Both files have been parsed offline. Enhanced JS/Jinja syntax and Vanilla built-in-card use were checked; live HA rendering has not yet been verified for this public edition.
+Both files were parsed offline and checked with simulated entity availability for all 18 model/profile combinations. All six tabs have content or a profile notice. Enhanced retains the XTR-specific visual sections; the other families use shared native cards with their model-specific OEM sources. Vanilla is built-in only. The six existing Community Test Mode user-setting controls are visible only with Write User and Community Test Mode enabled. Configuration guards remain authoritative. Live HA rendering and physical operation on other models have not been verified.

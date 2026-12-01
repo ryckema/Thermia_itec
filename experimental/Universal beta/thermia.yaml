@@ -1,8 +1,8 @@
 # Thermia Universal C++ Core 1.0.0 PUBLIC
 # ESPHome 2026.9.0. Start with RX-only Passive. Preserve existing identity and wiring.
 substitutions:
-  device_name: "thermia-itec-xtr"
-  friendly_name: "Thermia iTec XTR"
+  device_name: "thermia-itec"
+  friendly_name: "Thermia iTec"
 
   # passive | dcm_read_only | write_user
   firmware_profile: "passive"

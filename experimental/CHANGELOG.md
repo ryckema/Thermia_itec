@@ -1,5 +1,14 @@
 # CM930 Universal development history
 
+## 1.0.0 PUBLIC — dashboard and naming update
+
+**SOURCE / OFFLINE TESTED.**
+
+- Model-neutral default device name and Home Assistant entity prefix (`thermia_itec_`). Preserve existing names when upgrading.
+- Both dashboards support all six configured model families and all three profiles, with model-aware and availability-filtered rows. Enhanced keeps its XTR visualization; other families use shared native cards and OEM source readings.
+- Existing six tabs retained. No additional frontend dependencies. Never-pressed buttons are no longer hidden simply because their state is unknown.
+- All 18 merged firmware configurations rechecked with updated name-default digests; both dashboards parsed and simulated against the catalog for all 18 model/profile combinations. No change to firmware engine, module contents, controller qualification or write authorization. Live dashboard validation remains open.
+
 ## 1.0.0 PUBLIC — experimental distribution
 
 **SOURCE / OFFLINE TESTED — PREPARED / NOT RUN** for the public edition.
