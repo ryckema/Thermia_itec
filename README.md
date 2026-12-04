@@ -4,7 +4,7 @@ Local monitoring and control of Thermia iTec XT/XTR heat pumps using ESP32, ESPH
 
 This project provides a local, cloud-independent integration for Thermia iTec XT/XTR heat pumps by communicating directly with the heat pump's internal RS485 bus.
 
-The integration is developed and tested on a Thermia iTec XTR M with Total Compact indoor unit, using an ESP32-S3 with an RS485 interface. If you are looking for a ATEC version it can be found here: https://github.com/fclauson/Thermia-ATEC-ESP-emulator-of-DCOM
+The integration is developed and tested on a Thermia iTec XTR M with Total Compact indoor unit, using an ESP32-S3 with an RS485 interface. For ATEC, see the separate [Thermia ATEC project](https://github.com/fclauson/Thermia-ATEC-ESP-emulator-of-DCOM).
 
 
 ## Features
@@ -13,16 +13,18 @@ The integration is developed and tested on a Thermia iTec XTR M with Total Compa
 
 One ESPHome package, with selectable model and profile, local telemetry, controller-confirmed control where supported, and a nine-view Home Assistant dashboard.
 
-**[Installation and configuration](Thermia%20iTec%20XTR/README.md)** · **[Release notes](Thermia%20iTec%20XTR/RELEASE_NOTES.md)** · **[Changelog](Thermia%20iTec%20XTR/CHANGELOG.md)**
+**[Installation and configuration](Thermia%20iTec%20XTR/README.md)** · **[Dashboard YAML](Thermia%20iTec%20XTR/dashboard/iTec_XT_XTR_local.yaml)** · **[Release notes](Thermia%20iTec%20XTR/RELEASE_NOTES.md)** · **[Changelog](Thermia%20iTec%20XTR/CHANGELOG.md)**
+
+Start with the [pinned ESPHome package example](Thermia%20iTec%20XTR/README.md#recommended-pinned-git-package). Release tag: `itec-xt-xtr-local-v1.0.0`; source ID: `28daefa86f11cb63d34d`. No separate cloud account or HA custom integration is required for the native ESPHome connection.
 
 | Profile | Purpose |
 |---|---|
 | `passive` (default) | Receive-only observation, without transmitting to the controller |
 | `dcm_read_only` | Qualified native synchronization and reads; transmits protocol traffic without intentional parameter changes |
-| `write_user` | Supported user-level settings, controller-confirmed writes and calendar control; explicit enablement required |
+| `write_user` | Supported user-level settings and calendar control; qualified write readiness and deliberate edits required |
 | `service` | Expert installer-level functions, separately enabled and subject to model, session, source and range guards |
 
-Select `heatpump_model: "xt"` or `"xtr"` to match your equipment. Use ESPHome 2026.9.0. Keep the packages and C++ components together. Optional Advanced Energy defaults off; its values are estimates rather than metered energy. The simplified Energy Detail dashboard uses native statistics graphs.
+Select `heatpump_model: "xt"` or `"xtr"` to match your equipment. Use ESPHome 2026.9.0. Keep the packages and C++ components together. Optional Advanced Energy defaults off; its values are estimates rather than metered energy. The simplified Energy Detail dashboard uses native statistics graphs; Performance uses native history graphs. The full template also uses documented custom frontend resources and must be mapped to your HA entity IDs.
 
 **Validation:** all 16 configuration cases and 8 target builds passed. XTR Service was locally verified on iTec XTR M 3N / CM930 2.4.2 (4 December 2026), including retained-session OTA recovery, current settings, calendar and extended Service refresh, alarm refresh and selected controller-confirmed writes. XT is target-compiled only; no claim of cold-start qualification on this exact build or compatibility with every controller variant.
 
@@ -126,7 +128,7 @@ For initial setup, leave the Waveshare disconnected from the heat pump.
 
 ### Step 2 — Install ESPHome
 
-ESPHome is used to compile and upload the firmware to the Waveshare ESP32.
+The validated release uses ESPHome **2026.9.0**. ESPHome is used to compile and upload the firmware to the Waveshare ESP32.
 
 You can use ESPHome through Home Assistant or a standalone ESPHome installation.
 
@@ -208,7 +210,7 @@ The exact number of sensors depends on the firmware variant and the data availab
 
 ## Starting DCM session
 
-Active profiles transmit protocol traffic and require native session qualification before reads or writes. Keep the normal authorized bus topology and do not use a second competing active DCM peer. Verify native session, current configuration freshness, and write readiness before editing a setting. Retained-session recovery after OTA is locally verified on the documented XTR installation. The controller must confirm settings; a transport ACK alone is not proof of a parameter change.
+Active profiles transmit protocol traffic and require native session qualification before reads or writes. Keep the normal authorized bus topology and do not use a second competing active DCM peer. Verify native session, current configuration freshness, and write readiness before editing a setting. On the qualified XTR route, Write User readiness may be established automatically after synchronization; this does not change a setting. Service permission is separate and starts off. Retained-session recovery after OTA is locally verified on the documented XTR installation. The controller must confirm settings; a transport ACK alone is not proof of a parameter change.
 
 Use the existing Start or Recover Native Session action when appropriate, and ABORT Native Session or ABORT Service Write if behavior is unexpected. ABORT does not undo already accepted settings. See the [installation guide](Thermia%20iTec%20XTR/README.md) for operation, guards and rollback. Cold controller startup was not repeated for this exact release; do not repeatedly restart the controller or bypass protections.
 
@@ -219,12 +221,12 @@ Use the existing Start or Recover Native Session action when appropriate, and AB
 | Component | Tested configuration |
 |---|---|
 | Manufacturer | Thermia |
-| Outdoor unit | iTec XTR M |
+| Outdoor unit | iTec XTR M 3N |
 | Indoor unit | Total Compact |
-| Controller generation | Pre-Genesis |
+| Controller generation | Pre-Genesis / CM930 2.4.2 |
 | Communication | Internal RS485 bus |
 
-Other Thermia iTec XT/XTR models and older Danfoss-derived platforms may share parts of the protocol, but compatibility has not been established for every model.
+XT is selectable and target-compiled, but has not been locally verified. Other Thermia iTec XT/XTR models and older Danfoss-derived platforms may share parts of the protocol; compatibility has not been established for every model or controller firmware.
 
 This project should not be assumed compatible with the newer Thermia Genesis platform.
 
@@ -234,7 +236,7 @@ The ESP32 connects to Home Assistant through the native ESPHome API.
 
 Once correctly configured and running, the gateway can expose supported heat pump sensors and diagnostic information as Home Assistant entities.
 
-The integration supports local dashboards, history, automations and validated user-level control on the tested XTR M using the appropriate profile, without relying on Thermia Online. See the [dashboard and entity-prefix instructions](Thermia%20iTec%20XTR/README.md#home-assistant-dashboard).
+The integration supports local dashboards, history, automations and validated user-level control on the tested XTR M using the appropriate profile, without relying on Thermia Online. See the [dashboard and entity-prefix instructions](Thermia%20iTec%20XTR/README.md#home-assistant-dashboard). The optional nine-view template requires installation-specific entity mapping. Energy Detail is entirely native; install the listed frontend resources for the other views.
 
 The exact entity list depends on the chosen YAML configuration and the information available from the heat pump.
 

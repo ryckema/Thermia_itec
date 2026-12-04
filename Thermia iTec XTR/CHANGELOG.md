@@ -7,15 +7,16 @@
 - Optional Advanced Energy, nine-view dashboard and simplified native Energy Detail; corrected Pending Writes and model-specific hydraulics.
 - Source `28daefa86f11cb63d34d`: 16 configurations, 8 target builds, locally verified XTR Service on CM930 2.4.2. XT target-compiled only. See [release notes](RELEASE_NOTES.md) for exact evidence and limitations.
 - Previous firmware versions moved unchanged to [archive/](archive/). Existing pinned Git revisions remain available.
+- Public package pinned by tag `itec-xt-xtr-local-v1.0.0`; see the [installation guide](README.md) for the wrapper, migration, dashboard setup, readiness and rollback. Documentation maintenance does not change the tagged firmware.
 
 
-This file records the public iTec XTR firmware release history. Passive, DCM Read Only, Write User and Service have separate functionality and version numbers; Passive 1.1 is **not** an upgrade to either active variant.
+This file records the public iTec XT/XTR firmware release history. Starting with local 1.0.0, Passive, DCM Read Only, Write User and Service are selectable profiles in one package. Earlier entries refer to historical standalone versions; Passive 1.1 was **not** an upgrade to either active variant.
 
-For the current firmware and installation instructions, see the [main README](../README.md). Entries describe source changes and the verification available at the time; they are **not** a guarantee of full ESPHome compilation or live behaviour on another Thermia controller.
+For the current firmware and installation instructions, see the [release installation guide](README.md). Entries describe source changes and the verification available at the time; they are **not** a guarantee of full ESPHome compilation or live behaviour on another Thermia controller.
 # Write version
 ## Write User 1.1 — 2026-11-27
 
-**Firmware:** [`thermia_itec_xtr_write_user_1.1.yaml`](thermia_itec_xtr_write_user_1.1.yaml)
+**Firmware:** [`thermia_itec_xtr_write_user_1.1.yaml`](archive/thermia_itec_xtr_write_user_1.1.yaml)
 
 Major feature, reliability and usability update following Write User 1.03 and 1.04. Based on the locally validated Service 1.0 architecture, with installer-level parameter writes removed and the existing User controls retained. Single standalone ESPHome YAML, published as the exact FINAL firmware derived from the locally tested RC06.
 
@@ -209,7 +210,7 @@ The superseded 1.03 YAML is removed from the current tree; the original remains 
 # Passive Version
 ## Passive 1.1 — 2026-11-17
 
-**Firmware:** [`thermia_itec_xtr_passive_1.1.yaml`](thermia_itec_xtr_passive_1.1.yaml)
+**Firmware:** [`thermia_itec_xtr_passive_1.1.yaml`](archive/thermia_itec_xtr_passive_1.1.yaml)
 
 This release combines the alarm decoding, data-freshness improvements, Home Assistant presentation fixes and memory optimizations into **one RX-only version**.
 
@@ -248,7 +249,7 @@ This release combines the alarm decoding, data-freshness improvements, Home Assi
 
 ## Service 1.0 — maintenance update 2026-11-27
 
-**Firmware:** [Service-PUBLIC-1.0.yaml](Service/Service-PUBLIC-1.0.yaml)
+**Firmware:** [Service-PUBLIC-1.0.yaml](archive/Service/Service-PUBLIC-1.0.yaml)
 
 Version 1.0 and the existing filename are retained. The locally tested RC01 incorporates the shared Write User 1.1 alarm and recovery fixes into the existing Service baseline.
 
@@ -262,10 +263,10 @@ Version 1.0 and the existing filename are retained. The locally tested RC01 inco
 
 Previous 1.0 source remains available in [Git history](https://github.com/ryckema/Thermia_itec/blob/0468c33ddb5299df28d5bba02428debaafc85d75/Thermia%20iTec%20XTR/Service/Service-PUBLIC-1.0.yaml).
 
-## Other published iTec XTR firmware variants
+## Archived standalone iTec XTR firmware variants
 
-- [DCM Read Only 1.0](thermia_itec_xtr_DCM_readonly_1.0.yaml) — native DCM read-only integration. Unlike Passive, it can transmit protocol traffic but does not change controller parameters.
-- [Write User 1.1](thermia_itec_xtr_write_user_1.1.yaml) — current public native user-setting-control variant; previous releases available in Git history.
-- [Service 1.0](Service/) — separate expert-only installer-level firmware; read its own README before use. The shared 1.1 alarm fixes are included in the 2026-11-27 maintenance update; see the Service entry above.
+- [DCM Read Only 1.0](archive/thermia_itec_xtr_DCM_readonly_1.0.yaml) — native DCM read-only integration. Unlike Passive, it can transmit protocol traffic but does not change controller parameters.
+- [Write User 1.1](archive/thermia_itec_xtr_write_user_1.1.yaml) — previous standalone native user-setting-control variant, superseded by local 1.0.0; earlier releases remain in Git history.
+- [Service 1.0](archive/Service/) — separate expert-only installer-level firmware; read its own README before use. The shared 1.1 alarm fixes are included in the 2026-11-27 maintenance update; see the Service entry above.
 
 **Scope:** This public changelog contains no proprietary handshake algorithms, keys, authenticated captures or controller secrets.
