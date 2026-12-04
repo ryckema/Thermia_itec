@@ -1,0 +1,1453 @@
+- platform: template
+  id: svc13_041d_trial_abort
+  name: "Configuration | Service | ABORT Service Write"
+  entity_category: config
+  disabled_by_default: false
+  icon: mdi:stop-circle-outline
+  on_press:
+  - lambda: |-
+      auto& runtime_view=::thermia_clean::migration_service::shared_runtime_view();
+      static thermia_clean::Bindings_svc13_041d_trial_abort_on_press_0 bindings{
+        runtime_view, id(svc13_trial_status), id(svc36_stop_trial_enable)
+      };
+      return thermia_clean::svc13_041d_trial_abort_on_press_0(bindings);
+- platform: template
+  id: cm930u_test_boost
+  internal: ${ ((not (show_experimental_controls or (show_itec_1stgen or show_eco or show_split or show_xt or show_atec))))
+    or (not show_test_controls) }
+  name: "Configuration | CM930 TEST Hot Water Boost"
+  entity_category: config
+  on_press:
+  - lambda: |-
+      if(::thermia_clean::migration_runtime::runtime().universal.cm930u_command_action)::thermia_clean::migration_runtime::runtime().universal.cm930u_command_action(5u,{},{});
+- platform: template
+  id: cm930u_test_clock
+  internal: ${ ((not (show_experimental_controls or (show_itec_1stgen or show_eco or show_split or show_xt or show_atec))))
+    or (not show_test_controls) }
+  name: "Configuration | CM930 TEST Sync Local Clock"
+  entity_category: config
+  on_press:
+  - lambda: |-
+      if(!::thermia_clean::migration_runtime::runtime().universal.cm930u_command_action||!::thermia_clean::migration_runtime::runtime().clock.service_ha_time_synced)return;
+      const auto t=id(service_ha_time).now();
+      if(!t.is_valid()||t.year<2000||t.year>2099||t.day_of_week<1||t.day_of_week>7)return;
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_command_action(6u,{{uint16_t(t.second),uint16_t(t.minute),uint16_t(t.hour),uint16_t(t.day_of_month),uint16_t(t.month),uint16_t(t.year-2000),uint16_t((t.day_of_week+5)%7)}},{});
+- platform: template
+  id: cm930u_test_clock_utc
+  internal: ${ ((not (show_experimental_controls or (show_itec_1stgen or show_eco or show_split or show_xt or show_atec))))
+    or (not show_test_controls) }
+  name: "Configuration | CM930 TEST Sync UTC Payload Clock"
+  entity_category: config
+  on_press:
+  - lambda: |-
+      if(!::thermia_clean::migration_runtime::runtime().universal.cm930u_command_action||!::thermia_clean::migration_runtime::runtime().clock.service_ha_time_synced)return;
+      const auto t=id(service_ha_time).now();
+      if(!t.is_valid()||t.year<2000||t.year>2099||t.day_of_week<1||t.day_of_week>7)return;
+      const time_t epoch=t.timestamp;struct tm utc{};
+      if(gmtime_r(&epoch,&utc)==nullptr||utc.tm_year<100||utc.tm_year>199||utc.tm_sec<0||utc.tm_sec>59||utc.tm_min<0||utc.tm_min>59||utc.tm_hour<0||utc.tm_hour>23||utc.tm_mday<1||utc.tm_mday>31||utc.tm_mon<0||utc.tm_mon>11||utc.tm_wday<0||utc.tm_wday>6)return;
+      const std::array<uint16_t,7> expected{{uint16_t(t.second),uint16_t(t.minute),uint16_t(t.hour),uint16_t(t.day_of_month),uint16_t(t.month),uint16_t(t.year-2000),uint16_t((t.day_of_week+5)%7)}};
+      const std::array<uint16_t,7> payload{{uint16_t(utc.tm_sec),uint16_t(utc.tm_min),uint16_t(utc.tm_hour),uint16_t(utc.tm_mday),uint16_t(utc.tm_mon+1),uint16_t(utc.tm_year-100),uint16_t((utc.tm_wday+6)%7)}};
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_command_action(7u,payload,expected);
+- platform: template
+  id: cm930u_user_load
+  internal: ${ ((not (show_experimental_controls or (show_itec_1stgen or show_eco or show_split or show_xt or show_atec))))
+    or (not show_test_controls) }
+  name: "Configuration | CM930 Load User Setting"
+  entity_category: config
+  on_press:
+  - lambda: |-
+      if(!::thermia_clean::migration_runtime::runtime().universal.cm930u_user_action)return;
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_user_action(0u,::thermia_clean::migration_runtime::runtime().universal.cm930u_user_key,0);
+- platform: template
+  id: cm930u_user_apply
+  internal: ${ ((not (show_experimental_controls or (show_itec_1stgen or show_eco or show_split or show_xt or show_atec))))
+    or (not show_test_controls) }
+  name: "Configuration | CM930 TEST Apply User Setting"
+  entity_category: config
+  on_press:
+  - lambda: |-
+      if(!::thermia_clean::migration_runtime::runtime().universal.cm930u_user_action)return;
+      const float v=id(cm930u_user_value).state;
+      if(!std::isfinite(v)||v<-20||v>90||v!=roundf(v))return;
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_user_action(1u,::thermia_clean::migration_runtime::runtime().universal.cm930u_user_key,int(v));
+- platform: template
+  id: cm930u_user_restore
+  internal: ${ ((not (show_experimental_controls or (show_itec_1stgen or show_eco or show_split or show_xt or show_atec))))
+    or (not show_test_controls) }
+  name: "Configuration | CM930 TEST Restore User Setting"
+  entity_category: config
+  on_press:
+  - lambda: |-
+      if(!::thermia_clean::migration_runtime::runtime().universal.cm930u_user_action)return;
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_user_action(2u,::thermia_clean::migration_runtime::runtime().universal.cm930u_user_key,0);
+- platform: template
+  id: cm930u_edit_date
+  internal: ${ ((not (show_experimental_controls or (show_itec_1stgen or show_eco or show_split or show_xt or show_atec))))
+    or (not show_test_controls) }
+  name: "Configuration | CM930 TEST Apply Date Range"
+  entity_category: config
+  on_press:
+  - lambda: |-
+      if(!::thermia_clean::migration_runtime::runtime().universal.cm930u_edit_action)return;
+      const float a=id(cm930u_edit_start).state,b=id(cm930u_edit_end).state;
+      if(!std::isfinite(a)||!std::isfinite(b)||a<0||a>1439||b<0||b>1439||a!=roundf(a)||b!=roundf(b))return;
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_edit_action(3u,::thermia_clean::migration_runtime::runtime().universal.cm930u_edit_slot,unsigned(a),unsigned(b),1u);
+- platform: template
+  id: cm930u_edit_delete
+  name: "Configuration | CM930 TEST Delete Loaded Calendar Slot"
+  entity_category: config
+  internal: ${ (((((not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr))) | string | lower) == 'true')
+    or (not (show_experimental_controls or (show_itec_1stgen or show_eco or show_split or show_xt or show_atec)))) or (not
+    show_test_controls) }
+  on_press:
+  - lambda: |-
+      if(!::thermia_clean::migration_runtime::runtime().universal.cm930u_edit_action)return;
+      const float a=id(cm930u_edit_start).state,b=id(cm930u_edit_end).state;
+      if(!std::isfinite(a)||!std::isfinite(b)||a<0||a>1439||b<0||b>1439||a!=roundf(a)||b!=roundf(b))return;
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_edit_action(4u,::thermia_clean::migration_runtime::runtime().universal.cm930u_edit_slot,unsigned(a),unsigned(b),1u);
+- platform: template
+  id: cm930u_edit_load
+  internal: ${ ((not (show_experimental_controls or (show_itec_1stgen or show_eco or show_split or show_xt or show_atec))))
+    or (not show_test_controls) }
+  name: "Configuration | CM930 Load Calendar Slot"
+  entity_category: config
+  on_press:
+  - lambda: |-
+      if(!::thermia_clean::migration_runtime::runtime().universal.cm930u_edit_action)return;
+      const float a=id(cm930u_edit_start).state,b=id(cm930u_edit_end).state,d=id(cm930u_edit_days).state;
+      if(!std::isfinite(a)||!std::isfinite(b)||!std::isfinite(d)||a<0||a>1439||b<0||b>1439||d<1||d>127||a!=roundf(a)||b!=roundf(b)||d!=roundf(d))return;
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_edit_action(0u,::thermia_clean::migration_runtime::runtime().universal.cm930u_edit_slot,unsigned(a),unsigned(b),unsigned(d));
+- platform: template
+  id: cm930u_edit_apply
+  internal: ${ ((not (show_experimental_controls or (show_itec_1stgen or show_eco or show_split or show_xt or show_atec))))
+    or (not show_test_controls) }
+  name: "Configuration | CM930 TEST Apply Weekly Edit"
+  entity_category: config
+  on_press:
+  - lambda: |-
+      if(!::thermia_clean::migration_runtime::runtime().universal.cm930u_edit_action)return;
+      const float a=id(cm930u_edit_start).state,b=id(cm930u_edit_end).state,d=id(cm930u_edit_days).state;
+      if(!std::isfinite(a)||!std::isfinite(b)||!std::isfinite(d)||a<0||a>1439||b<0||b>1439||d<1||d>127||a!=roundf(a)||b!=roundf(b)||d!=roundf(d))return;
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_edit_action(1u,::thermia_clean::migration_runtime::runtime().universal.cm930u_edit_slot,unsigned(a),unsigned(b),unsigned(d));
+- platform: template
+  id: cm930u_edit_restore
+  internal: ${ ((not (show_experimental_controls or (show_itec_1stgen or show_eco or show_split or show_xt or show_atec))))
+    or (not show_test_controls) }
+  name: "Configuration | CM930 TEST Restore Last Calendar Edit"
+  entity_category: config
+  on_press:
+  - lambda: |-
+      if(!::thermia_clean::migration_runtime::runtime().universal.cm930u_edit_action)return;
+      const float a=id(cm930u_edit_start).state,b=id(cm930u_edit_end).state,d=id(cm930u_edit_days).state;
+      if(!std::isfinite(a)||!std::isfinite(b)||!std::isfinite(d)||a<0||a>1439||b<0||b>1439||d<1||d>127||a!=roundf(a)||b!=roundf(b)||d!=roundf(d))return;
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_edit_action(2u,::thermia_clean::migration_runtime::runtime().universal.cm930u_edit_slot,unsigned(a),unsigned(b),unsigned(d));
+- platform: template
+  id: cm930u_confirm_xtr_installation
+  internal: true
+  name: "Configuration | Confirm XTR M 3N 2.4.2 and Enable Native"
+  entity_category: config
+  on_press:
+  - lambda: |-
+      if (!::thermia_clean::model_build::xtr) return; // not built for this family
+      const uint32_t now=millis();
+      const auto &w=::thermia_clean::migration_runtime::runtime().universal.cm930u_words; const auto &t=::thermia_clean::migration_runtime::runtime().universal.cm930u_stamps;
+      const bool version_seen=t[0] && uint32_t(now-t[0])<300000u;
+      const bool model_seen=t[1] && uint32_t(now-t[1])<3600000u;
+      const uint32_t last=::thermia_clean::migration_runtime::runtime().transport.thermia_last_s02_ms;
+      if ((${cm930_modern_trial_enabled} || ::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route==1u) || (${cm930_atec_trial_enabled} || ::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route==2u) || ::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict ||
+          ::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched || ::thermia_clean::migration_runtime::runtime().session.svc32_peer_latched || ::thermia_clean::migration_runtime::runtime().session.c5bo_peer_native_reply_seen!=0u ||
+          !last || uint32_t(now-last)>5000u ||
+          (version_seen && w[0]!=242u) || (model_seen && w[1]!=23u)) {
+        ESP_LOGW("cm930u","U011 confirmation denied / live controller, conflicting profile, peer or ABORT"); return;
+      }
+      if (id(cm930u_install_profile)==1u) return; // no retry/re-arm by repeated button presses
+      const bool already_selected=::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled});
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_pending_start=false;id(cm930u_saved_profile)=0u;
+      id(cm930u_install_profile)=1u;
+      if (!already_selected && !::thermia_clean::migration_runtime::runtime().session.write_active) {
+        ::thermia_clean::migration_runtime::runtime().session.svc16_auto_cold_armed=true;
+        ::thermia_clean::migration_runtime::runtime().session.s92_rejoin_candidate=false;
+        ::thermia_clean::migration_runtime::runtime().session.s92_rejoin_observed_start_ms=0u; // new observation window; no inherited owner
+      }
+      id(svc16_auto_cold_status)->publish_state("AUTO READY / confirmed installation / qualified offer only / NO TX YET");
+      ESP_LOGW("cm930u","U011 XTR installation confirmed by user / observed=%u / save via preferences / NO TX",unsigned(version_seen && model_seen));
+- platform: template
+  id: cm930u_disable_xtr_installation
+  internal: true
+  name: "Configuration | Disable XTR Native and Forget Authorization"
+  entity_category: config
+  on_press:
+  - lambda: |-
+      id(cm930u_install_profile)=2u;
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_pending_start=false;id(cm930u_saved_profile)=0u;
+      ::thermia_clean::migration_runtime::runtime().session.svc16_auto_cold_armed=false;
+      id(s92_manual_dcm_abort).press(); // existing synchronous ABORT and DE-low cleanup
+      ESP_LOGW("cm930u","U011 native disabled persistently / reboot to re-confirm / NO TX");
+- platform: template
+  disabled_by_default: true
+  id: cm930u_atec_write_up
+  name: "Configuration | Atec EXPERIMENT Heat Stop Plus 1 C"
+  internal: ${ (((((not show_atec)) | string | lower) == 'true') or (not (show_experimental_controls or (show_itec_1stgen
+    or show_eco or show_split or show_xt or show_atec)))) or (not show_test_controls) }
+  entity_category: config
+  on_press:
+  - lambda: |-
+      if (!::thermia_clean::migration_runtime::runtime().universal.cm930u_modern) { ESP_LOGW("cm930u","Control denied / UART observer not initialized"); return; }
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_modern(0u,millis());
+- platform: template
+  disabled_by_default: true
+  id: cm930u_atec_write_down
+  name: "Configuration | Atec EXPERIMENT Heat Stop Minus 1 C"
+  internal: ${ (((((not show_atec)) | string | lower) == 'true') or (not (show_experimental_controls or (show_itec_1stgen
+    or show_eco or show_split or show_xt or show_atec)))) or (not show_test_controls) }
+  entity_category: config
+  on_press:
+  - lambda: |-
+      if (!::thermia_clean::migration_runtime::runtime().universal.cm930u_modern) { ESP_LOGW("cm930u","Control denied / UART observer not initialized"); return; }
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_modern(1u,millis());
+- platform: template
+  disabled_by_default: true
+  id: cm930u_atec_write_confirm
+  name: "Configuration | Atec CONFIRM Panel Matches Target"
+  internal: ${ (((((not show_atec)) | string | lower) == 'true') or (not (show_experimental_controls or (show_itec_1stgen
+    or show_eco or show_split or show_xt or show_atec)))) or (not show_test_controls) }
+  entity_category: config
+  on_press:
+  - lambda: |-
+      if (!::thermia_clean::migration_runtime::runtime().universal.cm930u_modern) { ESP_LOGW("cm930u","Control denied / UART observer not initialized"); return; }
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_modern(2u,millis());
+- platform: template
+  disabled_by_default: true
+  id: cm930u_modern_start
+  name: "Configuration | START CM930 Read-Only Trial"
+  internal: ${ ((((cm930_xtr_native_enabled) | string | lower) == 'true') or (not (show_experimental_controls or (show_itec_1stgen
+    or show_eco or show_split or show_xt or show_atec)))) or (not show_test_controls) }
+  entity_category: config
+  on_press:
+  - lambda: |-
+      if (!::thermia_clean::migration_runtime::runtime().universal.cm930u_modern) { ESP_LOGW("cm930u","Control denied / UART observer not initialized"); return; }
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_modern(3u,millis());
+- platform: template
+  id: svcclk_sync_once
+  internal: ${cm930_hide_legacy_controls}
+  name: "Configuration | Sync Heat Pump Clock Now"
+  entity_category: config
+  disabled_by_default: false
+  icon: mdi:clock-sync
+  on_press:
+  - lambda: |-
+      if (::thermia_clean::migration_service::busy()) return; // Do not admit new work during a Service transaction.
+      // This is the sole clock one-shot entry point for manual presses
+      // AND explicitly enabled low-rate auto calls. No TX in callback:
+      // the native S92 owner waits for real controller-offered slots.
+      const uint32_t t=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
+      const auto ha=id(service_ha_time).now();
+      bool queue=true;
+      if(!::thermia_clean::core_helpers::native_write_queue_empty(::thermia_clean::migration_runtime::runtime().transactions.w2r78_queue_descriptor))queue=false;
+      const bool owner=!::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched && !::thermia_clean::migration_runtime::runtime().transactions.w2r79f_write_user_manual_lockout && ::thermia_clean::migration_runtime::runtime().clock.service_ha_time_synced && ha.is_valid() &&
+        ha.year>=2000 && ha.year<=2099 && ha.month>=1 && ha.month<=12 &&
+        ha.day_of_month>=1 && ha.day_of_month<=31 &&
+        ha.hour<=23 && ha.minute<=59 && ha.second<=59 &&
+        ha.day_of_week>=1 && ha.day_of_week<=7 &&
+        epoch!=0u && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u &&
+        ::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) &&
+        ::thermia_clean::migration_runtime::runtime().session.write_runtime_fc16_ack_count>0u &&
+        ::thermia_clean::migration_runtime::runtime().session.write_runtime_0708_reply_count>0u;
+      const bool bus=::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms!=0u &&
+        uint32_t(t-::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms)<=2000u &&
+        ::thermia_clean::core_helpers::native_bus_counters_clean(::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count,::thermia_clean::migration_runtime::runtime().session.write_resync_baseline,::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count,::thermia_clean::migration_runtime::runtime().session.write_drop_baseline,::thermia_clean::migration_runtime::runtime().transport.s92_v5_crc_shadow_disagreements,::thermia_clean::migration_runtime::runtime().transport.s92_v5_ambiguous_count) &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc17_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc16_ack_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc03_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc16_count==0u;
+      const bool idle=!::thermia_clean::migration_runtime::runtime().calendar.svc22_delete_pending && !::thermia_clean::migration_runtime::runtime().clock.svcclk_auto_inflight &&
+        ::thermia_clean::core_helpers::native_clock_terminal(::thermia_clean::migration_runtime::runtime().clock.svcclk_state) && ::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[0]==0u &&
+        ::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[1]==0u &&
+        ::thermia_clean::migration_runtime::runtime().transactions.write_write_state==0u && ::thermia_clean::migration_runtime::runtime().transactions.write_dirty_mask==0u &&
+        !::thermia_clean::migration_runtime::runtime().transactions.write_pending_valid && !::thermia_clean::migration_runtime::runtime().transactions.w1_curve_armed &&
+        !::thermia_clean::migration_runtime::runtime().transactions.oemw_alert_pending && !::thermia_clean::migration_runtime::runtime().transactions.oemw_read_pending && queue &&
+        !::thermia_clean::migration_registers::refresh().main01_m6_refresh_active &&
+        !::thermia_clean::migration_registers::refresh().native_app_flags[0] &&
+        !::thermia_clean::migration_registers::refresh().native_app_times[1] &&
+        ::thermia_clean::migration_registers::refresh().native_app_masks[2]==0u &&
+        !::thermia_clean::migration_runtime::runtime().session.write_recovery_in_progress &&
+        !::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_in_progress &&
+        !::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_wait_runtime &&
+        !(::thermia_clean::migration_runtime::runtime().session.write_resume_started && !::thermia_clean::migration_runtime::runtime().session.write_resume_done);
+      constexpr unsigned base=unsigned(0x06EAu-0x03E8u);
+      bool source=::thermia_clean::migration_registers::cache().native_register_metadata[0][base]!=0u &&
+        uint32_t(t-::thermia_clean::migration_registers::cache().native_register_metadata[0][base])<=300000u;
+      for(unsigned i=0;i<7u;i++) {
+        if(::thermia_clean::migration_registers::cache().native_register_metadata[1][base+i]!=epoch ||
+           ::thermia_clean::migration_registers::cache().native_register_metadata[0][base+i]!=::thermia_clean::migration_registers::cache().native_register_metadata[0][base]) source=false;
+      }
+      if(!owner || !bus || !idle) {
+        id(service_clock_sync_status)->publish_state("DENIED / require HA time, clean idle native owner / NO TX");
+        ESP_LOGW("service_clock","[Service-dev004] SYNC_DENIED owner=%u bus=%u idle=%u NO_TX",
+          unsigned(owner),unsigned(bus),unsigned(idle));
+        return;
+      }
+      if(!source || ::thermia_clean::migration_runtime::runtime().clock.svcclk_daily_pending) {
+        // ONE HA button -> existing native read ledger first; controller
+        // FC16 06EA then arms the write attempt. No second button needed.
+        const uint64_t scope=uint64_t(1)<<23;
+        ::thermia_clean::migration_registers::app_transition(0u /* PREPARE */,scope,0u,0u,::thermia_clean::migration_registers::refresh().native_app_masks,::thermia_clean::migration_registers::refresh().native_app_times,::thermia_clean::migration_registers::refresh().native_app_phase,::thermia_clean::migration_registers::refresh().native_app_flags,::thermia_clean::migration_registers::refresh().main01_m6_app_page_ms);
+        ::thermia_clean::migration_registers::app_transition(1u /* ARM */,0u,epoch,t?t:1u,::thermia_clean::migration_registers::refresh().native_app_masks,::thermia_clean::migration_registers::refresh().native_app_times,::thermia_clean::migration_registers::refresh().native_app_phase,::thermia_clean::migration_registers::refresh().native_app_flags,::thermia_clean::migration_registers::refresh().main01_m6_app_page_ms);
+        ::thermia_clean::migration_runtime::runtime().clock.svcclk_epoch=epoch;
+        ::thermia_clean::migration_runtime::runtime().clock.svcclk_arm_ms=t?t:1u;
+        ::thermia_clean::migration_runtime::runtime().clock.svcclk_attempts=0u;
+        ::thermia_clean::migration_runtime::runtime().clock.svcclk_state=7u;
+        id(service_clock_sync_status)->publish_state("RUNNING / native W2bit13 clock refresh first; automatic next step only after controller FC16");
+        return;
+      }
+      uint16_t old[7]={};
+      for(unsigned i=0u;i<7u;i++) old[i]=::thermia_clean::migration_registers::cache().svc1_words[base+i];
+      if(old[0]>59u || old[1]>59u || old[2]>23u || old[3]<1u || old[3]>31u ||
+         old[4]<1u || old[4]>12u || old[5]>99u || old[6]>6u) {
+        id(service_clock_sync_status)->publish_state("DENIED / invalid OEM 06EA clock source / NO TX");
+        return;
+      }
+      const int64_t old_epoch=::thermia_clean::core_helpers::svc27_wall_seconds(2000u+old[5],old[4],old[3],old[2],old[1],old[0]);
+      if(old_epoch<0 || ::thermia_clean::core_helpers::svc27_wall_seconds(ha.year,ha.month,ha.day_of_month,ha.hour,ha.minute,ha.second)<0) {
+        id(service_clock_sync_status)->publish_state("DENIED / unrepresentable native time / NO TX");
+        return;
+      }
+      // The source page was captured earlier. Compensate for elapsed time
+      // so we do not write merely because the clock page is a few minutes old.
+      const int64_t clock_est=int64_t(old_epoch)+
+        int64_t(uint32_t(t-::thermia_clean::migration_registers::cache().native_register_metadata[0][base]))/1000LL;
+      if(llabs(::thermia_clean::core_helpers::svc27_wall_seconds(ha.year,ha.month,ha.day_of_month,ha.hour,ha.minute,ha.second)-clock_est)<=60LL) {
+        ::thermia_clean::migration_runtime::runtime().clock.svcclk_state=4u;
+        id(service_clock_sync_status)->publish_state("ALREADY SYNCED / difference <=60 s / NO TX");
+        return;
+      }
+      ::thermia_clean::migration_runtime::runtime().clock.svcclk_desired[0]=uint16_t(ha.second);
+      ::thermia_clean::migration_runtime::runtime().clock.svcclk_desired[1]=uint16_t(ha.minute);
+      ::thermia_clean::migration_runtime::runtime().clock.svcclk_desired[2]=uint16_t(ha.hour);
+      ::thermia_clean::migration_runtime::runtime().clock.svcclk_desired[3]=uint16_t(ha.day_of_month);
+      ::thermia_clean::migration_runtime::runtime().clock.svcclk_desired[4]=uint16_t(ha.month);
+      ::thermia_clean::migration_runtime::runtime().clock.svcclk_desired[5]=uint16_t(ha.year-2000);
+      ::thermia_clean::migration_runtime::runtime().clock.svcclk_desired[6]=uint16_t((ha.day_of_week+5u)%7u); // ESPHome Sunday=1
+      for(unsigned i=0u;i<7u;i++)::thermia_clean::migration_runtime::runtime().clock.svcclk_source[i]=old[i];
+      ::thermia_clean::migration_runtime::runtime().clock.svcclk_epoch=epoch;
+      ::thermia_clean::migration_runtime::runtime().clock.svcclk_arm_ms=t?t:1u;
+      ::thermia_clean::migration_runtime::runtime().clock.svcclk_selector_ms=0u;
+      ::thermia_clean::migration_runtime::runtime().clock.svcclk_sent_ms=0u;
+      ::thermia_clean::migration_runtime::runtime().clock.svcclk_attempts=0u;
+      ::thermia_clean::migration_runtime::runtime().clock.svcclk_state=1u;
+      id(service_clock_sync_status)->publish_state("RUNNING / HA one-shot armed / wait genuine controller 0708 slot; no TX yet");
+      ESP_LOGW("service_clock","[Service-dev004] CLOCK_USER_ONE_SHOT_ARMED needDelta>60sec nativeOwner=1 onePageMax=1");
+- platform: template
+  id: svcclk_native_refresh_once
+  internal: ${cm930_hide_legacy_controls}
+  name: "Configuration | Refresh Native Heat Pump Clock (One-Shot Read)"
+  entity_category: config
+  disabled_by_default: true
+  icon: mdi:clock-check-outline
+  on_press:
+  - lambda: |-
+      // No desired page. Exact OEM read map: 06EA/7 -> W2 bit13.
+      const uint32_t t=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
+      const bool ok=epoch!=0u && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch==epoch &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch==epoch &&
+        ::thermia_clean::migration_registers::refresh().native_app_times[0]==epoch &&
+        ::thermia_clean::migration_runtime::runtime().session.write_runtime_fc16_ack_count>0u &&
+        ::thermia_clean::migration_runtime::runtime().session.write_runtime_0708_reply_count>0u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch==epoch &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version==242u &&
+        !::thermia_clean::migration_registers::refresh().native_app_times[1] &&
+        !::thermia_clean::migration_registers::refresh().native_app_flags[0] &&
+        ::thermia_clean::migration_registers::refresh().native_app_masks[2]==0u &&
+        !::thermia_clean::migration_registers::refresh().main01_m6_refresh_active &&
+        ::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[0]==0u &&
+        ::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[1]==0u &&
+        ::thermia_clean::core_helpers::native_clock_terminal(::thermia_clean::migration_runtime::runtime().clock.svcclk_state) &&
+        ::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms!=0u &&
+        uint32_t(t-::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms)<2000u &&
+        ::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count==::thermia_clean::migration_runtime::runtime().session.write_resync_baseline &&
+        ::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count==::thermia_clean::migration_runtime::runtime().session.write_drop_baseline &&
+        ::thermia_clean::migration_runtime::runtime().transport.s92_v5_crc_shadow_disagreements==0u &&
+        !::thermia_clean::migration_runtime::runtime().session.write_recovery_in_progress && !::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_in_progress;
+      if(!ok) {
+        id(service_clock_sync_status)->publish_state("CLOCK READ DENIED / native owner or other transaction busy / NO TX");
+        return;
+      }
+      const uint64_t scope=uint64_t(1)<<23; // 06EA index23, OEM W2 bit13
+      ::thermia_clean::migration_registers::app_transition(0u /* PREPARE */,scope,0u,0u,::thermia_clean::migration_registers::refresh().native_app_masks,::thermia_clean::migration_registers::refresh().native_app_times,::thermia_clean::migration_registers::refresh().native_app_phase,::thermia_clean::migration_registers::refresh().native_app_flags,::thermia_clean::migration_registers::refresh().main01_m6_app_page_ms);
+      ::thermia_clean::migration_registers::app_transition(1u /* ARM */,0u,epoch,t?t:1u,::thermia_clean::migration_registers::refresh().native_app_masks,::thermia_clean::migration_registers::refresh().native_app_times,::thermia_clean::migration_registers::refresh().native_app_phase,::thermia_clean::migration_registers::refresh().native_app_flags,::thermia_clean::migration_registers::refresh().main01_m6_app_page_ms);
+      id(service_clock_sync_status)->publish_state("CLOCK READ ARMED / W2 bit13 only; await controller 06EA/7 FC16 / NO SETTING WRITE");
+      ESP_LOGW("service_clock","[Service-dev004] CLOCK_CURRENT_READ_ARMED W2bit13=1 via single S92 OEM APP ledger");
+- platform: template
+  id: w2r97_alarm_read_once
+  internal: ${cm930_hide_legacy_controls}
+  name: "Configuration | Refresh Alarms Now"
+  entity_category: config
+  icon: mdi:shield-refresh-outline
+  disabled_by_default: false
+  on_press:
+  - lambda: |-
+      // Shared manual/automatic bounded ALARM read intent; no TX until owned 0708.
+      // OEM 930 2.4.2 modbus-flags: address 1804 (W4) bit7 requests 2143..2147 (0x085F/5).
+      // Only the existing S92 UART/DE owner may service a FUTURE real controller 0708 poll.
+      const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
+      const bool owned=epoch!=0u && !::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched &&
+        ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u && ::thermia_clean::migration_runtime::runtime().session.write_config_synced &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u &&
+        ::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) &&
+        (::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state==1u || ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state==2u) &&
+        ::thermia_clean::migration_registers::refresh().m6s_epoch==epoch && ::thermia_clean::migration_registers::refresh().m6s_generation!=0u &&
+        ::thermia_clean::migration_registers::refresh().m6s_oldest_ms!=0u && uint32_t(now-::thermia_clean::migration_registers::refresh().m6s_oldest_ms)<300000u;
+      const bool integrity=::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms!=0u &&
+        uint32_t(now-::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms)<2000u &&
+        ::thermia_clean::core_helpers::native_bus_counters_clean(::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count,::thermia_clean::migration_runtime::runtime().session.write_resync_baseline,::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count,::thermia_clean::migration_runtime::runtime().session.write_drop_baseline,::thermia_clean::migration_runtime::runtime().transport.s92_v5_crc_shadow_disagreements,::thermia_clean::migration_runtime::runtime().transport.s92_v5_ambiguous_count) &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc16_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc03_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc17_count==0u && ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc16_ack_count==0u;
+      const bool cooldown=::thermia_clean::migration_runtime::runtime().alarms_and_optional.w2rfc_alarm_last_arm_epoch==epoch &&
+        ::thermia_clean::migration_runtime::runtime().alarms_and_optional.w2rfc_alarm_last_arm_ms!=0u &&
+        uint32_t(now-::thermia_clean::migration_runtime::runtime().alarms_and_optional.w2rfc_alarm_last_arm_ms)<240000u;
+      if(!owned || !integrity || ::thermia_clean::migration_runtime::runtime().alarms_and_optional.w2r97_alarm_read_state==1u ||
+         ::thermia_clean::migration_runtime::runtime().alarms_and_optional.w2r97_alarm_read_state==2u || cooldown) {
+        ESP_LOGD("thermia_alarm","[W2RFC] ALARM_READ_ARM_HELD owned=%u integrity=%u cooldown=%u pending=%u NO_TX",
+          unsigned(owned), unsigned(integrity),unsigned(cooldown),
+          unsigned(::thermia_clean::migration_runtime::runtime().alarms_and_optional.w2r97_alarm_read_state==1u || ::thermia_clean::migration_runtime::runtime().alarms_and_optional.w2r97_alarm_read_state==2u));
+        return;
+      }
+      if(::thermia_clean::migration_runtime::runtime().alarms_and_optional.c5do_alarms_rx_ms!=0u && ::thermia_clean::core_helpers::native_stamp_since_floor(::thermia_clean::migration_runtime::runtime().alarms_and_optional.c5do_alarms_rx_ms,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,millis()) &&
+         uint32_t(now-::thermia_clean::migration_runtime::runtime().alarms_and_optional.c5do_alarms_rx_ms)<240000u) {
+        ESP_LOGI("thermia_alarm","[W2R97] ALARM_PAGE_NOT_DUE ageBelow240s NO_TX");
+        return;
+      }
+      ::thermia_clean::migration_runtime::runtime().alarms_and_optional.w2rfc_alarm_last_arm_epoch=epoch;
+      ::thermia_clean::migration_runtime::runtime().alarms_and_optional.w2rfc_alarm_last_arm_ms=now;
+      ::thermia_clean::migration_runtime::runtime().alarms_and_optional.w2r97_alarm_read_epoch=epoch;
+      ::thermia_clean::migration_runtime::runtime().alarms_and_optional.w2r97_alarm_read_arm_ms=now;
+      ::thermia_clean::migration_runtime::runtime().alarms_and_optional.w2r97_alarm_read_tx_ms=0u;
+      ::thermia_clean::migration_runtime::runtime().alarms_and_optional.w2r97_alarm_read_state=1u;
+      ESP_LOGW("thermia_alarm","[W2R97] ALARM_READ_ARMED oneShot=1 ttl45s W4bit7=0080 page=085F/5 future0708Only=1 NO_TX_YET");
+- platform: template
+  id: svc22_delete_selected_slot_trial
+  internal: ${cm930_hide_legacy_controls}
+  name: "Calendar | Clear Selected Slot"
+  icon: mdi:calendar-remove
+  entity_category: config
+  on_press:
+  - script.execute:
+      id: cal26_begin
+      clear: true
+- platform: template
+  id: cal32_read_selected
+  internal: ${cm930_hide_legacy_controls}
+  name: "Calendar | Refresh Selected Program"
+  entity_category: config
+  icon: mdi:calendar-refresh
+  on_press:
+  - lambda: |-
+      if(::thermia_clean::migration_runtime::runtime().calendar.svc22_delete_pending)return;
+      static constexpr uint16_t empty[12]={0,0,0,31,12,0,0,0,31,12,0,0};
+      const bool wasEmpty=std::equal(::thermia_clean::migration_runtime::runtime().calendar.cal26_original_record.begin(),::thermia_clean::migration_runtime::runtime().calendar.cal26_original_record.end(),empty);
+      bool dirty=::thermia_clean::migration_runtime::runtime().calendar.cal26_stage_mode!=(wasEmpty?1u: ::thermia_clean::migration_runtime::runtime().calendar.cal26_original_record[0]);
+      for(unsigned k=0;k<5u;k++)if(::thermia_clean::migration_runtime::runtime().calendar.cal32_stage[k]!=::thermia_clean::migration_runtime::runtime().calendar.cal32_original[k])dirty=true;
+      static constexpr unsigned dates[6]={3,4,5,8,9,10};
+      for(unsigned k=0;k<6u;k++)if(::thermia_clean::migration_runtime::runtime().calendar.cal26_dates[k]!=::thermia_clean::migration_runtime::runtime().calendar.cal26_original_record[dates[k]])dirty=true;
+      if(::thermia_clean::migration_runtime::runtime().calendar.cal32_loaded && dirty){id(cal32_status)->publish_state("READ HELD / save or discard unsaved edits first");return;}
+      ::thermia_clean::migration_runtime::runtime().calendar.cal26_status_latched=false;::thermia_clean::migration_runtime::runtime().calendar.cal32_need_hydrate=true;::thermia_clean::migration_runtime::runtime().calendar.cal32_read_once=false;
+      if(::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[1]!=0u || ::thermia_clean::migration_runtime::runtime().transactions.oemw_alert_pending || ::thermia_clean::migration_runtime::runtime().transactions.oemw_read_pending){id(cal32_status)->publish_state("READ HELD / existing native write active");return;}
+      id(c5ds_calendar_manual_read).press();
+      id(cal32_status)->publish_state(::thermia_clean::migration_registers::refresh().native_app_times[1]?"READ REQUESTED / all 12 native calendar pages":"READ WAITING / existing native source or busy; retry when idle");
+- platform: template
+  id: cal32_discard
+  internal: ${cm930_hide_legacy_controls}
+  name: "Calendar | Discard Pending Edits"
+  entity_category: config
+  icon: mdi:restore
+  on_press:
+  - lambda: |-
+      if(::thermia_clean::migration_runtime::runtime().calendar.svc22_delete_pending)return;
+      ::thermia_clean::migration_runtime::runtime().calendar.cal32_loaded=false;::thermia_clean::migration_runtime::runtime().calendar.cal32_need_hydrate=true;(void)0;
+      ::thermia_clean::migration_runtime::runtime().calendar.cal26_status_latched=false;
+      id(cal32_status)->publish_state("DISCARDED / loading controller source; no setting TX");
+- platform: template
+  id: cal32_apply
+  internal: ${cm930_hide_legacy_controls}
+  name: "Calendar | Write Changes"
+  entity_category: config
+  icon: mdi:calendar-check-outline
+  on_press:
+  - script.execute:
+      id: cal26_begin
+      clear: false
+- platform: template
+  id: thermia_hw_topup_oneshot
+  internal: ${cm930_hide_legacy_controls}
+  disabled_by_default: false
+  name: "Hot Water | Start Top-Up (One Shot)"
+  entity_category: config
+  icon: mdi:water-boiler-alert
+  on_press:
+  - lambda: |-
+      if(::thermia_clean::native_engine::LifecycleCoordinator::foreign_context(${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route,id(cm930u_saved_profile),::thermia_clean::migration_runtime::runtime().universal.cm930u_pending_start)){
+        const uint32_t session=::thermia_clean::migration_runtime::runtime().universal.cm930u_individual_session_source?::thermia_clean::migration_runtime::runtime().universal.cm930u_individual_session_source():0u;
+        if(id(cm930u_individual_test).state&&::thermia_clean::universal_user_controls::grant_matches(::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_target,::thermia_clean::migration_runtime::runtime().universal.cm930u_individual_profile,session,::thermia_clean::migration_runtime::runtime().universal.cm930u_individual_session)){
+          ::thermia_clean::migration_runtime::runtime().universal.cm930u_individual_profile=0u;::thermia_clean::migration_runtime::runtime().universal.cm930u_individual_session=0u;id(cm930u_individual_test).turn_off();
+          if(::thermia_clean::migration_runtime::runtime().universal.cm930u_command_action)::thermia_clean::migration_runtime::runtime().universal.cm930u_command_action(5u,{},{});
+        }else ESP_LOGW("cm930u","Top-up held / activate TEST Next Individual Setting first");
+        return;
+      }
+      const uint32_t now=millis();
+      const bool fresh=::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms!=0u &&
+        uint32_t(now-::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms)<1500UL;
+      const bool owner=fresh && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u && ::thermia_clean::migration_runtime::runtime().session.write_arm_ms!=0u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_registers::refresh().m6s_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_sync_valid[0] &&
+        ::thermia_clean::migration_registers::cache().native_current_register_bank[1][1].size()==15u;
+      if (!owner) {
+        id(exp378_status)->publish_state("TOP-UP NO-GO / native owner or HOT WATER cache not qualified / NO TX");
+        ESP_LOGW("thermia_hw", "[HW] TOP_UP_BUTTON_DENIED owner=0 NO_TX=1");
+        return;
+      }
+      if (!::thermia_clean::migration_runtime::runtime().transactions.w2r25_heating_session_active ||
+          ::thermia_clean::migration_runtime::runtime().transactions.w2r25_heating_session_epoch!=::thermia_clean::migration_runtime::runtime().session.write_arm_ms) {
+        id(exp378_status)->publish_state("TOP-UP DENIED / Enable Write User first / NO TX");
+        return;
+      }
+      const uint16_t current=::thermia_clean::migration_registers::cache().native_current_register_bank[1][1][2]; // OEM 1072 (0x0430), one-shot
+      if (current!=0u) {
+        id(exp378_status)->publish_state("TOP-UP DENIED / controller 1072 is not idle zero / NO TX");
+        return;
+      }
+      id(oemw_prepare_descriptor_preview)->execute(25,1); // only the existing sole S92 OEMW ledger
+      ESP_LOGW("thermia_w2r65", "[W2R65] TOP_UP_ONE_SHOT_REQUEST d=25 reg=0430 target=1 sharedS92=1 separateARM=0 manualButton=1");
+- platform: template
+  id: w2r37_calendar_read_selected
+  name: "Calendar | Legacy Hot Water Read (Internal)"
+  disabled_by_default: true
+  internal: true
+  entity_category: config
+  icon: mdi:calendar-refresh
+  on_press:
+  - lambda: |-
+      if (::thermia_clean::migration_service::busy()) return; // Do not admit new work during a Service transaction.
+      if(::thermia_clean::migration_runtime::runtime().calendar.w2r56_batch_active &&
+         ::thermia_clean::migration_runtime::runtime().calendar.w2r56_batch_index<::thermia_clean::migration_runtime::runtime().calendar.w2r56_batch_count) {
+        id(exp452_status)->publish_state("W2R56 BATCH ACTIVE / no parallel manual calendar read / NO TX");
+        return;
+      }
+      const uint32_t now=millis();
+      const uint8_t p=::thermia_clean::migration_runtime::runtime().calendar.exp452_selected_program;
+      // W2R53: W2R42F1 live editor staging was overwritten by an extra
+      // Read Selected press. An active OWNED 3/3 snapshot is the only
+      // source for checking unsaved edits; never compare another slot.
+      // Do not consume an existing staged field or start any read/TX.
+      if (p>=1u && p<=8u && ::thermia_clean::migration_runtime::runtime().calendar.exp452_state==0u &&
+          ::thermia_clean::migration_runtime::runtime().calendar.exp452_snapshot_valid && ::thermia_clean::migration_runtime::runtime().calendar.exp452_seen_mask==0x07u &&
+          ::thermia_clean::migration_runtime::runtime().calendar.w2r37_calendar_snapshot_epoch!=0u &&
+          ::thermia_clean::migration_runtime::runtime().calendar.w2r37_calendar_snapshot_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms) {
+        const unsigned base=12u*(unsigned(p)-1u);
+        const auto &f1=::thermia_clean::migration_runtime::runtime().calendar.native_cal_f1_words;
+        const bool unsaved=
+          ::thermia_clean::migration_runtime::runtime().calendar.exp394_start_minute!=f1[base+1u] ||
+          ::thermia_clean::migration_runtime::runtime().calendar.exp394_start_hour!=f1[base+2u] ||
+          ::thermia_clean::migration_runtime::runtime().calendar.exp394_stop_minute!=f1[base+6u] ||
+          ::thermia_clean::migration_runtime::runtime().calendar.exp394_stop_hour!=f1[base+7u] ||
+          (::thermia_clean::migration_runtime::runtime().calendar.exp394_weekday_mask&0x007Fu)!=(f1[base+11u]&0x007Fu);
+        if (unsaved) {
+          id(exp452_status)->publish_state(
+            "READ BLOCKED / unsaved staged weekly changes / Apply Staged P4 or Discard Staged Changes first / NO TX");
+          ESP_LOGW("thermia_calendar",
+            "W2R53 READ_BLOCKED_UNSAVED p=%u noReadTX=1 settingHold=1",
+            unsigned(p));
+          return;
+        }
+      }
+      // W2R37 same native owner / local profile / integrity conditions as
+      // the existing verified M6 CURRENT reader. No TX in this button.
+      const bool owner=::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
+        ::thermia_clean::migration_runtime::runtime().session.write_config_synced && ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u &&
+        ::thermia_clean::migration_runtime::runtime().session.write_arm_ms!=0u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_registers::refresh().m6s_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && ::thermia_clean::migration_registers::refresh().m6s_generation!=0u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version==242u &&
+        (::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state==1u || ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state==2u);
+      const bool fresh=::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms!=0u &&
+        uint32_t(now-::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms)<2000UL;
+      const bool clean=::thermia_clean::core_helpers::native_bus_counters_clean(::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count,::thermia_clean::migration_runtime::runtime().session.write_resync_baseline,::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count,::thermia_clean::migration_runtime::runtime().session.write_drop_baseline,::thermia_clean::migration_runtime::runtime().transport.s92_v5_crc_shadow_disagreements,::thermia_clean::migration_runtime::runtime().transport.s92_v5_ambiguous_count) &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc16_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc03_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc17_count==0u && ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc16_ack_count==0u;
+      const bool terminal=::thermia_clean::migration_runtime::runtime().calendar.exp452_state==0u || ::thermia_clean::migration_runtime::runtime().calendar.exp452_state==11u ||
+        ::thermia_clean::migration_runtime::runtime().calendar.exp452_state==12u || ::thermia_clean::migration_runtime::runtime().calendar.exp452_state==13u;
+      const bool idle=terminal && ::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[0]==0u && 0u==0u &&
+        0u==0u && ::thermia_clean::migration_runtime::runtime().transactions.write_write_state==0u &&
+        ::thermia_clean::migration_runtime::runtime().transactions.write_dirty_mask==0u && !::thermia_clean::migration_runtime::runtime().transactions.write_pending_valid &&
+        !::thermia_clean::migration_registers::refresh().write_delayed_refresh_pending &&
+        !::thermia_clean::migration_registers::refresh().main01_m6_refresh_active && !::thermia_clean::migration_registers::refresh().native_app_flags[0] &&
+        !::thermia_clean::migration_registers::refresh().native_app_times[1] &&
+        0u==0u && ::thermia_clean::migration_runtime::runtime().transactions.exp379_dirty_mask==0u &&
+        !false && !false &&
+        !(::thermia_clean::migration_runtime::runtime().session.write_resume_started && !::thermia_clean::migration_runtime::runtime().session.write_resume_done) &&
+        !::thermia_clean::migration_runtime::runtime().session.write_recovery_in_progress && !::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_in_progress &&
+        !::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_wait_runtime;
+      if (p<1u || p>8u || !owner || !fresh || !clean || !idle) {
+        char msg[215];
+        snprintf(msg,sizeof(msg),"READ DENIED / program=%u owner=%u fresh=%u clean=%u idle=%u / NO TX",
+          unsigned(p),unsigned(owner),unsigned(fresh),unsigned(clean),unsigned(idle));
+        id(exp452_status)->publish_state(msg);
+        ESP_LOGW("thermia_w2r37","CAL_READ_DENIED p=%u owner=%u fresh=%u clean=%u idle=%u NO_TX",
+          unsigned(p),unsigned(owner),unsigned(fresh),unsigned(clean),unsigned(idle));
+        return;
+      }
+      // Existing CALENDAR_READER S92 reader issues only its known CURRENT-page
+      // selector after a NEW genuine controller 0708 poll.
+      ::thermia_clean::migration_runtime::runtime().calendar.exp452_state=1u;
+      ::thermia_clean::migration_runtime::runtime().calendar.exp452_action=1u;
+      ::thermia_clean::migration_runtime::runtime().calendar.exp452_seen_mask=0u;
+      ::thermia_clean::migration_runtime::runtime().calendar.exp452_snapshot_valid=false;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r38_calendar_plan_count=0u;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r38_calendar_plan_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r38_calendar_plan_ms=0u;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r38_calendar_plan_program=0u;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r37_calendar_snapshot_ms=0u;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r37_calendar_snapshot_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().calendar.exp452_phase_ms=now;
+      ::thermia_clean::migration_runtime::runtime().calendar.exp452_resync_base=::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count;
+      ::thermia_clean::migration_runtime::runtime().calendar.exp452_drop_base=::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count;
+      id(exp452_status)->publish_state(
+        "READ ARMED / wait genuine controller 0708 / F1 3 pages / NO CALENDAR WRITE");
+      ESP_LOGI("thermia_w2r37","CAL_READ_ARMED program=%u epoch=%u F1_3PAGE=1 future0708Only=1 NO_VALUE_TX=1",
+        unsigned(p),unsigned(::thermia_clean::migration_runtime::runtime().session.write_arm_ms));
+- platform: template
+  id: w2r56_calendar_cancel_batch
+  internal: true
+  name: "Calendar | Hot Water | Stop Selected Program Batch"
+  entity_category: config
+  disabled_by_default: true
+  icon: mdi:stop-circle-outline
+  on_press:
+  - lambda: |-
+      // Existing already-armed OEMW field may still finish. This action
+      // disallows next fields; for immediate DE/owner ABORT use S92 ABORT.
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r56_batch_active=false;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r56_batch_verify_requested=false;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r85_ext_batch=false;
+      (void)0;
+      // Stop prevents next field; current OEMW may finish as before.
+      // A new Apply still needs new owned F1 after last attempt.
+      id(exp452_status)->publish_state(
+        "W2R56 BATCH STOPPED BY USER / no subsequent fields; current OEMW may finish / use S92 ABORT for immediate revocation");
+      ESP_LOGW("thermia_w2r56", "BATCH_USER_STOP no_following_fields=1 inFlightMayFinish=1");
+- platform: template
+  id: w2r25_start_heating_acceptance
+  name: "Configuration | Enable Write User (Validated Controls)"
+  internal: ${cm930_hide_legacy_controls}
+  disabled_by_default: false
+  entity_category: config
+  on_press:
+  - lambda: |-
+      const uint32_t now=millis();
+      const bool fresh=::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms!=0u &&
+        uint32_t(now-::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms)<1500UL;
+      const bool owner=::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
+        ::thermia_clean::migration_runtime::runtime().session.write_arm_ms!=0u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_registers::refresh().m6s_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && ::thermia_clean::migration_registers::refresh().m6s_generation!=0u &&
+        ::thermia_clean::migration_registers::refresh().m6s_oldest_ms!=0u && uint32_t(now-::thermia_clean::migration_registers::refresh().m6s_oldest_ms)<300000UL &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version==242u &&
+        (::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state==1u || ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state==2u);
+      const bool clean=::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count==::thermia_clean::migration_runtime::runtime().session.write_resync_baseline &&
+        ::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count==::thermia_clean::migration_runtime::runtime().session.write_drop_baseline &&
+        ::thermia_clean::migration_runtime::runtime().transport.s92_v5_ambiguous_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc16_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc03_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc17_count==0u && ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc16_ack_count==0u;
+      const bool idle=::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[1]==0u && ::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[0]==0u &&
+        ::thermia_clean::migration_runtime::runtime().transactions.write_write_state==0u && !::thermia_clean::migration_runtime::runtime().transactions.write_pending_valid &&
+        !::thermia_clean::migration_runtime::runtime().transactions.w1_curve_armed && !::thermia_clean::migration_runtime::runtime().transactions.w2_curve_desired_pending &&
+        !::thermia_clean::migration_registers::refresh().main01_m6_refresh_active && !::thermia_clean::migration_registers::refresh().native_app_flags[0];
+      if (!owner || !clean || !fresh || !idle ||
+          !::thermia_clean::native_build_policy::user_parameter_control) {
+        ESP_LOGW("thermia_oemw","[W2R25F4] SESSION_ENABLE_DENIED owner=%u clean=%u fresh=%u idle=%u NO_TX",
+          unsigned(owner),unsigned(clean),unsigned(fresh),unsigned(idle));
+        id(oemw_descriptor_preview_status)->publish_state("W2R27 / ENABLE DENIED / owner, bus, cache or busy");
+        return;
+      }
+      // A fresh deliberate click can re-enable after a legitimate native
+      // epoch transition once all owner/integrity/idle guards are satisfied.
+      // Never clear previous physical-attempt state or write diagnostics here.
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r25_heating_session_active=true;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r25_heating_session_epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r77_auto_lease=::thermia_clean::migration_runtime::runtime().transactions.w2r77_auto_requested;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r77_auto_revoke_pending=false;
+      id(oemw_descriptor_preview_status)->publish_state("WRITE USER ENABLED / Heating, Cooling, Hot Water and Operation 0-4 manual HA; TOP-UP direct manual one-shot (no ARM) / native status 0864 proof");
+      ESP_LOGW("thermia_write_user","[W2R59] WRITE_USER_ENABLED epoch=%u authorizedDescriptors=19 controllerFC16=REQUIRED noAutoRetries=1 NO_IMMEDIATE_TX",
+        unsigned(::thermia_clean::migration_runtime::runtime().session.write_arm_ms));
+- platform: template
+  id: w2r59_disable_write_user
+  internal: ${cm930_hide_legacy_controls}
+  name: "Configuration | Disable Write User"
+  entity_category: config
+  icon: mdi:lock-outline
+  on_press:
+  - lambda: |-
+      const bool busy=::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[1]!=0u || ::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[0]!=0u ||
+        ::thermia_clean::migration_runtime::runtime().transactions.oemw_alert_pending || ::thermia_clean::migration_runtime::runtime().transactions.oemw_read_pending ||
+        ::thermia_clean::migration_runtime::runtime().transactions.w1_curve_armed || ::thermia_clean::migration_runtime::runtime().transactions.w2_curve_desired_pending ||
+        ::thermia_clean::migration_runtime::runtime().transactions.write_write_state!=0u || ::thermia_clean::migration_runtime::runtime().transactions.write_pending_valid;
+      if (busy) {
+        id(oemw_descriptor_preview_status)->publish_state(
+          "Write User disable deferred: active setting transaction; wait for controller result or use S92 ABORT");
+        ESP_LOGW("thermia_write_user","[W2R59] DISABLE_DENIED_INFLIGHT / no state change / S92 ABORT for emergency");
+        return;
+      }
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r79f_write_user_manual_lockout=true; // Explicit Disable prevents auto re-grant until ESP restart.
+      for (auto &d: ::thermia_clean::migration_runtime::runtime().transactions.w2r78_queue_descriptor)d=0u;
+      for (auto &k: ::thermia_clean::migration_runtime::runtime().transactions.w2r78_queue_kind)k=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r78_queue_epoch=0u; // No deferred manual edit can outlive Disable.
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r25_heating_session_active=false;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r25_heating_session_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r77_auto_requested=false;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r77_auto_lease=false;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r77_auto_revoke_pending=false;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r63_hw_trial_arm_ms=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r63_hw_trial_arm_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r63_hw_trial_commit_ms=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r65_trial_arm_ms=0u; ::thermia_clean::migration_runtime::runtime().transactions.w2r65_trial_arm_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r65_trial_commit_ms=0u; ::thermia_clean::migration_runtime::runtime().transactions.w2r65_trial_commit_epoch=0u; ::thermia_clean::migration_runtime::runtime().transactions.w2r65_trial_commit_descriptor=0u;
+      ::thermia_clean::migration_runtime::runtime().telemetry.w2r65_topup_observation=0u; ::thermia_clean::migration_runtime::runtime().transactions.w2r65_topup_tx_ms=0u; ::thermia_clean::migration_runtime::runtime().transactions.w2r65_topup_tx_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r63_hw_trial_commit_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r63_hw_trial_commit_descriptor=0u;
+      id(oemw_descriptor_preview_status)->publish_state(
+        "W2R59 / WRITE USER DISABLED by user / native reads + independent P4 remain available");
+      ESP_LOGW("thermia_write_user","[W2R59] WRITE_USER_DISABLED / no pending setting TX / native owner retained");
+- platform: template
+  id: main01_m3_arm_current_refresh
+  internal: ${cm930_hide_legacy_controls}
+  disabled_by_default: false
+  name: "Configuration | Refresh Current Parameters"
+  entity_category: config
+  on_press:
+  - lambda: |-
+      // Mapping check: use existing guarded CURRENT request, never a setting write.
+      // MAIN04-D standalone: same pure C++ predicates, local to this ESPHome lambda.
+      const auto m04_inline_main04a_clean_bus = [](unsigned drops, unsigned drop_base, unsigned resync, unsigned resync_base, unsigned peer_fc17, unsigned peer_fc16, unsigned unknown_fc16, unsigned unknown_fc03) -> bool {
+        return drops==drop_base && resync==resync_base && peer_fc17==0 && peer_fc16==0 && unknown_fc16==0 && unknown_fc03==0;
+      };
+      const auto m04_inline_main04a_profile_242 = [](unsigned epoch, unsigned arm, unsigned version, unsigned state) -> bool {
+        return epoch==arm && version==242 && (state==1 || state==2);
+      };
+
+      // FIX1: record button delivery immediately, before ANY authorization test.
+      // This is observable even when ESPHome's log stream is backpressured.
+      ::thermia_clean::migration_registers::refresh().main01_refresh_press_count++;
+      const uint32_t now=millis();
+      ::thermia_clean::migration_registers::refresh().main01_refresh_last_press_ms=now;
+      ::thermia_clean::migration_registers::refresh().main01_refresh_last_result="RECEIVED / CHECKING";
+      ESP_LOGE("main01_button","[MAIN01-M5-FIX1] PRESS_RECEIVED count=%u uptime_ms=%u NO_TX=1",
+        unsigned(::thermia_clean::migration_registers::refresh().main01_refresh_press_count),unsigned(now));
+      const uint32_t last=::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms;
+      const bool fresh=last && (now-last)<2000UL;
+      const bool idle=::thermia_clean::migration_runtime::runtime().transactions.write_write_state==0 && ::thermia_clean::migration_runtime::runtime().transactions.write_dirty_mask==0 &&
+        !::thermia_clean::migration_runtime::runtime().transactions.write_pending_valid && !::thermia_clean::migration_registers::refresh().write_delayed_refresh_pending &&
+        !::thermia_clean::migration_registers::refresh().main01_m6_refresh_active &&
+        !::thermia_clean::migration_registers::refresh().main01_m3_refresh_armed_ms && // FIX47: never extend an outstanding arm
+        !::thermia_clean::migration_registers::refresh().native_app_flags[0] &&
+        !::thermia_clean::migration_registers::refresh().native_app_times[1] &&
+        ::thermia_clean::migration_registers::refresh().main01_m6_refresh_attempts<12 &&
+        (::thermia_clean::migration_registers::refresh().main01_m6_refresh_last_tx_ms==0 ||
+         (now-::thermia_clean::migration_registers::refresh().main01_m6_refresh_last_tx_ms)>=45000UL) &&
+        ::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[0]==0 && 0u==0 &&
+        0u==0 && ::thermia_clean::migration_runtime::runtime().calendar.exp452_state==0 &&
+        (::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[0]==0 || ::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[0]==5 || ::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[0]==7) && 0u==0 &&
+        (::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[1]==0 || ::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[1]==5 || ::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[1]==7) && ::thermia_clean::migration_runtime::runtime().transactions.exp379_dirty_mask==0 &&
+        (::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[2]==0 || ::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[2]==5 || ::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[2]==7) && !false && !false;
+      const bool healthy=m04_inline_main04a_clean_bus(
+        ::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count,::thermia_clean::migration_runtime::runtime().session.write_drop_baseline,
+        ::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count,::thermia_clean::migration_runtime::runtime().session.write_resync_baseline,
+        ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc17_count,::thermia_clean::migration_runtime::runtime().transport.write_peer_fc16_ack_count,
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc16_count,::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc03_count);
+      const bool profile_ok=m04_inline_main04a_profile_242(
+        ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.write_arm_ms,
+        ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state);
+      // FIX47: no recent-poll prerequisite. The button NEVER sends.
+      // An exact NEW 0708 must arrive in the one RX owner before expiry.
+      const bool eligible=profile_ok &&
+        ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40 &&
+        // C5BD: a separately proven cold-start runtime owner needs no
+        // retained hot-rejoin approval to ARM a user-requested read.
+        // The button itself sends nothing; the single S92 RX/TX owner
+        // still requires a future real controller 0708 and all guards.
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        (::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==4 || ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5) &&
+        !::thermia_clean::migration_runtime::runtime().session.write_recovery_in_progress && !(::thermia_clean::migration_runtime::runtime().session.write_resume_started && !::thermia_clean::migration_runtime::runtime().session.write_resume_done) &&
+        ::thermia_clean::migration_runtime::runtime().session.write_runtime_fc16_ack_count>0 &&
+        ::thermia_clean::migration_runtime::runtime().session.write_runtime_0708_reply_count>0 && fresh && idle && healthy;
+      if (!eligible) {
+        ::thermia_clean::migration_registers::refresh().main01_refresh_denied_count++;
+        ::thermia_clean::migration_registers::refresh().main01_refresh_last_result=!profile_ok?"DENIED / WAIT_PROFILE_242":
+          ::thermia_clean::migration_registers::refresh().main01_m3_refresh_armed_ms?"DENIED / ALREADY_ARMED_NO_EXTEND":
+          ::thermia_clean::migration_registers::refresh().main01_m6_refresh_attempts>=12?"DENIED / 12 UNCONFIRMED REFRESH ATTEMPTS":
+          (::thermia_clean::migration_registers::refresh().main01_m6_refresh_last_tx_ms!=0 &&
+           (now-::thermia_clean::migration_registers::refresh().main01_m6_refresh_last_tx_ms)<45000UL)?"DENIED / 45S CURRENT COOLDOWN":
+          "DENIED / GUARDS";
+        id(thermia_write_last_event)->publish_state("MAIN01 refresh DENIED / see FC03 and Cache Freshness / NO TX");
+        ESP_LOGE("main01_m3","\033[38;5;130m[MAIN01-M3] REFRESH_ARM_DENIED stage=%u active=%u fresh=%u idle=%u healthy=%u NO_TX=1\033[0m",
+          unsigned(::thermia_clean::migration_runtime::runtime().session.write_stage),unsigned(::thermia_clean::migration_runtime::runtime().session.write_active),unsigned(fresh),unsigned(idle),unsigned(healthy));
+        return;
+      }
+      ::thermia_clean::migration_registers::refresh().main01_refresh_last_result="ARMED / WAIT FUTURE REAL 0708 / 60s / NO TX";
+      id(thermia_write_last_event)->publish_state("MAIN01 refresh armed 60s / NO TX until future controller 0708");
+      ::thermia_clean::migration_registers::refresh().main01_m3_refresh_armed_ms=now?now:1;
+      ::thermia_clean::migration_registers::refresh().main01_m3_refresh_session_epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
+      ESP_LOGE("main01_m3","\033[31m[FIX47] FOUR_PAGE_CURRENT_ARMED waitFuture0708=1 expiry=60s userOnly=1 buttonTX=0 W2bit0 W3bits0/3/4 W0W1=ZERO NO_SETTING_WRITE\033[0m");
+- platform: template
+  id: c5ds_calendar_manual_read
+  internal: true
+  disabled_by_default: true
+  name: "Calendar | Request Missing Pages (One-Shot TEST)"
+  entity_category: config
+  on_press:
+  - lambda: |-
+      // MAIN04-D standalone: same pure C++ predicates, local to this ESPHome lambda.
+      const auto m04_inline_main04a_profile_242 = [](unsigned epoch, unsigned arm, unsigned version, unsigned state) -> bool {
+        return epoch==arm && version==242 && (state==1 || state==2);
+      };
+      const auto m04_inline_main04d_next_calendar_cycle_allowed = [](uint8_t poll_count, uint8_t receipt_state, bool same_epoch) -> bool {
+        return poll_count == 0u || (same_epoch && (receipt_state == 2u || receipt_state == 3u));
+      };
+
+      // FIX27: one explicit bounded source-grounded read experiment.
+      // This button NEVER sends on its own; next real 0708 poll only.
+      const uint32_t now=millis();
+      const uint32_t last=::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms;
+      const bool profile=m04_inline_main04a_profile_242(
+        ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.write_arm_ms,
+        ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state);
+      // CAL10: once this physically acknowledged native epoch is
+      // ACCEPTED, the transient manual/hot-rejoin latch is not an extra
+      // lifetime authorization. This matches CAL9's sole S92 dispatcher.
+      // Still requires real HA manual enablement or explicit button,
+      // intact session/epoch/ACK, clean bus, and owner TX guards below.
+      const bool owned=::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40 &&
+        ::thermia_clean::migration_runtime::runtime().session.write_arm_ms!=0 &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        (::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==4 || ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5) &&
+        ::thermia_clean::migration_runtime::runtime().session.write_runtime_fc16_ack_count>0 && ::thermia_clean::migration_runtime::runtime().session.write_runtime_0708_reply_count>0;
+      const bool clean=last && now-last<2000UL &&
+        ::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count==::thermia_clean::migration_runtime::runtime().session.write_drop_baseline &&
+        ::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count==::thermia_clean::migration_runtime::runtime().session.write_resync_baseline &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc16_count==0 &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc03_count==0 &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc17_count==0 && ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc16_ack_count==0;
+      const bool idle=!::thermia_clean::migration_registers::refresh().native_app_times[1] &&
+        !::thermia_clean::migration_registers::refresh().native_app_flags[0] &&
+        !::thermia_clean::migration_registers::refresh().main01_m3_refresh_armed_ms &&
+        !::thermia_clean::migration_registers::refresh().main01_m6_refresh_active && ::thermia_clean::migration_runtime::runtime().transactions.write_write_state==0 &&
+        !::thermia_clean::migration_runtime::runtime().transactions.write_pending_valid && ::thermia_clean::migration_runtime::runtime().transactions.write_dirty_mask==0 &&
+        !::thermia_clean::migration_registers::refresh().write_delayed_refresh_pending &&
+        ::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[0]==0 && ::thermia_clean::core_helpers::native_physical_ledger_idle(::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[1],::thermia_clean::migration_runtime::runtime().transactions.oemw_alert_pending,::thermia_clean::migration_runtime::runtime().transactions.oemw_read_pending) &&
+        0u==0 && ::thermia_clean::migration_runtime::runtime().calendar.exp452_state==0 &&
+        (::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[0]==0 || ::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[0]==5 || ::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[0]==7) &&
+        0u==0 &&
+        (::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[1]==0 || ::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[1]==5 || ::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[1]==7) &&
+        ::thermia_clean::migration_runtime::runtime().transactions.exp379_dirty_mask==0 &&
+        (::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[2]==0 || ::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[2]==5 || ::thermia_clean::migration_runtime::runtime().transactions.native_legacy_lifecycle_state[2]==7) &&
+        !false && !false &&
+        !::thermia_clean::migration_runtime::runtime().session.write_recovery_in_progress &&
+        !::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_in_progress &&
+        !::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_wait_runtime &&
+        !(::thermia_clean::migration_runtime::runtime().session.write_resume_started && !::thermia_clean::migration_runtime::runtime().session.write_resume_done);
+      if (!(profile && owned && clean && idle &&
+            ::thermia_clean::migration_registers::refresh().native_app_times[0]==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+            m04_inline_main04d_next_calendar_cycle_allowed(
+              ::thermia_clean::migration_registers::refresh().native_app_phase[1],::thermia_clean::migration_registers::refresh().native_app_phase[0],
+              ::thermia_clean::migration_registers::refresh().native_app_times[3]==::thermia_clean::migration_runtime::runtime().session.write_arm_ms))) {
+        ESP_LOGE("main01_m6","\033[38;5;130m[FIX27] APP_READ_ARM_DENIED noTX=1 profile=%u owned=%u clean=%u idle=%u pending=%u\033[0m",
+          unsigned(profile),unsigned(owned),unsigned(clean),unsigned(idle),
+          unsigned(::thermia_clean::migration_registers::refresh().native_app_masks[2]!=0));
+        return;
+      }
+      // C5DS-CAL: OEM CM930 930/2.4.2 source-mapped calendar bits ONLY.
+      // Page indexes: 11=055A, 12=057B, 13=059C (DHW),
+      // 16=05FF (EVU), 19=0662 (silent), 22=06C5 (reduction).
+      // Existing 0708 handler encodes these indexes to ORIGINAL W2 flags;
+      // no new wire form, no second TX owner, no HA parameter writes.
+      const uint64_t calendar_scope=((uint64_t(1)<<12)-1u)<<11;
+      const uint64_t missing=calendar_scope; // explicitly requested new generation
+      if (!missing) {
+        ESP_LOGW("main01_m6","[C5DS-CAL] CALENDAR_ALREADY_RECEIVED_THIS_EPOCH / no request / NO TX");
+        return;
+      }
+      // MAIN04-D: an explicit new calendar read starts a fresh receipt
+      // generation, not an extension of the previous observer.
+      // New generation: invalidate only the 12 calendar receipt credits, not last-good RX data.
+      ::thermia_clean::migration_registers::app_transition(0u /* PREPARE */,calendar_scope,0u,0u,::thermia_clean::migration_registers::refresh().native_app_masks,::thermia_clean::migration_registers::refresh().native_app_times,::thermia_clean::migration_registers::refresh().native_app_phase,::thermia_clean::migration_registers::refresh().native_app_flags,::thermia_clean::migration_registers::refresh().main01_m6_app_page_ms);
+      ESP_LOGW("main01_m6","[C5DS-CAL] MANUAL_READ_ARM calendarMissing=%u/12 / future real 0708 ONLY / NO TX YET",unsigned(__builtin_popcountll(missing)));
+      ::thermia_clean::migration_registers::app_transition(1u /* ARM */,0u,::thermia_clean::migration_runtime::runtime().session.write_arm_ms,now?now:1u,::thermia_clean::migration_registers::refresh().native_app_masks,::thermia_clean::migration_registers::refresh().native_app_times,::thermia_clean::migration_registers::refresh().native_app_phase,::thermia_clean::migration_registers::refresh().native_app_flags,::thermia_clean::migration_registers::refresh().main01_m6_app_page_ms);
+      ESP_LOGE("main01_m6","\033[31m[CAL10] CALENDAR_PENDING_UNTIL_SENT sameEpoch=1 / future0708Only=1 / 60s TX / 48 polls / NO_PARAM_WRITES\033[0m");
+- platform: template
+  id: svc5_0410_read_once
+  internal: true
+  on_press:
+  - lambda: |-
+      // SVC12: internal first read + periodic read from SAME S92 owner.
+      // Verified CM930 W3 bit2 -> FC16 0410/22, no setting write.
+      // NO direct TX, no new UART/DE owner or parameter-write path.
+      const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
+      const uint32_t last=::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms;
+      const bool owner=epoch && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch==epoch && ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch==epoch &&
+        ::thermia_clean::migration_registers::refresh().native_app_times[0]==epoch && ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch==epoch && ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version==242u &&
+        (::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state==1u || ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state==2u) &&
+        ::thermia_clean::migration_runtime::runtime().session.write_runtime_fc16_ack_count>0u && ::thermia_clean::migration_runtime::runtime().session.write_runtime_0708_reply_count>0u;
+      const bool clean=last && uint32_t(now-last)<2000u &&
+        ::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count==::thermia_clean::migration_runtime::runtime().session.write_drop_baseline &&
+        ::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count==::thermia_clean::migration_runtime::runtime().session.write_resync_baseline &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc16_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc03_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc17_count==0u && ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc16_ack_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.s92_v5_crc_shadow_disagreements==0u;
+      const bool idle=!::thermia_clean::migration_registers::refresh().native_app_times[1] &&
+        !::thermia_clean::migration_registers::refresh().native_app_flags[0] && ::thermia_clean::migration_registers::refresh().native_app_masks[2]==0u &&
+        !::thermia_clean::migration_registers::refresh().main01_m3_refresh_armed_ms &&
+        !::thermia_clean::migration_registers::refresh().main01_m6_refresh_active && ::thermia_clean::migration_runtime::runtime().transactions.write_write_state==0u &&
+        !::thermia_clean::migration_runtime::runtime().transactions.write_pending_valid && ::thermia_clean::migration_runtime::runtime().transactions.write_dirty_mask==0u &&
+        !::thermia_clean::migration_registers::refresh().write_delayed_refresh_pending &&
+        ::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[0]==0u && ::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[1]==0u &&
+        0u==0u && ::thermia_clean::migration_runtime::runtime().calendar.exp452_state==0u &&
+        !::thermia_clean::migration_runtime::runtime().calendar.w2r56_batch_active && !::thermia_clean::migration_runtime::runtime().calendar.cal32_batch_active &&
+        !::thermia_clean::migration_runtime::runtime().calendar.c5ds_cal_auto_waiting &&
+        !::thermia_clean::migration_runtime::runtime().session.write_recovery_in_progress && !::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_in_progress &&
+        !::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_wait_runtime &&
+        !(::thermia_clean::migration_runtime::runtime().session.write_resume_started && !::thermia_clean::migration_runtime::runtime().session.write_resume_done);
+      const bool spacing=::thermia_clean::migration_registers::refresh().svc5_0410_request_epoch!=epoch || !::thermia_clean::migration_registers::refresh().svc5_0410_last_request_ms ||
+        uint32_t(now-::thermia_clean::migration_registers::refresh().svc5_0410_last_request_ms)>=150000u;
+      const bool allowance=!::thermia_clean::migration_registers::refresh().svc5_0410_lockout;
+      const bool restart_ok=::thermia_clean::migration_registers::refresh().native_app_phase[1]==0u ||
+        ((::thermia_clean::migration_registers::refresh().native_app_phase[0]==2u || ::thermia_clean::migration_registers::refresh().native_app_phase[0]==3u) &&
+         ::thermia_clean::migration_registers::refresh().native_app_times[3]==epoch);
+      if(!(owner && clean && idle && spacing && allowance && restart_ok)) {
+        id(svc5_0410_status)->publish_state("DENIED / native owner, clean bus, cooldown or active read / NO TX");
+        ESP_LOGW("thermia_service", "[SVC5] 0410_REQUEST_DENIED owner=%u clean=%u idle=%u spacing=%u budget=%u noTX=1",
+          unsigned(owner),unsigned(clean),unsigned(idle),unsigned(spacing),unsigned(allowance));
+        return;
+      }
+      const uint64_t scope=uint64_t(1)<<2; // exact OEM 0410 page index
+      ::thermia_clean::migration_registers::app_transition(0u /* PREPARE */,scope,0u,0u,::thermia_clean::migration_registers::refresh().native_app_masks,::thermia_clean::migration_registers::refresh().native_app_times,::thermia_clean::migration_registers::refresh().native_app_phase,::thermia_clean::migration_registers::refresh().native_app_flags,::thermia_clean::migration_registers::refresh().main01_m6_app_page_ms);
+      ::thermia_clean::migration_registers::app_transition(1u /* ARM */,0u,epoch,now?now:1u,::thermia_clean::migration_registers::refresh().native_app_masks,::thermia_clean::migration_registers::refresh().native_app_times,::thermia_clean::migration_registers::refresh().native_app_phase,::thermia_clean::migration_registers::refresh().native_app_flags,::thermia_clean::migration_registers::refresh().main01_m6_app_page_ms);
+      ::thermia_clean::migration_registers::refresh().svc5_0410_last_request_ms=now?now:1u;
+      ::thermia_clean::migration_registers::refresh().svc5_0410_request_epoch=epoch;
+      ++::thermia_clean::migration_registers::refresh().svc5_0410_requests;
+      id(svc5_0410_status)->publish_state("ARMED / scoped 0410/22 READ, one owner-ACK after controller FC16; check 0708 resume; NO SETTING WRITE");
+      ESP_LOGW("thermia_service", "[SVC12] 0410_NATIVE_READ_ARMED count=%u W3b2 only, post-read owner ACK in 15s, S92 guards unchanged",
+        unsigned(::thermia_clean::migration_registers::refresh().svc5_0410_requests));
+- platform: template
+  id: s92_manual_dcm_start
+  name: "Internal | Native Session Start"
+  internal: true
+  entity_category: config
+  on_press:
+  - lambda: |-
+      if (!::thermia_clean::native_engine::LifecycleCoordinator::legacy_admitted(::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict,${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route,::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched)) { ESP_LOGW("cm930u","START denied / installation not enabled or locked"); return; }
+      if (::thermia_clean::migration_runtime::runtime().session.write_active) {
+        ESP_LOGE("thermia_write","[S92] START_DENIED already active");
+        return;
+      }
+      id(waveshare_rs485_direction).turn_off();
+      ::thermia_clean::migration_runtime::runtime().session.c5bu_controller_gap_seen=false; // W2R52: manual START is a new return context
+      // Fresh manual authority only. Retained-sessions use existing V4.x stage40.
+      const uint32_t now=millis(), last=::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms;
+      const uint32_t age=last?now-last:0xFFFFFFFFUL;
+      // Retained-runtime candidate is passive evidence only; this explicit
+      // user START remains the sole TX authority for the current boot.
+      ::thermia_clean::migration_runtime::runtime().session.s92_recovery_runtime_epoch=0;
+      ::thermia_clean::migration_runtime::runtime().session.c5cd_auto_entry_epoch=0; // auto detector only sets AFTER START
+      ::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_role=0u;   // new local epoch: no inherited classification
+      ::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_epoch=0u;  // AUTO or physical 085F may set later
+      ::thermia_clean::migration_runtime::runtime().session.c5dg_alarm_identity_ack_epoch=0u;
+      ::thermia_clean::migration_registers::refresh().svc39_expired_auto_epoch=0u;
+      // C5R: explicit new manual lifecycle starts NOT_ACCEPTED.
+      ::thermia_clean::migration_runtime::runtime().session.c5_oem_internal_acceptance=0u;
+      ::thermia_clean::migration_runtime::runtime().session.c5_oem_accepted_fc16_start=0u;
+      ::thermia_clean::migration_runtime::runtime().session.s92_rejoin_approved=true;
+      ::thermia_clean::migration_runtime::runtime().session.write_active=true;
+      // FIX16: no previously valid bus frame (last==0) is UNKNOWN,
+      // not a verified >=5s controller-silence epoch. A retained/unknown
+      // case may only use the proven exact A80E/A80F guarded path.
+      const bool observed_silence=last!=0 && age>=5000UL;
+      ::thermia_clean::migration_runtime::runtime().session.write_stage=observed_silence?1:40;
+      // A user START creates a new local owner epoch: prior write intents
+      // cannot leak into this session, irrespective of controller state.
+      ::thermia_clean::migration_runtime::runtime().transactions.w1_curve_armed=false;
+      ::thermia_clean::migration_runtime::runtime().transactions.w1_curve_selector_sent=false;
+      ::thermia_clean::migration_runtime::runtime().transactions.w1_curve_session_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2_curve_desired_pending=false;
+      (void)0;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2_curve_page_tx_ms=0u;
+      ::thermia_clean::migration_runtime::runtime().session.write_arm_ms=now;
+      ::thermia_clean::migration_runtime::runtime().session.native_session_order_floor=now;
+      ::thermia_clean::migration_runtime::runtime().universal.rc02_cold_geometry=0u; ::thermia_clean::migration_runtime::runtime().session.svc32_offer_epoch=0u; ::thermia_clean::migration_runtime::runtime().session.svc32_auto_episode=false;
+      // C5AN: ordinary alarm transport needs no second PREARM button.
+      // S92 START is the sole manual TX authority; do not inherit an
+      // earlier 085F response across a new epoch.
+      ::thermia_clean::migration_runtime::runtime().session.c5an_oem_085f_first_ack_used=false;
+      ::thermia_clean::migration_runtime::runtime().session.c5bb_alarm_read_pending=false;
+      ::thermia_clean::migration_runtime::runtime().session.c5bb_alarm_read_used=false;
+      // C5AZ fresh manual-epoch prefix provenance, no inherited authority.
+      ::thermia_clean::migration_runtime::runtime().session.c5az_first_normal_ack_ms=0;
+      ::thermia_clean::migration_runtime::runtime().session.c5cf_042e_ack_epoch=0;
+        ::thermia_clean::migration_runtime::runtime().session.c5cg_first_0884_ack_epoch=0;
+        ::thermia_clean::migration_runtime::runtime().session.svc6f4_first_0884_ms=0u;
+        ::thermia_clean::migration_runtime::runtime().session.svc6f4_identity_ack_ms=0u;
+        ::thermia_clean::migration_runtime::runtime().session.svc6f4_second_0884_epoch=0u;
+        ::thermia_clean::migration_runtime::runtime().session.c5ch_first_07d0_ack_epoch=0;
+        // FIX13: never inherit physical pre-085F evidence or FIX12 budget.
+        ::thermia_clean::migration_runtime::runtime().session.svc6f12_second_0884_ms=0u;
+        ::thermia_clean::migration_runtime::runtime().session.svc6f12_07d0_repeat_epoch=0u;
+        ::thermia_clean::migration_runtime::runtime().session.svc6f12_07d0_ack_count=0u;
+        ::thermia_clean::migration_runtime::runtime().session.svc6f18_post_second_07d0_ms=0u;
+        ::thermia_clean::migration_runtime::runtime().session.svc6f18_second_07e4_ack_epoch=0u;
+        ::thermia_clean::migration_runtime::runtime().session.svc6f13_pre085f_07d0_epoch=0u;
+        ::thermia_clean::migration_runtime::runtime().session.svc6f13_pre085f_07d0_count=0u;
+      ::thermia_clean::migration_runtime::runtime().session.c5ay_prefix_epoch=0;
+      ::thermia_clean::migration_runtime::runtime().session.c5ay_prefix_acked_mask=0;
+      ::thermia_clean::migration_runtime::runtime().session.c5ay_prefix_tx_count=0;
+      ::thermia_clean::migration_runtime::runtime().session.c5az_0546_ack_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().session.c5az_0546_setup_count=0u;
+      // FIX17: fresh session TX accounting; the absolute owner counter
+      // remains monotonic until ESP reboot.
+      ::thermia_clean::migration_runtime::runtime().session.main01_m6_physical_tx_at_start=::thermia_clean::migration_runtime::runtime().session.main01_m6_physical_tx_total;
+      ::thermia_clean::migration_runtime::runtime().session.main01_m6_0708_no_owner_count=0;
+      ::thermia_clean::migration_registers::refresh().main01_m3_refresh_armed_ms=0;
+      ::thermia_clean::migration_registers::refresh().main01_m3_refresh_session_epoch=0;
+      // MAIN01-M1/M2: discard all receipts at the manual session boundary.
+      ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch=0;
+      ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state=0;
+      ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version=0;
+      ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_received=0;
+      // No acceptance carried across an ESP reboot or manual session boundary.
+      ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch=0;
+      ::thermia_clean::migration_runtime::runtime().session.main01_native_sync_needed=false;
+      // M6-FIX1: previous controller page is historical, never current-session proof.
+      ::thermia_clean::migration_runtime::runtime().session.main01_m7_0662_arm_ms=0; ::thermia_clean::migration_runtime::runtime().session.main01_m7_0662_arm_epoch=0;
+      ::thermia_clean::migration_runtime::runtime().session.main01_m7_0662_retry_count=0; ::thermia_clean::migration_runtime::runtime().session.main01_m7_0662_tail_active=false;
+      ::thermia_clean::migration_runtime::runtime().session.main01_m7_0662_used=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_config_synced=false;
+      ::thermia_clean::migration_registers::cache().write_page_cache_valid=false;
+      ::thermia_clean::migration_registers::cache().write_page_cache_ms=0;
+      ::thermia_clean::migration_registers::cache().native_rx_page_valid[0]=false;
+      ::thermia_clean::migration_registers::cache().native_rx_page_ms[0]=0;
+      id(main01_m6_transition).execute(1);
+      ::thermia_clean::migration_runtime::runtime().session.write_boot_ms=0;
+      ::thermia_clean::migration_runtime::runtime().session.write_tx_ms=0;
+      ::thermia_clean::migration_runtime::runtime().session.write_tx_used=false;
+      // FIX54 / M4: manual START defines a NEW session epoch, including
+      // the full ordered FC16 one-shot ACK ledger. FIX53 only reset these
+      // latches in the bus-loss fallback; after STOP and another START
+      // an old 03E8/06F4 latch could incorrectly veto fresh cold sync or
+      // masquerade as export evidence. Exact same resets as proven fallback;
+      // no physical TX, owner grant, register or challenge change here.
+      // Reset ordered fresh-session ACK latches/timestamps. Frame contents,
+      // ordering and time guards below remain byte-for-byte unchanged.
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[0]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[0]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[1]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[1]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[2]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[2]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[3]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[3]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[4]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[4]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[5]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[5]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[6]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[6]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[7]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[7]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[8]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[8]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[9]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[9]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[10]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[10]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[11]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[11]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[12]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[12]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[13]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[13]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[14]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[14]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[15]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[15]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[16]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[16]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[17]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[17]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[18]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[18]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[19]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[19]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[20]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[20]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[21]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[21]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[22]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[22]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[23]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[23]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[24]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[24]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[25]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[25]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[26]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[26]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[27]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[27]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[28]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[28]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[29]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[29]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[30]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[30]=0;
+      ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_used[31]=false; ::thermia_clean::migration_runtime::runtime().session.native_startup_ack_ms[31]=0;
+      ::thermia_clean::migration_runtime::runtime().session.write_runtime_enter_ms=0;
+      ::thermia_clean::migration_runtime::runtime().session.write_runtime_last_service_ms=0;
+      ::thermia_clean::migration_runtime::runtime().session.write_runtime_last_ack_ms=0;
+      ::thermia_clean::migration_runtime::runtime().session.write_runtime_last_ack_start=0;
+      ::thermia_clean::migration_runtime::runtime().session.write_runtime_last_ack_count=0;
+      ::thermia_clean::migration_runtime::runtime().session.write_silence_seen=observed_silence;
+      ::thermia_clean::migration_runtime::runtime().session.write_a80e_known=false; ::thermia_clean::migration_runtime::runtime().session.write_a80f_known=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_a80e=0; ::thermia_clean::migration_runtime::runtime().session.write_a80f=0;
+      ::thermia_clean::migration_runtime::runtime().session.write_challenge_count=0; ::thermia_clean::migration_runtime::runtime().session.write_post_tx_challenge_count=0;
+      // S92-FIX: a new explicit manual experiment must never inherit a
+      // one-shot controller-recovery latch from an aborted prior attempt.
+      // No TX occurs here. Cold boot still requires the existing exact
+      // 071C/0730 challenge and the original A80E/A80F guard.
+      ::thermia_clean::migration_runtime::runtime().session.write_recovery_attempted=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_recovery_in_progress=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_in_progress=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_wait_runtime=false;
+      // C5AL: no hot-rejoin authority crosses an explicit START or ESP reboot.
+      (void)0; ::thermia_clean::migration_runtime::runtime().session.c5al_arm_epoch=0;
+      ::thermia_clean::migration_runtime::runtime().session.c5al_entry_ack_ms=0;
+      ::thermia_clean::migration_runtime::runtime().session.c5al_followup_0870_ms=0; ::thermia_clean::migration_runtime::runtime().session.c5al_handoff_epoch=0;
+      ::thermia_clean::migration_runtime::runtime().session.c5al_used=false; ::thermia_clean::migration_runtime::runtime().session.c5al_auto_current_armed=false;
+      // FIX21: a fresh START revokes the prior session's export provenance.
+      // The first 0708 consumes wait_runtime, not completed export scope.
+      ::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_export_complete=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_complete_ms=0;
+      ::thermia_clean::migration_runtime::runtime().session.write_resume_armed=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_resume_started=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_resume_done=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_pre_resume_04a6_seen=0;
+      ::thermia_clean::migration_runtime::runtime().session.write_resync_baseline=::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count;
+      ::thermia_clean::migration_runtime::runtime().session.write_drop_baseline=::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count;
+      ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc17_count=0; ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc16_ack_count=0;
+      ::thermia_clean::migration_runtime::runtime().session.write_runtime_fc16_ack_count=0;
+      // W2R33: this ACK counter was previously reset only on cold stage1.
+      // A new manual stage40 epoch must not inherit earlier 085F ACKs.
+      ::thermia_clean::migration_runtime::runtime().session.write_runtime_085f_acked=0;
+      ::thermia_clean::migration_runtime::runtime().session.c5ax_info_request_ms=0;
+      ::thermia_clean::migration_runtime::runtime().session.c5ax_info_acked_mask=0;
+      ::thermia_clean::migration_runtime::runtime().session.c5ba_followup_count=0;
+      ::thermia_clean::migration_runtime::runtime().session.c5bc_idle_repeat_count=0;
+      ::thermia_clean::migration_runtime::runtime().session.write_runtime_0708_reply_count=0;
+      ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc16_count=0;
+      ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc03_count=0;
+      ::thermia_clean::migration_runtime::runtime().transport.write_runtime_self_echo_ack_count=0;
+      ::thermia_clean::migration_runtime::runtime().transactions.write_pending_valid=false; ::thermia_clean::migration_runtime::runtime().transactions.write_dirty_mask=0;
+      (void)0; ::thermia_clean::migration_runtime::runtime().transactions.exp379_dirty_mask=0;
+      (void)0; (void)0;
+      id(thermia_write_active)->publish_state(true);
+      id(thermia_write_status)->publish_state(
+        ::thermia_clean::migration_runtime::runtime().session.write_stage==40
+          ? "S92 ARMED / WAIT CONTROLLER COLD START / NO TX until proven guard"
+          : "S92 ARMED / WAIT EXACT COLD BOOT CHALLENGE / guarded TX only");
+      id(thermia_write_stage_text)->publish_state(
+        ::thermia_clean::migration_runtime::runtime().session.write_stage==40
+          ? "stage 40 / live bus / waiting qualified controller cold restart"
+          : "stage 1 / observed bus silence / awaiting fresh controller ADU");
+      ESP_LOGE("thermia_write","\033[31m[S92-FIX] MANUAL_START stage=%u age=%u recoveryLatches=CLEARED NO_UNSOLICITED_TX DE_LOW\033[0m",unsigned(::thermia_clean::migration_runtime::runtime().session.write_stage),unsigned(age));
+- platform: template
+  id: svc6_hj_one_shot
+  internal: ${cm930_hide_legacy_controls}
+  name: "Configuration | Start or Recover Native Session"
+  icon: mdi:connection
+  entity_category: config
+  disabled_by_default: true
+  on_press:
+  - if:
+      condition:
+        lambda: |-
+          const uint32_t epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
+          return epoch!=0u && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
+            ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch==epoch && ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch==epoch &&
+            (::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==4u || ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u);
+      then:
+      - lambda: |-
+          // WU102: retain a proven owner, refresh only if CURRENT is stale.
+          const uint32_t now=millis(),epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
+          if(::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched || ::thermia_clean::migration_runtime::runtime().session.svc6_hj_preflight || ::thermia_clean::migration_runtime::runtime().session.svc6_hj_monitoring ||
+             ::thermia_clean::migration_runtime::runtime().transactions.w104_paged_active || ::thermia_clean::migration_registers::refresh().c5dk_auto_current_pending_kind || ::thermia_clean::migration_registers::refresh().main04b_retry_pending_kind ||
+             !::thermia_clean::core_helpers::native_clock_terminal(::thermia_clean::migration_runtime::runtime().clock.svcclk_state)) return;
+          const bool fresh=::thermia_clean::migration_registers::refresh().m6s_epoch==epoch && ::thermia_clean::migration_registers::refresh().m6s_generation!=0u &&
+            ::thermia_clean::migration_registers::refresh().m6s_oldest_ms!=0u && uint32_t(now-::thermia_clean::migration_registers::refresh().m6s_oldest_ms)<300000u &&
+            !::thermia_clean::migration_runtime::runtime().session.main01_native_sync_needed;
+          if(fresh){
+            ESP_LOGI("thermia_write","[DEV023] RECOVERY_NOT_NEEDED ownerCurrentFresh=1 NO_TX");return;
+          }
+          id(main01_m3_arm_current_refresh).press();
+      else:
+      - if:
+          condition:
+            lambda: 'return ::thermia_clean::native_engine::LifecycleCoordinator::legacy_admitted(::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict,${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route,::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched)
+              && !::thermia_clean::migration_runtime::runtime().session.write_active && !::thermia_clean::migration_runtime::runtime().session.svc6_hj_used
+              && !::thermia_clean::migration_runtime::runtime().session.svc6_hj_preflight && !::thermia_clean::migration_runtime::runtime().session.svc6_hj_monitoring
+              && !::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched;'
+          then:
+          - script.execute: svc6f14_one_shot_serialized
+          else:
+          - lambda: |-
+              // Active qualification/cold recovery keeps its own epoch.
+              // Do not consume the user retry while an AUTO is running.
+              ESP_LOGW("thermia_write", "[SVC39] START_RECOVER_HELD active=%u used=%u preflight=%u abort=%u / NO TX",
+                unsigned(::thermia_clean::migration_runtime::runtime().session.write_active),unsigned(::thermia_clean::migration_runtime::runtime().session.svc6_hj_used),unsigned(::thermia_clean::migration_runtime::runtime().session.svc6_hj_preflight),unsigned(::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched));
+- platform: template
+  id: w2r33_trial_start_button
+  internal: true
+  name: "Configuration | Trial Restore DCM Startup (One Shot)"
+  entity_category: config
+  disabled_by_default: true
+  on_press:
+  - lambda: |-
+      const uint32_t now=millis();
+      const uint32_t last=::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms;
+      const bool fresh=last!=0u && (now-last)<=1500UL;
+      const bool clean=::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count==::thermia_clean::migration_runtime::runtime().session.write_resync_baseline &&
+        ::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count==::thermia_clean::migration_runtime::runtime().session.write_drop_baseline &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc17_count==0u && ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc16_ack_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc16_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc03_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.s92_v5_crc_shadow_disagreements==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.s92_v5_ambiguous_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().session.c5bo_peer_native_reply_seen==0u;
+      if (::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched || ::thermia_clean::migration_runtime::runtime().session.w2r33_trial_used || !fresh || !clean ||
+          ::thermia_clean::migration_runtime::runtime().transactions.write_write_state!=0 || ::thermia_clean::migration_runtime::runtime().transactions.write_pending_valid ||
+          ::thermia_clean::migration_runtime::runtime().transactions.write_dirty_mask!=0 || 0u!=0 ||
+          ::thermia_clean::migration_runtime::runtime().transactions.exp379_dirty_mask!=0 || false ||
+          false || ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch!=0u ||
+          (::thermia_clean::migration_runtime::runtime().session.write_active &&
+           (::thermia_clean::migration_runtime::runtime().session.write_stage!=40 || ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state!=2u)) ||
+          (!::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage!=99 && ::thermia_clean::migration_runtime::runtime().session.write_stage!=0)) {
+        ESP_LOGE("thermia_write","[W2R33] USER_RECOVERY_DENIED / state, bus, or prior trial / NO_TX");
+        return;
+      }
+      // If the former one-owner session stopped, begin exactly one NEW
+      // existing S92 manual session, not a second writer or a fake owner.
+      if (!::thermia_clean::migration_runtime::runtime().session.write_active) id(s92_manual_dcm_start).press();
+      const uint32_t trial_now=millis(); // AFTER S92 start stamps its epoch
+      if (!::thermia_clean::migration_runtime::runtime().session.write_active || ::thermia_clean::migration_runtime::runtime().session.write_stage!=40 ||
+          ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state!=2u || ::thermia_clean::migration_runtime::runtime().session.write_arm_ms==0u ||
+          trial_now<::thermia_clean::migration_runtime::runtime().session.write_arm_ms ||
+          (trial_now-::thermia_clean::migration_runtime::runtime().session.write_arm_ms)>=45000UL) {
+        ESP_LOGE("thermia_write","[W2R33] USER_RECOVERY_START_NOT_QUALIFIED / NO_TX");
+        return;
+      }
+      ::thermia_clean::migration_runtime::runtime().session.w2r33_trial_used=true; // consumed even if controller never continues
+      ::thermia_clean::migration_runtime::runtime().session.w2r33_trial_epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
+      ::thermia_clean::migration_runtime::runtime().session.w2r33_trial_setup_base=::thermia_clean::migration_runtime::runtime().session.c5bx_setup_fc16_seen;
+      ::thermia_clean::migration_runtime::runtime().session.w2r33_trial_0884_sent=false;
+      (void)0;
+      // Same local ESP session start role as C5CF AUTO. NOT a
+      // controller reboot epoch or proof of session acceptance.
+      ::thermia_clean::migration_runtime::runtime().session.c5bo_auto_rejoin_attempted=true;
+      ::thermia_clean::migration_runtime::runtime().session.c5cd_auto_entry_epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
+      ESP_LOGE("thermia_write",
+        "[W2R33] USER_RECOVERY_ARMED epoch=%u state=M6_2 / ONE_SHOT / <=55s / ONLY_REAL_085F_0884_0708 / NO_PARAM_WRITES",
+        unsigned(::thermia_clean::migration_runtime::runtime().session.write_arm_ms));
+- platform: template
+  id: s92_manual_04a6_resume
+  internal: true
+  disabled_by_default: true
+  name: "Configuration | Experimental Rejoin (04A6)"
+  entity_category: config
+  on_press:
+  - lambda: |-
+      // R4: separate user-initiated experiment on an already manually armed
+      // retained session. This button DOES NOT transmit. Only the existing
+      // CRC-valid frame handler may send its preexisting 04A6 one-shot ACK.
+      const uint32_t now=millis();
+      const uint32_t last=::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms;
+      const bool fresh=last && (now-last)<=1500UL;
+      const bool clean=
+        (::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count-::thermia_clean::migration_runtime::runtime().session.write_resync_baseline)==0 &&
+        (::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count-::thermia_clean::migration_runtime::runtime().session.write_drop_baseline)==0 &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc16_count==0 &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc03_count==0 &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc17_count==0 && ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc16_ack_count==0;
+      const bool allow=::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40 &&
+        ::thermia_clean::migration_runtime::runtime().session.s92_rejoin_approved && ::thermia_clean::migration_runtime::runtime().session.write_arm_ms!=0 &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && fresh && clean &&
+        ::thermia_clean::migration_runtime::runtime().session.write_runtime_fc16_ack_count>=1 &&
+        ::thermia_clean::migration_runtime::runtime().session.write_runtime_0708_reply_count==0 &&
+        ::thermia_clean::migration_runtime::runtime().session.write_pre_resume_04a6_seen>=2 &&
+        !::thermia_clean::migration_runtime::runtime().session.write_resume_started && !::thermia_clean::migration_runtime::runtime().session.write_resume_done &&
+        !::thermia_clean::migration_runtime::runtime().session.write_resume_armed && !::thermia_clean::migration_runtime::runtime().session.write_tx_used &&
+        !::thermia_clean::migration_runtime::runtime().session.write_recovery_in_progress &&
+        !::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_in_progress &&
+        !::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_wait_runtime &&
+        ::thermia_clean::migration_runtime::runtime().transactions.write_write_state==0 && !::thermia_clean::migration_runtime::runtime().transactions.write_pending_valid &&
+        ::thermia_clean::migration_runtime::runtime().transactions.write_dirty_mask==0;
+      if (!allow) {
+        ESP_LOGE("thermia_write","\033[38;5;130m[S92-R4] 04A6_RESUME_DENIED fresh=%u clean=%u stage=%u fc16ACK=%u 0708=%u seen=%u TX=0 DE=LOW\033[0m",
+          unsigned(fresh),unsigned(clean),unsigned(::thermia_clean::migration_runtime::runtime().session.write_stage),
+          unsigned(::thermia_clean::migration_runtime::runtime().session.write_runtime_fc16_ack_count),
+          unsigned(::thermia_clean::migration_runtime::runtime().session.write_runtime_0708_reply_count),
+          unsigned(::thermia_clean::migration_runtime::runtime().session.write_pre_resume_04a6_seen));
+        return;
+      }
+      ::thermia_clean::migration_runtime::runtime().session.write_resume_start_ms=now;
+      ::thermia_clean::migration_runtime::runtime().session.write_resume_armed=true;
+      ESP_LOGE("thermia_write","\033[31m[S92-R4] MANUAL_04A6_RESUME_ARMED oneShot=1 ttl=12s wait=CRC_VALID_04A6 NO_TX_YET DE=LOW\033[0m");
+- platform: template
+  id: s92_manual_dcm_abort
+  name: "Configuration | ABORT Native Session"
+  entity_category: config
+  on_press:
+  - lambda: |-
+      const auto native_transition = [&](unsigned event, uint32_t arg=0u, bool selector_desired=false) {
+        ::thermia_clean::initializers::native_transaction_transition(event, arg, selector_desired,
+          ::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state, ::thermia_clean::migration_runtime::runtime().transactions.exp430_phase_ms, ::thermia_clean::migration_runtime::runtime().transactions.exp430_cache_ms,
+          ::thermia_clean::migration_runtime::runtime().transactions.exp430_confirmed_count, ::thermia_clean::migration_runtime::runtime().transactions.exp430_abort_count, ::thermia_clean::migration_runtime::runtime().transactions.oemw_result,
+          ::thermia_clean::migration_runtime::runtime().transactions.oemw_alert_pending, ::thermia_clean::migration_runtime::runtime().transactions.oemw_read_pending);
+      };
+      if (::thermia_clean::native_engine::LifecycleCoordinator::alternate_selected(${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route) && ::thermia_clean::migration_runtime::runtime().universal.cm930u_modern) ::thermia_clean::migration_runtime::runtime().universal.cm930u_modern(4u,millis());
+      ::thermia_clean::migration_runtime::runtime().universal.cm930u_pending_start=false;id(cm930u_saved_profile)&=0x7fffffffu; // revoke automatic foreign session on ABORT
+      // W2R36: ABORT is the highest-priority one-boot automatic lockout.
+      // No automatic rearming, including on later passive FC16 requests.
+      ::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched=true;
+      ::thermia_clean::migration_registers::refresh().svc39_expired_auto_epoch=0u;
+      if(::thermia_clean::migration_runtime::runtime().calendar.svc22_delete_pending){
+        id(cal32_status)->publish_state("COMPLETE / INCONCLUSIVE / ABORT; inspect controller; no retry");
+        if(::thermia_clean::migration_runtime::runtime().calendar.cal26_sends){::thermia_clean::migration_runtime::runtime().calendar.cal26_reload_since=millis();::thermia_clean::migration_runtime::runtime().calendar.cal26_reload_epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;::thermia_clean::migration_runtime::runtime().calendar.cal32_read_once=false;}
+      }
+      ::thermia_clean::migration_runtime::runtime().calendar.svc22_delete_pending=false;::thermia_clean::migration_runtime::runtime().calendar.svc25_delete_phase=0u;::thermia_clean::migration_runtime::runtime().calendar.cal26_status_latched=true;::thermia_clean::migration_runtime::runtime().calendar.cal32_loaded=false;::thermia_clean::migration_runtime::runtime().calendar.cal32_need_hydrate=true;
+      ::thermia_clean::migration_runtime::runtime().session.svc16_auto_cold_armed=false;
+      (void)0;
+      id(svc16_auto_cold_status)->publish_state("ABORTED / automatic cold recovery disabled until next ESP boot; NO TX");
+      ::thermia_clean::migration_runtime::runtime().universal.rc02_cold_geometry=0u;
+      ::thermia_clean::migration_runtime::runtime().alarms_and_optional.w2r97_alarm_read_arm_ms=0u;
+      ::thermia_clean::migration_runtime::runtime().alarms_and_optional.w2r97_alarm_read_state=5u; // W2R97 read trial also ABORTed synchronously
+      for (auto &d: ::thermia_clean::migration_runtime::runtime().transactions.w2r78_queue_descriptor)d=0u;
+      for (auto &k: ::thermia_clean::migration_runtime::runtime().transactions.w2r78_queue_kind)k=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r78_queue_epoch=0u; // Synchronous ABORT rejects all deferred requests.
+      ::thermia_clean::migration_runtime::runtime().session.w2r36_auto_candidate_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().session.w2r36_auto_attempt_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().session.w2r36_confirmed_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().session.w2r36_rearm_once=false;
+      // W2R33: ABORT cancels all future recovery TX permission this boot.
+      ::thermia_clean::migration_runtime::runtime().session.w2r33_trial_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().session.w2r33_trial_0884_sent=false;
+      (void)0;
+      // C5BN: ABORT is an explicit automatic-recovery lockout for this ESP
+      // boot. Re-arm requires a user-selected future firmware/ESP reboot.
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r25_heating_session_active=false;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r77_auto_requested=false;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r77_auto_lease=false;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r77_auto_revoke_pending=false;
+      // W2R63HW: immediate native ABORT revokes experimental write lease.
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r63_hw_trial_arm_ms=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r63_hw_trial_arm_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r63_hw_trial_commit_ms=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r65_trial_arm_ms=0u; ::thermia_clean::migration_runtime::runtime().transactions.w2r65_trial_arm_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r65_trial_commit_ms=0u; ::thermia_clean::migration_runtime::runtime().transactions.w2r65_trial_commit_epoch=0u; ::thermia_clean::migration_runtime::runtime().transactions.w2r65_trial_commit_descriptor=0u;
+      ::thermia_clean::migration_runtime::runtime().telemetry.w2r65_topup_observation=0u; ::thermia_clean::migration_runtime::runtime().transactions.w2r65_topup_tx_ms=0u; ::thermia_clean::migration_runtime::runtime().transactions.w2r65_topup_tx_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r63_hw_trial_commit_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r63_hw_trial_commit_descriptor=0u;
+      // W2R85: ABORT revokes any unsent extended experiment and batch.
+      (void)0;
+      (void)0;
+      (void)0;
+      (void)0;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r85_ext_batch=false;
+      // W2R56: manual ABORT revokes all queued future distinct fields.
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r56_batch_active=false;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r56_batch_wait_receipt=false;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r56_batch_verify_requested=false;
+      // W2R54: manual ABORT immediately consumes scoped calendar lease.
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r54_cal_trial_arm_ms=0u;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r54_cal_trial_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r54_cal_trial_once=false;
+      ::thermia_clean::migration_runtime::runtime().session.c5ai_rearm_used=true;
+      ::thermia_clean::migration_runtime::runtime().session.c5bo_auto_rejoin_attempted=true;
+      ::thermia_clean::migration_runtime::runtime().session.c5v_07e4_arm_ms=0; ::thermia_clean::migration_runtime::runtime().session.c5v_07e4_repeat=0;
+      ::thermia_clean::migration_runtime::runtime().session.c5v_07e4_handoff_epoch=0;
+      (void)0; ::thermia_clean::migration_runtime::runtime().session.c5al_arm_epoch=0;
+      ::thermia_clean::migration_runtime::runtime().session.c5al_entry_ack_ms=0; ::thermia_clean::migration_runtime::runtime().session.c5al_followup_0870_ms=0;
+      ::thermia_clean::migration_runtime::runtime().session.c5al_handoff_epoch=0; ::thermia_clean::migration_runtime::runtime().session.c5al_used=true;
+      id(waveshare_rs485_direction).turn_off();
+      // W1R1: synchronous user ABORT revokes unsent desired TX and
+      // disowns any outstanding semantic confirmation from this trial.
+      ::thermia_clean::migration_runtime::runtime().transactions.w1_curve_armed=false;
+      ::thermia_clean::migration_runtime::runtime().transactions.w1_curve_selector_sent=false;
+      ::thermia_clean::migration_runtime::runtime().transactions.w1_curve_session_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w1_curve_arm_ms=0u;
+      ::thermia_clean::migration_runtime::runtime().transactions.w2_curve_desired_pending=false;
+      (void)0;
+      ::thermia_clean::migration_runtime::runtime().session.write_active=false; ::thermia_clean::migration_runtime::runtime().session.write_stage=99;
+      ::thermia_clean::migration_runtime::runtime().session.c5_oem_internal_acceptance=0u;
+      ::thermia_clean::migration_runtime::runtime().session.c5_oem_accepted_fc16_start=0u;
+      ::thermia_clean::migration_runtime::runtime().session.c5ag_origin=0u;
+      ::thermia_clean::migration_runtime::runtime().session.c5ag_controller_init_start=0u;
+      ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch=0;
+      ::thermia_clean::migration_runtime::runtime().session.c5az_0546_ack_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().session.c5az_0546_setup_count=0u;
+      ::thermia_clean::migration_runtime::runtime().session.main01_native_sync_needed=false;
+      // FIX45: synchronous user-ABORT read-only/current fence. The queued
+      // M6 event2 remains the sole authoritative state transition.
+      if (::thermia_clean::migration_runtime::runtime().transactions.write_write_state==8 && ::thermia_clean::migration_registers::refresh().main01_m6_refresh_active &&
+          ::thermia_clean::migration_registers::refresh().main01_m6_refresh_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+          ::thermia_clean::migration_runtime::runtime().session.write_arm_ms!=0 && !::thermia_clean::migration_runtime::runtime().transactions.write_pending_valid &&
+          ::thermia_clean::migration_runtime::runtime().transactions.write_dirty_mask==0) {
+        ::thermia_clean::migration_runtime::runtime().transactions.write_write_state=0;
+        ::thermia_clean::migration_registers::refresh().write_refresh_request_ms=0;
+        ::thermia_clean::migration_registers::refresh().write_delayed_refresh_pending=false;
+      }
+      ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch=0;
+      ::thermia_clean::migration_registers::refresh().main01_m3_refresh_armed_ms=0;
+      ::thermia_clean::migration_registers::refresh().main01_m3_refresh_session_epoch=0;
+      ::thermia_clean::core_helpers::native_current_refresh_reset(false, ::thermia_clean::migration_registers::refresh().main01_m6_refresh_active, ::thermia_clean::migration_registers::refresh().main01_m6_refresh_epoch, ::thermia_clean::migration_registers::refresh().main01_m6_refresh_ack_mask, ::thermia_clean::migration_registers::refresh().main01_m6_refresh_base_generation, ::thermia_clean::migration_registers::refresh().main01_m6_refresh_attempts, ::thermia_clean::migration_registers::refresh().main01_m6_refresh_last_tx_ms);
+      // MAIN04-C: do not wait for queued event2 to clear unsent requests.
+      ::thermia_clean::migration_registers::app_transition(27u /* RESET_RECEIPT_PHASE */,0u,0u,0u,::thermia_clean::migration_registers::refresh().native_app_masks,::thermia_clean::migration_registers::refresh().native_app_times,::thermia_clean::migration_registers::refresh().native_app_phase,::thermia_clean::migration_registers::refresh().native_app_flags,::thermia_clean::migration_registers::refresh().main01_m6_app_page_ms);
+      ::thermia_clean::core_helpers::native_read_intents_revoke(::thermia_clean::migration_registers::refresh().c5dk_auto_current_pending_kind, ::thermia_clean::migration_registers::refresh().c5dk_auto_current_pending_epoch, ::thermia_clean::migration_registers::refresh().c5dk_auto_current_pending_generation, ::thermia_clean::migration_registers::refresh().main04b_retry_pending_kind, ::thermia_clean::migration_registers::refresh().main04b_retry_pending_epoch, ::thermia_clean::migration_registers::refresh().main04b_retry_pending_generation, ::thermia_clean::migration_registers::refresh().main04b_auto_inflight_kind, ::thermia_clean::migration_registers::refresh().main04b_retry_consumed, ::thermia_clean::migration_runtime::runtime().calendar.c5ds_cal_auto_waiting, ::thermia_clean::migration_runtime::runtime().calendar.c5ds_cal_auto_arm_ms);
+      ::thermia_clean::migration_registers::app_transition(5u /* RESET_SCOPE */,0u,0u,0u,::thermia_clean::migration_registers::refresh().native_app_masks,::thermia_clean::migration_registers::refresh().native_app_times,::thermia_clean::migration_registers::refresh().native_app_phase,::thermia_clean::migration_registers::refresh().native_app_flags,::thermia_clean::migration_registers::refresh().main01_m6_app_page_ms);
+      if(::thermia_clean::migration_runtime::runtime().transactions.w104_paged_active) id(w104_paged_resync_status).publish_state("ABORTED / native session reset / NO RETRY");
+      ::thermia_clean::migration_runtime::runtime().transactions.w104_paged_active=false; ::thermia_clean::migration_runtime::runtime().transactions.w104_paged_batch_mask=0u; ::thermia_clean::migration_runtime::runtime().transactions.w104_paged_batch_started_ms=0u;
+      ::thermia_clean::migration_registers::app_transition(28u /* RESET_POLLS */,0u,0u,0u,::thermia_clean::migration_registers::refresh().native_app_masks,::thermia_clean::migration_registers::refresh().native_app_times,::thermia_clean::migration_registers::refresh().native_app_phase,::thermia_clean::migration_registers::refresh().native_app_flags,::thermia_clean::migration_registers::refresh().main01_m6_app_page_ms);
+      ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch=0;
+      ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state=0;
+      ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version=0;
+      ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_received=0;
+      ::thermia_clean::migration_registers::cache().native_current_page_rx_ms.fill(0u); ::thermia_clean::migration_registers::cache().native_current_page_epoch.fill(0u);
+      // FIX48: stage and accepted read-only snapshot share revocation.
+      ::thermia_clean::core_helpers::native_current_receipt_revoke(::thermia_clean::migration_registers::refresh().m6s_stage_mask,::thermia_clean::migration_registers::refresh().m6s_stage_epoch,::thermia_clean::migration_registers::refresh().m6s_epoch,::thermia_clean::migration_registers::refresh().m6s_oldest_ms);
+      id(main01_m6_transition).execute(2);
+      ::thermia_clean::migration_runtime::runtime().session.main01_m7_0662_arm_ms=0; ::thermia_clean::migration_runtime::runtime().session.main01_m7_0662_arm_epoch=0;
+      ::thermia_clean::migration_runtime::runtime().session.main01_m7_0662_retry_count=0; ::thermia_clean::migration_runtime::runtime().session.main01_m7_0662_tail_active=false;
+      ::thermia_clean::migration_runtime::runtime().session.main01_m7_0662_used=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_config_synced=false;
+      ::thermia_clean::migration_registers::cache().write_page_cache_valid=false;
+      ::thermia_clean::migration_registers::cache().write_page_cache_ms=0;
+      ::thermia_clean::migration_registers::cache().native_rx_page_valid[0]=false;
+      ::thermia_clean::migration_registers::cache().native_rx_page_ms[0]=0;
+
+      ::thermia_clean::migration_runtime::runtime().session.s92_recovery_runtime_epoch=0;
+      ::thermia_clean::migration_runtime::runtime().session.s92_rejoin_approved=false;
+      ::thermia_clean::migration_runtime::runtime().session.s92_rejoin_candidate=false;
+      ::thermia_clean::migration_runtime::runtime().session.s92_rejoin_rejected=true;
+      ::thermia_clean::migration_runtime::runtime().session.write_recovery_attempted=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_recovery_in_progress=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_in_progress=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_wait_runtime=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_resume_armed=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_resume_started=false;
+      ::thermia_clean::migration_runtime::runtime().transactions.write_pending_valid=false; ::thermia_clean::migration_runtime::runtime().transactions.write_dirty_mask=0;
+      (void)0; ::thermia_clean::migration_runtime::runtime().transactions.exp379_dirty_mask=0;
+      (void)0; (void)0;
+      ::thermia_clean::migration_runtime::runtime().calendar.exp452_state=13; native_transition(22u /* SEMANTIC_ABORT */);
+      id(thermia_write_active)->publish_state(false);
+      id(thermia_write_status)->publish_state("S92 ABORTED / RX ONLY / DE LOW");
+      ESP_LOGE("thermia_write",
+        "\033[38;5;130m[FIX18] ABORT_SUMMARY age=%ums FC16ACK=%u FC03POLLS=%u blocked0708=%u FC03SERVED=%u physicalTXthisSession=%u physicalTXtotal=%u DE=LOW RX_ONLY\033[0m",
+        unsigned(::thermia_clean::migration_runtime::runtime().session.write_arm_ms?millis()-::thermia_clean::migration_runtime::runtime().session.write_arm_ms:0),
+        unsigned(::thermia_clean::migration_runtime::runtime().session.write_runtime_fc16_ack_count),
+        unsigned(::thermia_clean::migration_runtime::runtime().transport.s92_r3_fc03_seen),
+        unsigned(::thermia_clean::migration_runtime::runtime().session.main01_m6_0708_no_owner_count),
+        unsigned(::thermia_clean::migration_runtime::runtime().session.write_runtime_0708_reply_count),
+        unsigned(::thermia_clean::migration_runtime::runtime().session.main01_m6_physical_tx_total-::thermia_clean::migration_runtime::runtime().session.main01_m6_physical_tx_at_start),
+        unsigned(::thermia_clean::migration_runtime::runtime().session.main01_m6_physical_tx_total));
+      ESP_LOGE("thermia_write","\033[31m[S92] MANUAL_ABORT DE_LOW RX_ONLY\033[0m");

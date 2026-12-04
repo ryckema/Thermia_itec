@@ -1,0 +1,46 @@
+# iTec XT/XTR local 1.0
+# ESPHome 2026.9.0. Retain the existing bus safeguards.
+# Retain your existing device identity, secrets, GPIO wiring and NVS.
+substitutions:
+  # Repository-owned build metadata. Do not override in device YAML.
+  thermia_core_version: "1.0.0"
+  thermia_source_id: "28daefa86f11cb63d34d"
+
+  device_name: "thermia-itec-xtr"
+  friendly_name: "Thermia iTec XTR"
+
+  # passive | dcm_read_only | write_user
+  firmware_profile: "passive"
+  # xt | xtr
+  heatpump_model: "xtr"
+
+  # Home Assistant presentation (not a TX permission)
+  show_duplicate_entities: false
+  show_advanced_diagnostics: false
+  show_optional_hydraulics: false
+  show_energy_advanced: false
+  show_test_controls: false  # Explicit Community Test Mode; no automatic test TX.
+
+  # Exact full deployment Git ref supplied by a pinned build wrapper; empty = unknown.
+  thermia_git_commit: ""
+
+  # Existing Waveshare ESP32-S3 RS485 wiring
+  uart_tx_pin: GPIO17
+  uart_rx_pin: GPIO18
+  rs485_de_pin: GPIO21
+
+# Calendar details and supported read-only Service details are always included.
+# Energy model: qualified reference XTR only. Private protocol trace stays off.
+# Use existing secrets.yaml. Keep packages/ and components/ together.
+packages:
+  thermia: !include packages/profiles/${heatpump_model}/${firmware_profile}.yaml
+  oem_hydraulics: !include packages/oem_telemetry/${('hydraulics_passive' if firmware_profile == 'passive' else 'hydraulics_native') if ((show_optional_hydraulics | string | lower) == 'true') else 'disabled'}.yaml
+  oem_hydraulics_settings: !include packages/oem_telemetry/${('hydraulics_settings_passive' if firmware_profile == 'passive' else 'hydraulics_settings_native') if ((show_optional_hydraulics | string | lower) == 'true' and (firmware_profile == 'passive' or heatpump_model != 'xtr')) else 'disabled'}.yaml
+  oem_hours: !include packages/oem_telemetry/${'hours_passive' if firmware_profile == 'passive' else ('hours_native' if heatpump_model != 'xtr' else 'disabled')}.yaml
+  oem_status: !include packages/oem_telemetry/${'status_passive' if firmware_profile == 'passive' else ('status_native_xtr' if heatpump_model == 'xtr' else 'status_native')}.yaml
+  oem_installation: !include packages/oem_telemetry/${'installation_passive' if firmware_profile == 'passive' else ('installation_native' if heatpump_model != 'xtr' else 'disabled')}.yaml
+  oem_power_limit: !include packages/oem_telemetry/${'power_limit_passive' if firmware_profile == 'passive' else 'disabled'}.yaml
+  oem_service_aux: !include packages/oem_telemetry/${'service_aux_passive' if firmware_profile == 'passive' else ('service_aux_native' if heatpump_model != 'xtr' else 'disabled')}.yaml
+  oem_service_xtr: !include packages/oem_telemetry/${'service_xtr_passive' if firmware_profile == 'passive' and heatpump_model == 'xtr' else 'disabled'}.yaml
+  oem_cooling_odu: !include packages/oem_telemetry/${'cooling_odu_passive' if firmware_profile == 'passive' else ('cooling_odu_native' if heatpump_model != 'xtr' else 'disabled')}.yaml
+  oem_refrigeration_itec: !include packages/oem_telemetry/${('refrigeration_itec_passive' if firmware_profile == 'passive' else 'refrigeration_itec_native') if (firmware_profile == 'passive' or heatpump_model != 'xtr') else 'disabled'}.yaml

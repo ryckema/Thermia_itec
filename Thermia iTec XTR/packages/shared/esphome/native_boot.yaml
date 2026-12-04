@@ -1,0 +1,64 @@
+- priority: -100
+  then:
+  - delay: 1s
+  - lambda: |-
+      // WU11: first installation or migration starts with automatic clock correction OFF.
+      // Subsequent reboots preserve only the user's explicit opt-in.
+      if(!id(wu11_clock_opt_in_initialized)) {
+        id(svcclk_auto_sync_enable).turn_off();
+        id(wu11_clock_opt_in_initialized)=true;
+        id(svcclk_daily_last_check_epoch)=0u;
+      }
+      // Restore cached settings only after this device has previously
+      // observed a genuine Thermia 0x0F FC10 03E8..03F5 frame.
+      if (id(thermia_settings_cache_valid) && !::thermia_clean::native_engine::LifecycleCoordinator::foreign_context(${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route,id(cm930u_saved_profile),::thermia_clean::migration_runtime::runtime().universal.cm930u_pending_start)) {
+        id(thermia_heating_curve)->publish_state(id(thermia_heating_curve_saved));
+        id(thermia_heating_min)->publish_state(id(thermia_heating_min_saved));
+        id(thermia_heating_max)->publish_state(id(thermia_heating_max_saved));
+        id(thermia_curve_plus5)->publish_state(id(thermia_curve_plus5_saved));
+        id(thermia_curve_zero)->publish_state(id(thermia_curve_zero_saved));
+        id(thermia_curve_minus5)->publish_state(id(thermia_curve_minus5_saved));
+        id(thermia_heating_stop)->publish_state(id(thermia_heating_stop_saved));
+        id(thermia_reduced_temperature)->publish_state(id(thermia_reduced_temperature_saved));
+        id(thermia_room_factor)->publish_state(id(thermia_room_factor_saved));
+        id(thermia_room_setpoint_mirror)->publish_state(id(thermia_room_setpoint_mirror_saved));
+
+        ESP_LOGI(
+          "thermia_persist",
+          "Restored validated settings cache: curve=%.0f min=%.0f max=%.0f corr=[%.0f,%.0f,%.0f] stop=%.0f reduced=%.0f room_factor=%.0f room_setpoint=%.0f",
+          id(thermia_heating_curve_saved),
+          id(thermia_heating_min_saved),
+          id(thermia_heating_max_saved),
+          id(thermia_curve_plus5_saved),
+          id(thermia_curve_zero_saved),
+          id(thermia_curve_minus5_saved),
+          id(thermia_heating_stop_saved),
+          id(thermia_reduced_temperature_saved),
+          id(thermia_room_factor_saved),
+          id(thermia_room_setpoint_mirror_saved)
+        );
+      } else {
+        ESP_LOGI(
+          "thermia_persist",
+          "No applicable restored settings cache; waiting for controller observation."
+        );
+      }
+- priority: -200
+  then:
+  - lambda: |-
+      // C5BN: ESP boot alone is never proof of a controller restart.
+      // RX_ONLY until the existing watchdog observes a real >=5s
+      // total bus outage AFTER this ESP has observed controller 0x02.
+      // Recovery will reuse the proven C5AR R1/FC16 UART-owner path.
+      id(waveshare_rs485_direction).turn_off();
+      ::thermia_clean::migration_runtime::runtime().session.write_active=false;
+      ::thermia_clean::migration_runtime::runtime().session.write_stage=99;
+      ::thermia_clean::migration_runtime::runtime().session.c5_oem_internal_acceptance=0u;
+      ::thermia_clean::migration_runtime::runtime().session.c5_oem_accepted_fc16_start=0u;
+      id(thermia_write_active)->publish_state(false);
+      id(thermia_write_status)->publish_state("DEV032 / BOOT RX ONLY / PERMANENT QUALIFIED OFFER WATCH / DE LOW");
+      ::thermia_clean::migration_runtime::runtime().session.svc16_auto_cold_armed=::thermia_clean::native_engine::LifecycleCoordinator::legacy_admitted(::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict,${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route,::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched); // U010: restored installation authorization; no inherited session.
+      (void)0; // compatibility global, no button or 10-minute expiry.
+      id(svc16_auto_cold_status)->publish_state(::thermia_clean::migration_runtime::runtime().session.svc16_auto_cold_armed ? "AUTO READY / qualified controller offer only / DE LOW" : "DISCOVERY / native entry disabled / DE LOW");
+      ESP_LOGW("thermia_write","[U011] BOOT_PROFILE nativeAllowed=%u saved=%u NO_TX DE_LOW",unsigned(::thermia_clean::migration_runtime::runtime().session.svc16_auto_cold_armed),unsigned(id(cm930u_install_profile)));
+      ESP_LOGE("thermia_write","\033[38;5;130m[C5BN] BOOT RX_ONLY / WATCH VALID CONTROLLER-0x02 THEN >=5s COMPLETE BUS LOSS / DE_LOW NO_TX\033[0m");

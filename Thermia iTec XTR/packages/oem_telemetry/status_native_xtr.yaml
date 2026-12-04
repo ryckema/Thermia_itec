@@ -1,0 +1,48 @@
+# OEM iTec status and queued demand; read-only controller observations.
+binary_sensor:
+  - platform: template
+    id: cm930u_status_pool_heat_active
+    name: "Pool | Heating Active (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    device_class: running
+  - platform: template
+    id: cm930u_status_outdoor_stop_active
+    name: "Outdoor Unit | Outdoor Stop (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+  - platform: template
+    id: cm930u_status_concrete_drying_active
+    name: "Heating | Concrete Drying Active (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    device_class: running
+  - platform: template
+    id: cm930u_status_pool_queued
+    name: "Pool | Demand Queued (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+  - platform: template
+    id: cm930u_status_concrete_drying_queued
+    name: "Heating | Concrete Drying Demand Queued (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+interval:
+  - interval: 10s
+    then:
+      - lambda: |-
+          const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+          auto publish = [&] (auto* out, ::thermia_clean::universal_rc3::cm930_decode::Key key) {
+          const float value = read ? read(key) : NAN;
+            if (value != 0.0f && value != 1.0f) {
+              if (out->has_state()) out->invalidate_state();
+              return;
+            }
+            const bool state = value == 1.0f;
+            if (!out->has_state() || out->state != state) out->publish_state(state);
+          };
+          publish(id(cm930u_status_pool_heat_active), ::thermia_clean::universal_rc3::cm930_decode::pool_heat_active);
+          publish(id(cm930u_status_outdoor_stop_active), ::thermia_clean::universal_rc3::cm930_decode::outdoor_stop_active);
+          publish(id(cm930u_status_concrete_drying_active), ::thermia_clean::universal_rc3::cm930_decode::concrete_drying_active);
+          publish(id(cm930u_status_pool_queued), ::thermia_clean::universal_rc3::cm930_decode::pool_queued);
+          publish(id(cm930u_status_concrete_drying_queued), ::thermia_clean::universal_rc3::cm930_decode::concrete_drying_queued);

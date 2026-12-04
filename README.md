@@ -1,93 +1,32 @@
-# Thermia iTec XTR — ESPHome & Home Assistant
+# Thermia iTec XT/XTR — ESPHome & Home Assistant
 
-Local monitoring and control of the Thermia iTec XTR heat pump using ESP32, ESPHome and Home Assistant.
+Local monitoring and control of Thermia iTec XT/XTR heat pumps using ESP32, ESPHome and Home Assistant.
 
-This project provides a local, cloud-independent integration for Thermia iTec XTR heat pumps by communicating directly with the heat pump's internal RS485 bus.
+This project provides a local, cloud-independent integration for Thermia iTec XT/XTR heat pumps by communicating directly with the heat pump's internal RS485 bus.
 
 The integration is developed and tested on a Thermia iTec XTR M with Total Compact indoor unit, using an ESP32-S3 with an RS485 interface. If you are looking for a ATEC version it can be found here: https://github.com/fclauson/Thermia-ATEC-ESP-emulator-of-DCOM
 
 
 ## Features
 
-The repository currently provides four public XTR firmware configurations, each offering a different level of access to the heat pump.
+### iTec XT/XTR local 1.0.0 — current release
 
-### Firmware versions
+One ESPHome package, with selectable model and profile, local telemetry, controller-confirmed control where supported, and a nine-view Home Assistant dashboard.
 
-| Version | Monitoring | Control | Access level |
-|---|---|---|---|
-| **[Passive 1.1](Thermia%20iTec%20XTR/thermia_itec_xtr_passive_1.1.yaml)** | Yes | No | RX-only bus monitoring, OEM alarm decoding, source freshness and memory diagnostics |
-| **[DCM Read Only 1.0](Thermia%20iTec%20XTR/thermia_itec_xtr_DCM_readonly_1.0.yaml)** | Yes | No | Native DCM communication without parameter writes (transmits protocol traffic) |
-| **[Write User 1.1](Thermia%20iTec%20XTR/thermia_itec_xtr_write_user_1.1.yaml)** | Yes | Yes | User controls, calendar, automatic read-only Service refresh, passive alarm presentation and opt-in clock sync |
-| **[Service 1.0](Thermia%20iTec%20XTR/Service/)** | Yes | Yes | Expert-only installer-level controls, separately enabled; see the Service README |
+**[Installation and configuration](Thermia%20iTec%20XTR/README.md)** · **[Release notes](Thermia%20iTec%20XTR/RELEASE_NOTES.md)** · **[Changelog](Thermia%20iTec%20XTR/CHANGELOG.md)**
 
-### 1. Passive
+| Profile | Purpose |
+|---|---|
+| `passive` (default) | Receive-only observation, without transmitting to the controller |
+| `dcm_read_only` | Qualified native synchronization and reads; transmits protocol traffic without intentional parameter changes |
+| `write_user` | Supported user-level settings, controller-confirmed writes and calendar control; explicit enablement required |
+| `service` | Expert installer-level functions, separately enabled and subject to model, session, source and range guards |
 
-**Passive monitoring without transmitting any data to the heat pump.**
+Select `heatpump_model: "xt"` or `"xtr"` to match your equipment. Use ESPHome 2026.9.0. Keep the packages and C++ components together. Optional Advanced Energy defaults off; its values are estimates rather than metered energy. The simplified Energy Detail dashboard uses native statistics graphs.
 
-This version listens to existing RS485 communication and extracts available sensor readings and controller information.
+**Validation:** all 16 configuration cases and 8 target builds passed. XTR Service was locally verified on iTec XTR M 3N / CM930 2.4.2 (4 December 2026), including retained-session OTA recovery, current settings, calendar and extended Service refresh, alarm refresh and selected controller-confirmed writes. XT is target-compiled only; no claim of cold-start qualification on this exact build or compatibility with every controller variant.
 
-- **No RS485 transmission**: no UART TX pin, native requests or parameter writes
-- Temperature, compressor and operating telemetry where corresponding bus frames are present
-- Source-specific freshness and Home Assistant data-quality diagnostics; stale live readings become unavailable
-- 30 OEM-sourced alarm predicates (29 from the `0x085F` current-alarm block and one outdoor-unit alarm flag from `0x082F`)
-- Alarm status and raw history (`0x0884`) when those controller-origin frames are present
-- Passive controller clock (`0x06EA`) and corrected defrost counter labels where source frames are available
-- ESP32-S3 heap/PSRAM diagnostics and reduced temporary receive-parser allocations
-- Validated heating settings cached separately from fresh runtime telemetry
-
-**Alarm availability:** The passive firmware does not request `0x085F` or any other page. A valid controller-origin alarm page is decoded when seen, but pages may be absent without a native DCM peer/session. Missing or stale data must not be presented as *no active alarms*. Historical raw alarm identifiers are not assumed to be UI error codes.
-
-See the [iTec XTR firmware changelog](Thermia%20iTec%20XTR/CHANGELOG.md) for the Passive 1.0–1.1 release history and validation scope.
-
-### 2. DCM Read Only
-
-**Read-only integration using the native Thermia DCM communication protocol.**
-
-This version is intended to provide more complete monitoring by supporting native communication and synchronization with the controller.
-
-- All supported passive monitoring features
-- Native DCM communication
-- Controller synchronization
-- Access to additional parameters and status information where supported
-- No parameter changes
-
-### 3. Write User 
-
-**Monitoring and control of supported settings available through the heat pump's normal user interface.**
-
-This version is intended to allow Home Assistant to change user-accessible settings documented in the Thermia operating interface.
-
-Examples include:
-
-- Room temperature setpoint
-- Heating curve
-- Minimum and maximum heating temperatures
-- Heating stop temperature
-- Heating curve adjustments
-- Hot water settings and operating modes
-- Heat pump operating mode
-- Other user-accessible settings supported by the controller
-
-**Write User 1.1 is distributed as one self-contained ESPHome YAML.** The complete local DCM session, RS485 handling, telemetry, Home Assistant entities and supported Write User / calendar controls are integrated in that file. You do not need to assemble separate project YAML packages, custom headers or a challenge-response CSV. Your personal network and API credentials still belong in your local ESPHome `secrets.yaml`.
-
-**What's new in 1.1**
-
-- Consolidated native session management and guarded recovery, including bounded INFO synchronization continuation. The existing single UART/RX/TX owner, controller-confirmed writes and ABORT protections are retained.
-- Automatic extended read-only refresh: 17 configuration pages / 303 words on the locally verified XTR M 3N / CM930 2.4.2 profile. Read-only Service settings are included; installer-level writes are not part of Write User.
-- Improved active alarm refresh: completion requires the corresponding controller page and its physical acknowledgement. Passive alarm flags, history and outdoor-unit fault information can be published independently of local session qualification when valid source frames are actually received. Missing or stale information remains unknown, not alarm-free.
-- Shared calendar editor, including weekly schedule editing and locally tested calendar operations; controller readback remains required. Other models and calendar edge cases are not assumed validated.
-- Cleaner Home Assistant entity presentation, read-only Service register views, compressor and defrost observations, lifetime counters and reduced unused firmware state. Pump command is not measured flow or rotational speed.
-- Automatic parameter writes remain OFF by default. `Configuration | Automatic Time Sync` is separate and defaults OFF; opt-in permits bounded clock correction with controller readback. Native clock reads remain independent of the extended parameter refresh switch.
-
-**Validation:** The exact 1.1 FINAL build was compiled, flashed and observed live on the development XTR M 3N / CM930 2.4.2 installation. Retained-session recovery, CURRENT 4/4, calendar 12/12, 17/17 Service pages and alarm refresh were confirmed. The RC05 release candidate also passed a controller-confirmed heating-curve change and restoration; cold start was confirmed by the owner on RC05. Full session-free availability of all alarm pages, historical alarm-code names, the exact additional INFO completion branch, and compatibility on other controller versions remain unverified. Only observed behavior is claimed.
-
-Existing Home Assistant entity-registry preferences may override default visibility. If upgrading, preserve device names and local secrets, and review renamed or removed diagnostic/read-only entities in dashboards. The established user controls remain available. Keep a backup of your previous YAML and controller settings. The previous [Write User 1.04 source](https://github.com/ryckema/Thermia_itec/blob/ffbbd711a7df428ba54380c0c9cfdfeb0d031e23/Thermia%20iTec%20XTR/thermia_itec_xtr_write_user_1.04.yaml) remains in Git history.
-
-User-initiated setting changes require controller-origin feedback; an RS485 transport acknowledgement alone does not confirm a changed setting. See the [changelog](Thermia%20iTec%20XTR/CHANGELOG.md) for the release history.
-
-### 4. Service
-
-**Expert users only.** [Service 1.0](Thermia%20iTec%20XTR/Service/) is a separate firmware for supported installer-level adjustments. Incorrect settings can damage equipment or impair operation. Service write permission starts disabled and must be explicitly enabled. Read the [Service README](Thermia%20iTec%20XTR/Service/README.md) before installing or using it. Write User 1.1 is the recommended choice for ordinary user-setting control. The new Write User 1.1 alarm and recovery changes have not yet been ported to Service 1.0.
+Previous standalone Passive 1.1, DCM Read Only 1.0, Write User 1.1 and Service 1.0 files are preserved byte-for-byte in [archive/](Thermia%20iTec%20XTR/archive/). The original commit history remains available. Old unpinned file URLs need updating to their new archive paths; existing pinned commits remain valid.
 
 ### Monitoring
 
@@ -95,7 +34,7 @@ Supported telemetry in the underlying development includes:
 
 - Outdoor and indoor temperatures
 - Room temperature setpoint
-- Heating supply and return temperatures
+- Heating supply and model-specific return temperatures
 - Domestic hot water temperature
 - Heating curve and related settings
 - Compressor frequency and electrical current
@@ -197,56 +136,11 @@ If you're already running Home Assistant, using the ESPHome Device Builder is ge
 
 ### Step 3 — Download the firmware
 
-Choose one of the YAML configurations from the [Thermia iTec XTR](Thermia%20iTec%20XTR/) directory.
-
-**Passive read-only — 1.1**
-
-[`thermia_itec_xtr_passive_1.1.yaml`](Thermia%20iTec%20XTR/thermia_itec_xtr_passive_1.1.yaml)
-
-The receive-only version, recommended as a starting point. It includes OEM-sourced alarm decoding, source-freshness handling, raw alarm history where observed, and heap/PSRAM diagnostics. See the [changelog](Thermia%20iTec%20XTR/CHANGELOG.md) for details and validation status.
-
-**DCM read-only**
-
-[`thermia_itec_xtr_DCM_readonly_1.0.yaml`](Thermia%20iTec%20XTR/thermia_itec_xtr_DCM_readonly_1.0.yaml)
-
-The DCM-related development version. Review its operating requirements and supported functionality before use.
-
-**Write User 1.1 — current public release**
-
-[`thermia_itec_xtr_write_user_1.1.yaml`](Thermia%20iTec%20XTR/thermia_itec_xtr_write_user_1.1.yaml)
-
-The **single-file ESPHome configuration** for local XTR M monitoring and supported Home Assistant user-setting/calendar control. All project-specific firmware components are contained in this one YAML; no extra project headers, packages, provisioning CSV or hand-assembled source files are needed. Configure your own `secrets.yaml` as described below. This release has been tested on the development iTec XTR M 3N / CM930 2.4.2; other controller variants have not been verified. Keep `wu11_info_completion_test: "true"` as shipped to reproduce the tested configuration.
-
-**Service 1.0 — expert users only**
-
-See the [Service directory and installation instructions](Thermia%20iTec%20XTR/Service/) for the separate installer-level firmware.
+Use the [iTec XT/XTR local 1.0 installation guide](Thermia%20iTec%20XTR/README.md). The new firmware is a complete package, not a standalone single-file YAML. The [archived releases](Thermia%20iTec%20XTR/archive/) remain available for rollback.
 
 ### Step 4 — Configure ESPHome
 
-Create a new ESPHome device using the selected YAML configuration.
-
-Configure the required secrets for:
-
-- Wi-Fi network name and password
-- Home Assistant API encryption key
-- ESPHome OTA password
-- Fallback access point password
-
-The YAML uses the following secret names:
-
-```yaml
-wifi_ssid:
-wifi_password:
-thermia_api_encryption_key:
-thermia_ota_password:
-thermia_fallback_password:
-```
-
-Add the corresponding values to your ESPHome `secrets.yaml` file. Write User 1.1 uses `wifi_ssid`, `wifi_password`, `thermia_api_encryption_key` and `thermia_fallback_password`; check the selected YAML for any additional secret names required by other variants.
-
-Do not publish your actual passwords or encryption keys.
-
-The YAML already contains the ESP32 hardware configuration and Thermia communication settings.
+Follow the [installation guide](Thermia%20iTec%20XTR/README.md) to create the device wrapper, select model/profile and configure the required local secrets: `wifi_ssid`, `wifi_password`, `thermia_api_encryption_key`, `thermia_fallback_password`. Preserve the existing device identity, secrets, GPIO wiring and NVS when upgrading. Start passive when commissioning a different installation. Validate the configuration and compile before flashing. Do not publish your credentials.
 
 ### Step 5 — Flash the ESP32
 
@@ -314,13 +208,9 @@ The exact number of sensors depends on the firmware variant and the data availab
 
 ## Starting DCM session
 
-The active DCM variants transmit protocol traffic and require native session synchronization before active reads or writes. Do not use a second active DCM peer on the same bus.
+Active profiles transmit protocol traffic and require native session qualification before reads or writes. Keep the normal authorized bus topology and do not use a second competing active DCM peer. Verify native session, current configuration freshness, and write readiness before editing a setting. Retained-session recovery after OTA is locally verified on the documented XTR installation. The controller must confirm settings; a transport ACK alone is not proof of a parameter change.
 
-Write User 1.1 attempts automatic retained-session recovery after an ESP restart or OTA update. Initial recognition and refresh can take several minutes. Verify `Diagnostic | Native Session`, CURRENT 4/4, `Service ⁄ Parameters Status` and `Diagnostic | Write Readiness` before editing a setting. Automatic Write User readiness follows qualification; automatic parameter writes remain OFF by default.
-
-If the session does not recover, use the existing `Configuration | Start or Recover Native Session` action once when appropriate. Do not repeatedly retry a failed recovery. Use `Configuration | ABORT Native Session` if communication or setting behavior is unexpected. ABORT stops local native transmission, but does not undo settings already accepted by the controller.
-
-A normal controller cold start has been confirmed on the local XTR M release-candidate baseline; other controller versions and unrecognized startup exchanges are not validated. Restart the heat pump only when needed and in accordance with its normal operating instructions. An alarm or missing alarm source is not a reason to clear faults by repeated power cycling. Follow the manufacturer's fault guidance.
+Use the existing Start or Recover Native Session action when appropriate, and ABORT Native Session or ABORT Service Write if behavior is unexpected. ABORT does not undo already accepted settings. See the [installation guide](Thermia%20iTec%20XTR/README.md) for operation, guards and rollback. Cold controller startup was not repeated for this exact release; do not repeatedly restart the controller or bypass protections.
 
 ## Supported hardware
 
@@ -344,7 +234,7 @@ The ESP32 connects to Home Assistant through the native ESPHome API.
 
 Once correctly configured and running, the gateway can expose supported heat pump sensors and diagnostic information as Home Assistant entities.
 
-The integration supports local dashboards, history, automations and, with Write User 1.1, validated user-level control on the tested XTR M without relying on Thermia Online.
+The integration supports local dashboards, history, automations and validated user-level control on the tested XTR M using the appropriate profile, without relying on Thermia Online. See the [dashboard and entity-prefix instructions](Thermia%20iTec%20XTR/README.md#home-assistant-dashboard).
 
 The exact entity list depends on the chosen YAML configuration and the information available from the heat pump.
 
@@ -376,7 +266,7 @@ Communication with the internal bus can potentially interfere with normal heat p
 
 The project distinguishes passive monitoring, native protocol responses and controller parameter writes.
 
-**Write User 1.1 (public release)** enables deliberately initiated, validated Home Assistant **user-level** setting changes on the tested iTec XTR M, with native controller readback. Automatic parameter writes and the separate automatic clock-sync option remain disabled by default. Unsupported/service-level parameter writes are not included in Write User. Service 1.0 is a separate expert-only firmware with separately enabled installer-level writes. A confirmed transport response alone does not prove the controller applied a new value.
+**iTec XT/XTR local 1.0** defaults to passive. The Write User profile enables supported deliberately initiated user settings within the qualified scope; Service is expert-only with separate permission. Automatic parameter writes and automatic clock sync remain disabled by default. A confirmed transport response alone does not prove the controller applied a new value. See the [release-specific safeguards](Thermia%20iTec%20XTR/README.md#operation-abort-and-rollback).
 
 The integration is intended to preserve the heat pump's own controller logic, interlocks and safety mechanisms rather than bypass them.
 

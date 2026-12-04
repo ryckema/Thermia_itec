@@ -1,0 +1,110 @@
+# OEM iTec status and queued demand; read-only controller observations.
+binary_sensor:
+  - platform: template
+    id: cm930u_status_dhw_topup_active
+    name: "Hot Water | Top-Up Active (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    device_class: running
+  - platform: template
+    id: cm930u_status_pool_heat_active
+    name: "Pool | Heating Active (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    device_class: running
+  - platform: template
+    id: cm930u_status_outdoor_stop_active
+    name: "Outdoor Unit | Outdoor Stop (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+  - platform: template
+    id: cm930u_status_cooling_active
+    name: "Cooling | Active (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    device_class: running
+  - platform: template
+    id: cm930u_status_concrete_drying_active
+    name: "Heating | Concrete Drying Active (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    device_class: running
+  - platform: template
+    id: cm930u_status_heating_queued
+    name: "Heating | Demand Queued (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+  - platform: template
+    id: cm930u_status_dhw_queued
+    name: "Hot Water | Demand Queued (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+  - platform: template
+    id: cm930u_status_pool_queued
+    name: "Pool | Demand Queued (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+  - platform: template
+    id: cm930u_status_cooling_queued
+    name: "Cooling | Demand Queued (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+  - platform: template
+    id: cm930u_status_concrete_drying_queued
+    name: "Heating | Concrete Drying Demand Queued (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+  - platform: template
+    id: cm930u_status_aux_stage1_output
+    name: "Auxiliary Heating | Stage 1 Relay Command (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+  - platform: template
+    id: cm930u_status_aux_stage2_output
+    name: "Auxiliary Heating | Stage 2 Relay Command (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+  - platform: template
+    id: cm930u_status_aux_stage3_output
+    name: "Auxiliary Heating | Stage 3 Relay Command (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+  - platform: template
+    id: cm930u_status_aux_external_output
+    name: "Auxiliary Heating | External Heater Relay Command (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+  - platform: template
+    id: cm930u_status_aux_potential_free_output
+    name: "Auxiliary Heating | External Heater Potential-Free Output (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+interval:
+  - interval: 10s
+    then:
+      - lambda: |-
+          const uint32_t now = millis();
+          auto publish = [&] (auto* out, ::thermia_clean::universal::cm930_decode::Key key) {
+          const float value = ::thermia_clean::universal::monitor().value(key,now);
+            if (value != 0.0f && value != 1.0f) {
+              if (out->has_state()) out->invalidate_state();
+              return;
+            }
+            const bool state = value == 1.0f;
+            if (!out->has_state() || out->state != state) out->publish_state(state);
+          };
+          publish(id(cm930u_status_dhw_topup_active), ::thermia_clean::universal::cm930_decode::dhw_topup_active);
+          publish(id(cm930u_status_pool_heat_active), ::thermia_clean::universal::cm930_decode::pool_heat_active);
+          publish(id(cm930u_status_outdoor_stop_active), ::thermia_clean::universal::cm930_decode::outdoor_stop_active);
+          publish(id(cm930u_status_cooling_active), ::thermia_clean::universal::cm930_decode::cooling_active);
+          publish(id(cm930u_status_concrete_drying_active), ::thermia_clean::universal::cm930_decode::concrete_drying_active);
+          publish(id(cm930u_status_heating_queued), ::thermia_clean::universal::cm930_decode::heating_queued);
+          publish(id(cm930u_status_dhw_queued), ::thermia_clean::universal::cm930_decode::dhw_queued);
+          publish(id(cm930u_status_pool_queued), ::thermia_clean::universal::cm930_decode::pool_queued);
+          publish(id(cm930u_status_cooling_queued), ::thermia_clean::universal::cm930_decode::cooling_queued);
+          publish(id(cm930u_status_concrete_drying_queued), ::thermia_clean::universal::cm930_decode::concrete_drying_queued);
+          publish(id(cm930u_status_aux_stage1_output), ::thermia_clean::universal::cm930_decode::aux_stage1_output);
+          publish(id(cm930u_status_aux_stage2_output), ::thermia_clean::universal::cm930_decode::aux_stage2_output);
+          publish(id(cm930u_status_aux_stage3_output), ::thermia_clean::universal::cm930_decode::aux_stage3_output);
+          publish(id(cm930u_status_aux_external_output), ::thermia_clean::universal::cm930_decode::aux_external_output);
+          publish(id(cm930u_status_aux_potential_free_output), ::thermia_clean::universal::cm930_decode::aux_potential_free_output);

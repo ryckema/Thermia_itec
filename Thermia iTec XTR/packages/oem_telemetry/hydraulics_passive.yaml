@@ -1,0 +1,67 @@
+# Optional iTec OEM hydraulics, read-only. Uses existing observation cache.
+sensor:
+  - platform: template
+    id: cm930u_value_itec_buffer_temp
+    name: "Buffer Tank | Measured Temperature (OEM)"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 10s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::itec_buffer_temp,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_itec_buffer_temp));
+  - platform: template
+    id: cm930u_value_itec_distribution1_temp
+    name: "Distribution Circuit 1 | Measured Temperature (OEM)"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 10s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::itec_distribution1_temp,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_itec_distribution1_temp));
+  - platform: template
+    id: cm930u_value_itec_eq_tank_temp
+    name: "EQ Tank | Measured Temperature (OEM)"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 10s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::itec_eq_tank_temp,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_itec_eq_tank_temp));
+  - platform: template
+    id: cm930u_value_itec_pool_temp
+    name: "Pool | Measured Temperature (OEM)"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 10s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::itec_pool_temp,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_itec_pool_temp));
+  - platform: template
+    id: cm930u_value_itec_distribution2_temp
+    name: "Distribution Circuit 2 | Measured Temperature (OEM)"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 10s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::itec_distribution2_temp,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_itec_distribution2_temp));

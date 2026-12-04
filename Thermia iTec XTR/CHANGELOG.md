@@ -1,5 +1,14 @@
 # Thermia iTec XTR — Firmware Changelog
 
+## iTec XT/XTR local 1.0.0 - 2026-12-04
+
+- Unified XT/XTR package with four selectable profiles; passive by default.
+- Native synchronization/recovery, user and separately enabled Service control within the qualified scope.
+- Optional Advanced Energy, nine-view dashboard and simplified native Energy Detail; corrected Pending Writes and model-specific hydraulics.
+- Source `28daefa86f11cb63d34d`: 16 configurations, 8 target builds, locally verified XTR Service on CM930 2.4.2. XT target-compiled only. See [release notes](RELEASE_NOTES.md) for exact evidence and limitations.
+- Previous firmware versions moved unchanged to [archive/](archive/). Existing pinned Git revisions remain available.
+
+
 This file records the public iTec XTR firmware release history. Passive, DCM Read Only, Write User and Service have separate functionality and version numbers; Passive 1.1 is **not** an upgrade to either active variant.
 
 For the current firmware and installation instructions, see the [main README](../README.md). Entries describe source changes and the verification available at the time; they are **not** a guarantee of full ESPHome compilation or live behaviour on another Thermia controller.

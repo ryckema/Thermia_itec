@@ -1,0 +1,3 @@
+# Tested toolchain used by the last live XTR baseline; exact ESPHome release pin.
+# Transitive Python/IDF package versions are reported by the build, not vendored.
+esphome==2026.9.0
