@@ -22,7 +22,7 @@ Download [Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/m
 | `passive` (default) | Receive-only observation, without transmitting to the controller |
 | `dcm_read_only` | Qualified native synchronization and reads; transmits protocol traffic without intentional parameter changes |
 | `write_user` | Supported user-level settings and calendar control; qualified write readiness and deliberate edits required |
-| `service` | Expert installer-level functions, separately enabled and subject to model, session, source and range guards |
+
 
 Select `heatpump_model: "xt"` or `"xtr"` to match your equipment. Use ESPHome 2026.9.0. Keep the packages and C++ components together. Optional Advanced Energy defaults off; its values are estimates rather than metered energy. The simplified Energy Detail dashboard uses native statistics graphs; Performance uses native history graphs. The full template also uses documented custom frontend resources and must be mapped to your HA entity IDs.
 
