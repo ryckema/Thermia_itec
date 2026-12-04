@@ -1,5 +1,12 @@
 # CM930 Universal development history
 
+## 1.1.0 Experimental — full target build matrix (2026-12-04)
+
+- **TARGET COMPILED — 18/18**. All six model families and all three public profiles (Passive, DCM Read Only, Write User) passed actual ESPHome 2026.9.0 configuration validation and ESP32-S3 target compilation using pinned source `3a5f6145eac7cf3594624503fb1889cbd50636ac`.
+- Evidence: [XTR Passive](https://github.com/ryckema/Thermia_itec/actions/runs/47322789661) plus [remaining 17 configurations](https://github.com/ryckema/Thermia_itec/actions/runs/47323567529); offline verifier also passed 18/18. Build-validation milestone: **COMPLETE / POSITIVE**.
+- Physical testing of Universal 1.1.0: **PREPARED / NOT RUN**. Compilation is not evidence of live controller compatibility, session acceptance or semantic writes.
+- Documentation only; the firmware source, pin, protocol permissions and production releases remain unchanged.
+
 ## 1.1.0 Experimental — first target compilation (2026-12-04)
 
 - **TARGET COMPILED — XTR Passive only**, ESPHome 2026.9.0 / ESP32-S3, source `3a5f6145eac7cf3594624503fb1889cbd50636ac`. [CI run](https://github.com/ryckema/Thermia_itec/actions/runs/47322789661) succeeded in configuration validation and compilation. RAM 35.1% (120,019 / 341,760 bytes); flash 10.1% (821,922 / 8,126,464 bytes).

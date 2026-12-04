@@ -1,7 +1,7 @@
 {
   "version": "1.1.0",
   "edition": "PUBLIC",
-  "status": "SOURCE / OFFLINE TESTED; TARGET COMPILED (XTR Passive only)",
+  "status": "SOURCE / OFFLINE TESTED; TARGET COMPILED (18/18)",
   "experiment_status": "PREPARED / NOT RUN",
   "baseline": "Internal Core 1.0 FINAL (private source retained)",
   "public_recording_reference": "ryckema/Thermia_itec Write User 1.1, blob 850212bb9a9f4751b83bb9b1986c3c6b546e343b; previously published single exact match, unknown rejected",
@@ -167,7 +167,7 @@
   "module_count": 97,
   "private_energy_removed": true,
   "private_approval_disabled": true,
-  "target_compiled": false,
+  "target_compiled": true,
   "live": false,
   "visibility_checks": 36,
   "host_policy_tests": {
@@ -196,10 +196,14 @@
     "full_resolver_rerun": true,
     "passive_empty_globals_removed": true,
     "actual_esphome_config": {
-      "xtr_passive": "PASS",
       "version": "2026.9.0",
       "source_commit": "3a5f6145eac7cf3594624503fb1889cbd50636ac",
-      "ci_run": 47322789661
+      "passed": 18,
+      "total": 18,
+      "ci_runs": [
+        47322789661,
+        47323567529
+      ]
     },
     "actual_target_build": {
       "xtr_passive": {
@@ -215,12 +219,153 @@
       "remaining_matrix": {
         "ci_run": 47323567529,
         "count": 17,
-        "status": "RUNNING / PARTIAL"
+        "passed": 17,
+        "status": "COMPLETE / POSITIVE",
+        "jobs": [
+          {
+            "model": "itec",
+            "profile": "passive",
+            "job_id": 145008871256,
+            "config": "PASS",
+            "compile": "PASS"
+          },
+          {
+            "model": "itec",
+            "profile": "dcm_read_only",
+            "job_id": 145008871128,
+            "config": "PASS",
+            "compile": "PASS"
+          },
+          {
+            "model": "itec",
+            "profile": "write_user",
+            "job_id": 145008871093,
+            "config": "PASS",
+            "compile": "PASS"
+          },
+          {
+            "model": "eco",
+            "profile": "passive",
+            "job_id": 145008871257,
+            "config": "PASS",
+            "compile": "PASS"
+          },
+          {
+            "model": "eco",
+            "profile": "dcm_read_only",
+            "job_id": 145008871161,
+            "config": "PASS",
+            "compile": "PASS"
+          },
+          {
+            "model": "eco",
+            "profile": "write_user",
+            "job_id": 145008871008,
+            "config": "PASS",
+            "compile": "PASS"
+          },
+          {
+            "model": "split",
+            "profile": "passive",
+            "job_id": 145008871207,
+            "config": "PASS",
+            "compile": "PASS"
+          },
+          {
+            "model": "split",
+            "profile": "dcm_read_only",
+            "job_id": 145008870951,
+            "config": "PASS",
+            "compile": "PASS"
+          },
+          {
+            "model": "split",
+            "profile": "write_user",
+            "job_id": 145008871233,
+            "config": "PASS",
+            "compile": "PASS"
+          },
+          {
+            "model": "xt",
+            "profile": "passive",
+            "job_id": 145008871393,
+            "config": "PASS",
+            "compile": "PASS"
+          },
+          {
+            "model": "xt",
+            "profile": "dcm_read_only",
+            "job_id": 145008871252,
+            "config": "PASS",
+            "compile": "PASS"
+          },
+          {
+            "model": "xt",
+            "profile": "write_user",
+            "job_id": 145008871197,
+            "config": "PASS",
+            "compile": "PASS"
+          },
+          {
+            "model": "xtr",
+            "profile": "dcm_read_only",
+            "job_id": 145008871394,
+            "config": "PASS",
+            "compile": "PASS"
+          },
+          {
+            "model": "xtr",
+            "profile": "write_user",
+            "job_id": 145008871402,
+            "config": "PASS",
+            "compile": "PASS"
+          },
+          {
+            "model": "atec",
+            "profile": "passive",
+            "job_id": 145008873957,
+            "config": "PASS",
+            "compile": "PASS"
+          },
+          {
+            "model": "atec",
+            "profile": "dcm_read_only",
+            "job_id": 145008874096,
+            "config": "PASS",
+            "compile": "PASS"
+          },
+          {
+            "model": "atec",
+            "profile": "write_user",
+            "job_id": 145008874151,
+            "config": "PASS",
+            "compile": "PASS"
+          }
+        ]
       }
     },
     "target_compiled_scope": [
-      "xtr/passive"
-    ]
+      "itec/passive",
+      "itec/dcm_read_only",
+      "itec/write_user",
+      "eco/passive",
+      "eco/dcm_read_only",
+      "eco/write_user",
+      "split/passive",
+      "split/dcm_read_only",
+      "split/write_user",
+      "xt/passive",
+      "xt/dcm_read_only",
+      "xt/write_user",
+      "xtr/passive",
+      "xtr/dcm_read_only",
+      "xtr/write_user",
+      "atec/passive",
+      "atec/dcm_read_only",
+      "atec/write_user"
+    ],
+    "build_validation_status": "COMPLETE / POSITIVE",
+    "live_validation_status": "PREPARED / NOT RUN"
   },
   "prior_validation_scope": "Host policy, profile digests and dashboard simulation below are historical 1.0.0 evidence; not new 1.1.0 integrated test results."
 }

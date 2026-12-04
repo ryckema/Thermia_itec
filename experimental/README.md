@@ -1,7 +1,7 @@
 # Thermia Universal 1.1.0 — Experimental
 
 **Distribution:** 1.1.0 Experimental / PUBLIC  
-**Status:** SOURCE / OFFLINE TESTED (18/18); TARGET COMPILED for XTR Passive on ESPHome 2026.9.0. Other target builds and live validation remain pending.
+**Status:** SOURCE / OFFLINE TESTED (18/18); TARGET COMPILED (18/18) on ESPHome 2026.9.0. Physical validation of the Universal distribution remains pending.
 
 Local monitoring and control of Thermia / Danfoss heat pumps using ESPHome and Home Assistant. This community project is not an official Thermia product.
 
@@ -31,7 +31,7 @@ No Service profile or installer-level writes. Read-only installer parameters may
 | Other iTec XTR (`xtr`) | 2.4.2, 2.4.3 | Assumed |
 | ATEC (`atec`) | 2.2.0, 2.2.1, 3.0.0, 3.0.2, 3.0.3, 3.1.0, 3.1.1 | Experimental |
 
-These are controller mappings, not guarantees for all product/firmware combinations. Assumed compatibility does not grant write permission. The exact controller identity and native qualification remain authoritative. The reference XTR M 3N / CM930 2.4.2 was live tested with the internal RC1 build on 1 December 2026: native session, CURRENT 4/4, 17/17 fresh Service read pages and controller-confirmed user writes. Universal 1.1.0 differs from that build; it still needs its own compilation and live test.
+These are controller mappings, not guarantees for all product/firmware combinations. Assumed compatibility does not grant write permission. The exact controller identity and native qualification remain authoritative. The reference XTR M 3N / CM930 2.4.2 was live tested with the internal RC1 build on 1 December 2026: native session, CURRENT 4/4, 17/17 fresh Service read pages and controller-confirmed user writes. Universal 1.1.0 differs from that build; all 18 configurations now compile, but the Universal distribution still needs its own live tests.
 
 ## Installation
 
@@ -51,7 +51,7 @@ Download the complete pinned source tree and use [Universal beta/thermia.yaml](U
 
 ### Build validation
 
-The first ESPHome CI run exposed an invalid empty Passive `globals` component after package merging. It has been removed from all six Passive profiles. The updated restricted verifier passed all 18 combinations, and XTR Passive passed actual `esphome config` using the pinned Git package. [CI run](https://github.com/ryckema/Thermia_itec/actions/runs/47322789661). XTR Passive also passed ESP32-S3 target compilation (RAM 120,019 / 341,760 bytes; flash 821,922 / 8,126,464 bytes). The remaining 17 builds are tracked in the [CI matrix](https://github.com/ryckema/Thermia_itec/actions/runs/47323567529). Physical operation and model qualification remain separate milestones.
+The first ESPHome CI run exposed an invalid empty Passive `globals` component after package merging. It has been removed from all six Passive profiles. The updated restricted verifier passed all 18 combinations, and XTR Passive passed actual `esphome config` using the pinned Git package. [CI run](https://github.com/ryckema/Thermia_itec/actions/runs/47322789661). XTR Passive also passed ESP32-S3 target compilation (RAM 120,019 / 341,760 bytes; flash 821,922 / 8,126,464 bytes). The remaining 17 configurations also passed actual ESPHome configuration validation and target compilation in the [CI matrix](https://github.com/ryckema/Thermia_itec/actions/runs/47323567529). All 18 use the same pinned source commit `3a5f6145eac7cf3594624503fb1889cbd50636ac`. Physical operation and model qualification remain separate milestones.
 
 ## New read-only telemetry
 

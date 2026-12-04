@@ -1,6 +1,6 @@
 # Universal 1.1.0 Experimental — validation
 
-**SOURCE / OFFLINE TESTED.** The 1.0.0 validation below is historical; the following 1.1.0 CI evidence is separate.
+**SOURCE / OFFLINE TESTED / TARGET COMPILED (18/18).** The 1.0.0 validation below is historical; the following 1.1.0 CI evidence is separate.
 
 ## 2026-12-04 — actual ESPHome configuration validation
 
@@ -8,7 +8,7 @@
 - Fix: remove the empty globals module and its six Passive references. Preserve the historical digest reconstruction separately from the real ESPHome configuration.
 - Fixed source `3a5f6145eac7cf3594624503fb1889cbd50636ac`: [run 47322789661](https://github.com/ryckema/Thermia_itec/actions/runs/47322789661), restricted verifier 18/18 PASS and actual pinned Git-package `esphome config` XTR Passive PASS. Target compilation completed successfully: RAM 120,019 / 341,760 bytes (35.1%), flash 821,922 / 8,126,464 bytes (10.1%). **TARGET COMPILED for XTR Passive only.** No flashing or physical bus operation.
 
-- The other 17 target builds were initiated on the validation branch against the same source pin: [CI matrix](https://github.com/ryckema/Thermia_itec/actions/runs/47323567529). Individual results are pending.
+- The other 17 target builds were initiated on the validation branch against the same source pin: [CI matrix](https://github.com/ryckema/Thermia_itec/actions/runs/47323567529). All 17 jobs completed successfully: actual ESPHome configuration validation and ESP32-S3 target compilation PASS for each job. Together with XTR Passive, this closes the build-validation milestone **COMPLETE / POSITIVE (18/18)**. No physical tests were run.
 
 ## Initial structural checks
 
@@ -16,7 +16,7 @@
 - The replacement ordered page lookup was compared with the original linear lookup for all 65,536 possible 16-bit addresses; all indices match, including the final alarm page. This is a source-level algorithm check, not a target build.
 - The five read-only hour-counter descriptors were copied from the published XT/XTR local 1.0 source and appended to the passive and native decoder tables without reordering earlier indices. Existing qualification and cache freshness remain authoritative. New sensors are disabled by default.
 - Both dashboards retain six views and receive an availability-filtered OEM hours card and distribution metadata. Existing dashboard content is otherwise unchanged.
-- The restricted verifier now reverse-normalizes the ESPHome header paths before checking original module hashes and base digests; checks new overlays separately. Run `python3 validation/verify_public.py` from this source directory with PyYAML installed. The initial update did not rerun the resolver; see the new CI results above. XTR Passive target compilation is established above; other target builds, live communication and live HA rendering are not yet established.
+- The restricted verifier now reverse-normalizes the ESPHome header paths before checking original module hashes and base digests; checks new overlays separately. Run `python3 validation/verify_public.py` from this source directory with PyYAML installed. The initial update did not rerun the resolver; see the new CI results above. All 18 target builds are established above; live communication and live HA rendering are not yet established.
 - Rollback: use the previous complete distribution at commit `e1c2b3e01026207d199c7056ab7a7c0e7fd59247` with the original local installation instructions. Do not mix headers or packages between revisions.
 
 ## Historical 1.0.0 validation
