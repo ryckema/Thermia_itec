@@ -1,0 +1,30 @@
+# iTec XT/XTR local 1.0.0 — ESPHome device configuration
+# Download this file into ESPHome; packages and C++ headers are fetched from GitHub.
+# Guide: https://github.com/ryckema/Thermia_itec/tree/main/Thermia%20iTec%20XTR
+# Preserve existing device identity, secrets and verified wiring on upgrade.
+# Set heatpump_model: xt | xtr; firmware_profile: passive | dcm_read_only | write_user | service.
+# Start passive. Service is expert-only. Keep test controls off for routine operation.
+# Advanced Energy is optional and intended for the qualified XTR scope.
+# When changing the package ref, update thermia_git_commit to match or leave it empty.
+
+substitutions:
+  device_name: "thermia-itec-xtr"
+  friendly_name: "Thermia iTec XTR"
+  heatpump_model: "xtr"
+  firmware_profile: "passive"
+  show_duplicate_entities: false
+  show_advanced_diagnostics: false
+  show_optional_hydraulics: false
+  show_energy_advanced: false
+  show_test_controls: false
+  thermia_git_commit: "1e05daad6761bb9f7734f1159df78d76c350c9ad"
+  uart_tx_pin: GPIO17
+  uart_rx_pin: GPIO18
+  rs485_de_pin: GPIO21
+
+packages:
+  thermia:
+    url: https://github.com/ryckema/Thermia_itec
+    ref: itec-xt-xtr-local-v1.0.0
+    file: "Thermia iTec XTR/itec-xt-xtr-local.yaml"
+    refresh: never

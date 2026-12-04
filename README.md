@@ -13,9 +13,9 @@ The integration is developed and tested on a Thermia iTec XTR M with Total Compa
 
 One ESPHome package, with selectable model and profile, local telemetry, controller-confirmed control where supported, and a nine-view Home Assistant dashboard.
 
-**[Installation and configuration](Thermia%20iTec%20XTR/README.md)** · **[Dashboard YAML](Thermia%20iTec%20XTR/dashboard/iTec_XT_XTR_local.yaml)** · **[Release notes](Thermia%20iTec%20XTR/RELEASE_NOTES.md)** · **[Changelog](Thermia%20iTec%20XTR/CHANGELOG.md)**
+**[Download Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/main/Thermia%20iTec%20XTR/Thermia.yaml)** · **[Installation and configuration](Thermia%20iTec%20XTR/README.md)** · **[Dashboard YAML](Thermia%20iTec%20XTR/dashboard/iTec_XT_XTR_local.yaml)** · **[Release notes](Thermia%20iTec%20XTR/RELEASE_NOTES.md)** · **[Changelog](Thermia%20iTec%20XTR/CHANGELOG.md)**
 
-Start with the [pinned ESPHome package example](Thermia%20iTec%20XTR/README.md#recommended-pinned-git-package). Release tag: `itec-xt-xtr-local-v1.0.0`; source ID: `28daefa86f11cb63d34d`. No separate cloud account or HA custom integration is required for the native ESPHome connection.
+Download [Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/main/Thermia%20iTec%20XTR/Thermia.yaml) into ESPHome. This is the only project YAML you need to copy manually: ESPHome fetches the pinned package, nested YAML includes and C++ headers from GitHub. See the [installation guide](Thermia%20iTec%20XTR/README.md#recommended-pinned-git-package). Release tag: `itec-xt-xtr-local-v1.0.0`; source ID: `28daefa86f11cb63d34d`. No separate cloud account or HA custom integration is required for the native ESPHome connection.
 
 | Profile | Purpose |
 |---|---|
@@ -138,11 +138,11 @@ If you're already running Home Assistant, using the ESPHome Device Builder is ge
 
 ### Step 3 — Download the firmware
 
-Use the [iTec XT/XTR local 1.0 installation guide](Thermia%20iTec%20XTR/README.md). The new firmware is a complete package, not a standalone single-file YAML. The [archived releases](Thermia%20iTec%20XTR/archive/) remain available for rollback.
+Download [Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/main/Thermia%20iTec%20XTR/Thermia.yaml) or copy its contents into your ESPHome device configuration. ESPHome downloads the complete source package automatically; no manual copying of packages or components is needed. See the [iTec XT/XTR local 1.0 installation guide](Thermia%20iTec%20XTR/README.md). The [archived releases](Thermia%20iTec%20XTR/archive/) remain available for rollback.
 
 ### Step 4 — Configure ESPHome
 
-Follow the [installation guide](Thermia%20iTec%20XTR/README.md) to create the device wrapper, select model/profile and configure the required local secrets: `wifi_ssid`, `wifi_password`, `thermia_api_encryption_key`, `thermia_fallback_password`. Preserve the existing device identity, secrets, GPIO wiring and NVS when upgrading. Start passive when commissioning a different installation. Validate the configuration and compile before flashing. Do not publish your credentials.
+Follow the [installation guide](Thermia%20iTec%20XTR/README.md) to configure Thermia.yaml, select model/profile and configure the required local secrets: `wifi_ssid`, `wifi_password`, `thermia_api_encryption_key`, `thermia_fallback_password`. Preserve the existing device identity, secrets, GPIO wiring and NVS when upgrading. Start passive when commissioning a different installation. Validate the configuration and compile before flashing. Do not publish your credentials.
 
 ### Step 5 — Flash the ESP32
 

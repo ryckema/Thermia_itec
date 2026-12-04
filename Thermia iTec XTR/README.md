@@ -2,7 +2,7 @@
 
 Local ESPHome integration for Thermia iTec XT and XTR with Home Assistant. No cloud account is required for local monitoring. Install only on equipment you own or are authorized to service.
 
-**[Release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) · [Dashboard YAML](dashboard/iTec_XT_XTR_local.yaml) · [Hardware and wiring](../README.md#hardware-requirements) · [Previous versions](archive/)**
+**[Download Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/main/Thermia%20iTec%20XTR/Thermia.yaml) · [Release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) · [Dashboard YAML](dashboard/iTec_XT_XTR_local.yaml) · [Hardware and wiring](../README.md#hardware-requirements) · [Previous versions](archive/)**
 
 | Release information | Value |
 |---|---|
@@ -35,13 +35,13 @@ Availability depends on the selected model, controller identity, fresh data and 
 
 ## Build and install
 
-Use ESPHome 2026.9.0 (`requirements-build.txt`). Keep `packages/` and `components/` with `itec-xt-xtr-local.yaml`. Back up your currently working YAML, local secrets and firmware; record original controller settings before any change.
+Use ESPHome 2026.9.0 (`requirements-build.txt`). For the recommended Git-package installation, only `Thermia.yaml` needs to be downloaded manually. ESPHome retrieves the source tree; no separate copying of `packages/` or `components/` is required. Back up your currently working YAML, local secrets and firmware; record original controller settings before any change.
 
 ### Recommended: pinned Git package
 
 Use the [tested Waveshare hardware and wiring instructions](../README.md#wiring). Verify the actual RJ45 pinout before connecting the gateway. Do not connect a second competing active DCM peer or remove the normal room sensor merely to obtain more data.
 
-Create or edit your ESPHome device YAML using the complete wrapper below. This downloads the pinned source package and dependencies. For an existing installation, retain your device name, friendly name, profile, GPIOs and credentials. For first commissioning, start passive.
+Download [Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/main/Thermia%20iTec%20XTR/Thermia.yaml) into your ESPHome configuration directory, or copy its contents into your existing device YAML. This is the user-facing wrapper; it retrieves the pinned source package and dependencies. Internet access to GitHub is required for the initial fetch. Do not copy the internal `itec-xt-xtr-local.yaml` alone. The same complete wrapper is shown below. For an existing installation, retain your device name, friendly name, profile, GPIOs and credentials. For first commissioning, start passive.
 
 ```yaml
 substitutions:
@@ -67,7 +67,7 @@ packages:
     refresh: never
 ```
 
-The version tag pins the package. The full commit in `thermia_git_commit` records provenance; change it to the matching commit or leave it empty when changing the package ref. Do not override repository-owned version or source-ID substitutions.
+The version tag pins the package. `refresh: never` prevents routine refresh of the cached pinned checkout. The wrapper is maintained on `main`; the actual firmware reference stays pinned to the validated release. The full commit in `thermia_git_commit` records provenance; change it to the matching commit or leave it empty when changing the package ref. Do not override repository-owned version or source-ID substitutions.
 
 ### Alternative: local source checkout
 
