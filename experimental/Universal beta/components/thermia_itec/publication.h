@@ -55,7 +55,7 @@ template<std::size_t MaxWords, class Entity>
 inline std::optional<std::string> raw_page_if_changed(const char (&label)[5], unsigned count,
                                                        const uint16_t* words, Entity& entity) {
   static_assert(MaxWords > 0 && MaxWords <= 99);
-  if (!count || count > MaxWords) return std::nullopt; // unreachable for the checked page counts
+  if (!words || !count || count > MaxWords) return std::nullopt; // unreachable for the checked page counts
   std::array<char, 24 + 5 * MaxWords> buffer{};
   const int header = std::snprintf(buffer.data(), 24, "%s/%u raw:", label, count);
   if (header < 0 || header >= 24) return std::nullopt;

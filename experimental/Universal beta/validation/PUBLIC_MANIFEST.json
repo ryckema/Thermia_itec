@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "edition": "PUBLIC",
-  "status": "SOURCE / OFFLINE TESTED",
+  "status": "SOURCE / STRUCTURAL CHECKS",
   "experiment_status": "PREPARED / NOT RUN",
   "baseline": "Internal Core 1.0 FINAL (private source retained)",
   "public_recording_reference": "ryckema/Thermia_itec Write User 1.1, blob 850212bb9a9f4751b83bb9b1986c3c6b546e343b; previously published single exact match, unknown rejected",
@@ -182,5 +182,18 @@
     "vanilla_custom_cards": 0,
     "ha_live_render": false
   },
-  "atec_installer_tests": "disabled and removed from select options"
+  "atec_installer_tests": "disabled and removed from select options",
+  "base_profile_version": "1.0.0",
+  "canonical_digest_scope": "Historical base profile configurations only; esphome header paths reverse-normalized. New read-only OEM hours and distribution metadata overlays checked separately by verify_public.py. Original source IDs identify the base profiles, not the complete 1.1.0 distribution.",
+  "release_changes": {
+    "relative_header_modules": 18,
+    "header_references_checked": 738,
+    "geometry_lookup_equivalence_addresses": 65536,
+    "read_only_hours_counters": 5,
+    "distribution_metadata": "Diagnostic | Universal Distribution",
+    "target_compiled": false,
+    "live": false,
+    "full_resolver_rerun": false
+  },
+  "prior_validation_scope": "Host policy, profile digests and dashboard simulation below are historical 1.0.0 evidence; not new 1.1.0 integrated test results."
 }

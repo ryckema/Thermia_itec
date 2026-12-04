@@ -1,6 +1,8 @@
-# Core 1.0 PUBLIC dashboards
+# Universal 1.1.0 Experimental — dashboards
 
 Choose **one** dashboard YAML. Both use standard top tabs: Overview, Write User, Schedule, Alarms, Performance and Diagnostics. They use the firmware profile metadata to adapt content; Home Assistant does not natively hide a view tab based on an entity state. No dashboard assembler, helper navigation cards or local automation scripts are required. No Service write or private energy view is included.
+
+The existing filenames are retained for link compatibility. Both dashboards now include **OEM operating hours** on Performance and **Universal distribution** on Diagnostics. Enable the five optional OEM hour sensors in Home Assistant if you want to display them; unavailable rows are hidden. The original Core 1.0 profile metadata is intentionally retained alongside the new distribution label.
 
 ## Which dashboard?
 
@@ -35,4 +37,6 @@ Vanilla requires none of these. It uses standard Sections, Entities, conditional
 
 Official HA references: [Dashboards](https://www.home-assistant.io/dashboards/), [Conditional card](https://www.home-assistant.io/dashboards/conditional/), [Entities card](https://www.home-assistant.io/dashboards/entities/).
 
-Both files were parsed offline and checked with simulated entity availability for all 18 model/profile combinations. All six tabs have content or a profile notice. Enhanced retains the XTR-specific visual sections; the other families use shared native cards with their model-specific OEM sources. Vanilla is built-in only. The six existing Community Test Mode user-setting controls are visible only with Write User and Community Test Mode enabled. Configuration guards remain authoritative. Live HA rendering and physical operation on other models have not been verified.
+The original 1.0.0 files were parsed offline and checked with simulated entity availability for all 18 model/profile combinations. All six tabs have content or a profile notice. Enhanced retains the XTR-specific visual sections; the other families use shared native cards with their model-specific OEM sources. Vanilla is built-in only. The six existing Community Test Mode user-setting controls are visible only with Write User and Community Test Mode enabled. Configuration guards remain authoritative. Live HA rendering and physical operation on other models have not been verified.
+
+The 1.1.0 additions were structurally checked only; live rendering and a complete new simulation remain pending.

@@ -1,6 +1,6 @@
-# Core 1.0 PUBLIC — Community testing and feedback
+# Universal 1.1.0 Experimental — Community testing and feedback
 
-Test only the PUBLIC release, not a private or Service build. Start with your actual heat pump model and `firmware_profile: "passive"`. Optionally set `show_test_controls: true` for diagnostics. Keep the original wiring and authorized DCM configuration intact for RX-only monitoring.
+Use the pinned PUBLIC [Thermia.yaml](Thermia.yaml) and validate/compile with ESPHome 2026.9.0 before flashing. Test only this experimental public distribution, not a private or Service build. Start with your actual heat pump model and `firmware_profile: "passive"`. Optionally set `show_test_controls: true` for diagnostics. Keep the original wiring and authorized DCM configuration intact for RX-only monitoring.
 
 ## Test sequence
 
@@ -13,7 +13,8 @@ Passive-only results are valuable. Unknown challenges or unqualified controllers
 
 ## Report template
 
-- Firmware build and version:
+- Universal Distribution, firmware build and version, pinned package commit:
+- ESPHome configuration validation / target compilation result (include exact error on failure):
 - Selected model and profile:
 - Heat pump model, power/phase variant and controller firmware (panel):
 - Observed model, qualification and controller product identity (omit serial numbers):
@@ -22,6 +23,7 @@ Passive-only results are valuable. Unknown challenges or unqualified controllers
 - RX integrity, CRC differences, drops and resyncs:
 - Native session / CURRENT coverage:
 - Calendar readout:
+- Optional OEM operating-hour values and panel comparison (if available):
 - User setting tested, original / requested / controller-confirmed / restored:
 - Normal runtime and ESP recovery:
 - Errors, blocked or untested items:

@@ -1,0 +1,10 @@
+# Distribution metadata, separate from the original profile-specific source ID.
+text_sensor:
+  - platform: template
+    id: thermia_universal_distribution
+    name: "Diagnostic | Universal Distribution"
+    entity_category: diagnostic
+    icon: mdi:tag-outline
+    update_interval: 60s
+    lambda: |-
+      return std::string("Universal 1.1.0 Experimental / PUBLIC");

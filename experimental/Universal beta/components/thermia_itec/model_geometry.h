@@ -55,7 +55,26 @@ struct ObservedGeometry {
  };
  static constexpr const auto& pages(){return data;}
  static constexpr size_t size=sizeof(data)/sizeof(data[0]);
- static constexpr int index(uint16_t a){for(size_t i=0;i<size;++i)if(data[i].address==a)return int(i);return -1;}
+ // Keep the historical final alarm-page sequence index; search the sorted prefix.
+ static constexpr bool ordered_lookup_valid(){
+   if(size<2u)return false;
+   for(size_t i=0;i<size-1u;++i){
+     if(data[i].address==data[size-1u].address)return false;
+     if(i && data[i-1u].address>=data[i].address)return false;
+   }
+   return true;
+ }
+ static constexpr int index(uint16_t a){
+   if(a==data[size-1u].address)return int(size-1u);
+   size_t lo=0,hi=size-1u;
+   while(lo<hi){
+     const size_t mid=lo+(hi-lo)/2u;
+     const uint16_t address=data[mid].address;
+     if(a==address)return int(mid);
+     if(a<address)hi=mid;else lo=mid+1u;
+   }
+   return -1;
+ }
  static constexpr const Page* find(uint16_t a){const int i=index(a);return i>=0?&data[i]:nullptr;}
  static constexpr uint16_t primary_count(uint16_t a){const int i=index(a);return i>=0?data[i].count:0;}
  static constexpr bool count_matches(const Page&p,uint16_t n,bool atec){return atec?n==(p.alt?p.alt:p.count):n==p.count||(p.alt&&n==p.alt);}
@@ -65,6 +84,7 @@ struct ObservedGeometry {
  static constexpr XtrPhase xtr_phase(uint16_t a){const int i=index(a);if(i<0)return {};const auto&p=data[i];if(!(p.xtr_flags&uint8_t(XtrExport|XtrRuntime|XtrEntry|XtrAudit)))return {};return {p.count,p.alt,bool(p.xtr_flags&XtrExport),bool(p.xtr_flags&XtrRuntime),bool(p.xtr_flags&XtrEntry),bool(p.xtr_flags&XtrAudit)};}
 };
 static_assert(ObservedGeometry::size==43);
+static_assert(ObservedGeometry::ordered_lookup_valid(), "Page lookup requires a sorted prefix and unique final page");
 static_assert(ObservedGeometry::primary_count(0x03E8)==14);
 static_assert(!ObservedGeometry::xtr_cache(0x0834,18));
 static_assert(!ObservedGeometry::xtr_phase(0x0834).runtime_phase);
