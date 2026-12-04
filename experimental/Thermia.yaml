@@ -20,6 +20,6 @@ substitutions:
 packages:
   thermia:
     url: https://github.com/ryckema/Thermia_itec
-    ref: "4e66e80030b651e533f97cee9bf950c7adc0301c"
+    ref: "3a5f6145eac7cf3594624503fb1889cbd50636ac"
     file: "experimental/Universal beta/thermia.yaml"
     refresh: never
