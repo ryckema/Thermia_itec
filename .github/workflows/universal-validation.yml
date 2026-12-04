@@ -7,8 +7,21 @@ on:
 permissions:
   contents: read
 jobs:
-  xtr-passive:
+  target-build:
+    name: ${{ matrix.model }} / ${{ matrix.profile }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        model: [itec, eco, split, xt, xtr, atec]
+        profile: [passive, dcm_read_only, write_user]
+        exclude:
+          - model: xtr
+            profile: passive
+    env:
+      THERMIA_MODEL: ${{ matrix.model }}
+      THERMIA_PROFILE: ${{ matrix.profile }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +37,14 @@ jobs:
           cp experimental/Thermia.yaml "$RUNNER_TEMP/thermia-validation/Thermia.yaml"
           cd "$RUNNER_TEMP/thermia-validation"
           python - <<'PY'
-          import base64, pathlib
+          import base64, pathlib, os
+          config = pathlib.Path('Thermia.yaml')
+          text = config.read_text()
+          for key, old, env in [('heatpump_model', 'xtr', 'THERMIA_MODEL'), ('firmware_profile', 'passive', 'THERMIA_PROFILE')]:
+              marker = f'  {key}: "{old}"'
+              assert text.count(marker) == 1, key
+              text = text.replace(marker, f'  {key}: "{os.environ[env]}"', 1)
+          config.write_text(text)
           pathlib.Path("secrets.yaml").write_text(
               'wifi_ssid: "CI_BUILD_ONLY"\nwifi_password: "ci-build-only-123"\n'
               'thermia_fallback_password: "ci-fallback-123"\n'
@@ -35,7 +55,7 @@ jobs:
       - name: Validate actual Git package
         working-directory: ${{ runner.temp }}/thermia-validation
         run: esphome config Thermia.yaml > config.log 2>&1 || { tail -n 100 config.log; exit 1; }
-      - name: Compile XTR Passive (no upload)
+      - name: Compile target (no upload)
         working-directory: ${{ runner.temp }}/thermia-validation
         shell: bash
         run: |
