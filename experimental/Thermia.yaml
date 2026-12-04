@@ -1,0 +1,25 @@
+# Thermia Universal 1.1.0 Experimental — PUBLIC distribution
+# ESPHome 2026.9.0. Download this file only; dependencies are fetched from GitHub.
+# Preserve existing device identity, Wi-Fi/API credentials and verified wiring.
+# Start passive. No Service profile or installer writes in this distribution.
+substitutions:
+  device_name: "thermia-itec"
+  friendly_name: "Thermia iTec"
+  # itec | eco | split | xt | xtr | atec
+  heatpump_model: "xtr"
+  # passive | dcm_read_only | write_user
+  firmware_profile: "passive"
+  show_duplicate_entities: false
+  show_advanced_diagnostics: false
+  show_optional_hydraulics: false
+  show_test_controls: false
+  uart_tx_pin: GPIO17
+  uart_rx_pin: GPIO18
+  rs485_de_pin: GPIO21
+
+packages:
+  thermia:
+    url: https://github.com/ryckema/Thermia_itec
+    ref: "4e66e80030b651e533f97cee9bf950c7adc0301c"
+    file: "experimental/Universal beta/thermia.yaml"
+    refresh: never

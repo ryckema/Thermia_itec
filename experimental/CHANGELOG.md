@@ -1,5 +1,19 @@
 # CM930 Universal development history
 
+## 1.1.0 Experimental — 2026-12-04
+
+**SOURCE / STRUCTURAL CHECKS — PREPARED / NOT RUN.**
+
+- Single-download `Thermia.yaml` with a pinned GitHub package. All 18 ESPHome modules use source-relative C++ header paths; the existing six model families and three profiles remain.
+- Five optional read-only OEM operating-hour counters, using the existing cache and qualified decoder: cooling, auxiliary stages 1–3 and external heater. Both dashboards include availability-filtered rows; the entity catalog has been extended for all 18 combinations.
+- Read-only publication null-buffer guard and optimized ordered page lookup ported from the current XT/XTR release. The lookup preserves all 43 original sequence indices; source-level equivalence checked for all 65,536 possible addresses.
+- New distribution metadata identifies 1.1.0 independently of the original 1.0.0 profile IDs. Pinned source commit: `4e66e80030b651e533f97cee9bf950c7adc0301c`.
+- Existing authentication, UART/DE ownership, session/refresh logic, native write guards and model qualification are retained. Service remains excluded; private energy/calibration models and other unported XT/XTR changes are excluded.
+- Historical 1.0.0 configuration digests remain the baseline; the verifier checks the new overlays separately. Full verifier rerun, ESPHome schema validation/target compilation and live HA verification are pending.
+
+Rollback: [Universal 1.0.0 at the previous commit](https://github.com/ryckema/Thermia_itec/tree/e1c2b3e01026207d199c7056ab7a7c0e7fd59247/experimental).
+
+
 ## 1.0.0 PUBLIC — dashboard and naming update
 
 **SOURCE / OFFLINE TESTED.**
