@@ -1,5 +1,11 @@
 # CM930 Universal development history
 
+## 1.1.0 Experimental — first target compilation (2026-12-04)
+
+- **TARGET COMPILED — XTR Passive only**, ESPHome 2026.9.0 / ESP32-S3, source `3a5f6145eac7cf3594624503fb1889cbd50636ac`. [CI run](https://github.com/ryckema/Thermia_itec/actions/runs/47322789661) succeeded in configuration validation and compilation. RAM 35.1% (120,019 / 341,760 bytes); flash 10.1% (821,922 / 8,126,464 bytes).
+- Remaining 17 model/profile target builds initiated in a separate [CI matrix](https://github.com/ryckema/Thermia_itec/actions/runs/47323567529); no pass claims until individual jobs finish. Offline resolver remains 18/18 PASS. No flashing or live bus verification.
+- Documentation only; the pinned firmware source is unchanged.
+
 ## 1.1.0 Experimental — Passive package fix (2026-12-04)
 
 - Removed the empty `globals` module from all six Passive profiles after actual ESPHome configuration validation identified a required-type error. No protocol, entity, pin or write permission changes.
