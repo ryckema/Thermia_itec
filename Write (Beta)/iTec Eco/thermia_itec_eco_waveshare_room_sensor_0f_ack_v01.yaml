@@ -15,7 +15,8 @@
 #
 # Target family:
 # - Thermia iTec Eco on Danfoss DHP-AQ controller family
-# - Specifically tested & verified on iTec Eco 8 (display fw 2.3.0) and Eco 5
+# - Specifically verified on Thermia iTec ECO Total HQ (live bus + display
+#   cross-check 2026-12-04), iTec Eco 8 (display fw 2.3.0) and Eco 5
 #
 # Reference hardware:
 # - Waveshare ESP32-S3-RS485-CAN / ESP32-S3-RS485-CAN-U
@@ -122,6 +123,59 @@ esphome:
                 id(thermia_startup_ht_saved),
                 id(thermia_heating_time_saved)
               );
+            }
+
+            // Restore High Power (0x03F3) and Operation Mode (0x0553) if observed.
+            if (id(thermia_high_power_saved) == 0 || id(thermia_high_power_saved) == 1) {
+              id(thermia_high_power_setting)->publish_state(id(thermia_high_power_saved) == 1);
+            }
+            if (id(thermia_operation_mode_saved) >= 0 && id(thermia_operation_mode_saved) <= 4) {
+              const char *op_str = "Unknown";
+              const int16_t op = id(thermia_operation_mode_saved);
+              if (op == 0) op_str = "Off";
+              else if (op == 1) op_str = "Auto";
+              else if (op == 2) op_str = "Compressor";
+              else if (op == 3) op_str = "Auxiliary Heater";
+              else if (op == 4) op_str = "Hot Water";
+              id(thermia_operation_mode_setting)->publish_state(op_str);
+            }
+            if (id(thermia_0410_cache_valid)) {
+              id(thermia_dhw_start_setting)->publish_state(id(thermia_dhw_start_saved));
+              id(thermia_dhw_time_setting)->publish_state(id(thermia_dhw_time_saved));
+              id(thermia_dhw_topup_interval_setting)->publish_state(id(thermia_dhw_topup_interval_saved));
+              id(thermia_dhw_topup_time_setting)->publish_state(id(thermia_dhw_topup_time_saved));
+              id(thermia_dhw_topup_stop_setting)->publish_state(id(thermia_dhw_topup_stop_saved));
+              id(thermia_dhw_sensor_influence_setting)->publish_state(id(thermia_dhw_sensor_influence_saved));
+              id(thermia_dhw_economy_influence_setting)->publish_state(id(thermia_dhw_economy_influence_saved));
+            }
+            if (id(thermia_0431_cache_valid)) {
+              id(thermia_heating_start_setting)->publish_state(id(thermia_heating_start_saved));
+              id(thermia_heating_stop_setting)->publish_state(id(thermia_heating_stop_0432_saved));
+            }
+            if (id(thermia_0456_cache_valid)) {
+              id(thermia_aux_max_steps_setting)->publish_state(id(thermia_aux_max_steps_saved));
+              id(thermia_aux_start_setting)->publish_state(id(thermia_aux_start_saved));
+              id(thermia_aux_start_delay_setting)->publish_state(id(thermia_aux_start_delay_saved));
+              id(thermia_freeze_protection_setting)->publish_state(id(thermia_freeze_protection_saved));
+            }
+            if (id(thermia_0492_cache_valid)) {
+              id(thermia_optimum_circ_flow_setting)->publish_state(id(thermia_optimum_circ_flow_saved));
+              id(thermia_optimum_standby_flow_setting)->publish_state(id(thermia_optimum_standby_flow_saved));
+              id(thermia_optimum_heat_max_flow_setting)->publish_state(id(thermia_optimum_heat_max_flow_saved));
+              id(thermia_optimum_heat_min_flow_setting)->publish_state(id(thermia_optimum_heat_min_flow_saved));
+              id(thermia_optimum_dhw_min_flow_setting)->publish_state(id(thermia_optimum_dhw_min_flow_saved));
+              id(thermia_optimum_max_dhw_setting)->publish_state(id(thermia_optimum_max_dhw_saved));
+              id(thermia_optimum_min_dhw_setting)->publish_state(id(thermia_optimum_min_dhw_saved));
+              id(thermia_optimum_circ_delta_setting)->publish_state(id(thermia_optimum_circ_delta_saved));
+            }
+            if (id(thermia_0442_cache_valid)) {
+              id(thermia_cooling_enabled_setting)->publish_state(id(thermia_cooling_enabled_saved));
+              id(thermia_cooling_desired_temperature_setting)->publish_state(id(thermia_cooling_desired_temp_saved));
+              id(thermia_cooling_active_above_setting)->publish_state(id(thermia_cooling_active_above_saved));
+              id(thermia_cooling_time_setting)->publish_state(id(thermia_cooling_time_saved));
+              id(thermia_cooling_room_sensor_setting)->publish_state(id(thermia_cooling_room_sensor_saved));
+              id(thermia_cooling_room_hyst_low_setting)->publish_state(id(thermia_cooling_room_hyst_low_saved));
+              id(thermia_cooling_room_hyst_high_setting)->publish_state(id(thermia_cooling_room_hyst_high_saved));
             }
 
             // Initialize Room Thermostat climate entity state on boot
@@ -461,6 +515,182 @@ globals:
     type: float
     restore_value: yes
     initial_value: '5.0'
+
+  # Persisted copies of remaining 0x0F settings pages (0x03F3, 0x0410, 0x0431, 0x0456, 0x0492, 0x0442, 0x0553).
+  - id: thermia_high_power_saved
+    type: int16_t
+    restore_value: yes
+    initial_value: '-1'
+
+  - id: thermia_operation_mode_saved
+    type: int16_t
+    restore_value: yes
+    initial_value: '-1'
+
+  - id: thermia_0410_cache_valid
+    type: bool
+    restore_value: yes
+    initial_value: 'false'
+
+  - id: thermia_dhw_start_saved
+    type: float
+    restore_value: yes
+    initial_value: '40.0'
+
+  - id: thermia_dhw_time_saved
+    type: float
+    restore_value: yes
+    initial_value: '30.0'
+
+  - id: thermia_dhw_topup_interval_saved
+    type: float
+    restore_value: yes
+    initial_value: '14.0'
+
+  - id: thermia_dhw_topup_time_saved
+    type: float
+    restore_value: yes
+    initial_value: '1.0'
+
+  - id: thermia_dhw_topup_stop_saved
+    type: float
+    restore_value: yes
+    initial_value: '60.0'
+
+  - id: thermia_dhw_sensor_influence_saved
+    type: float
+    restore_value: yes
+    initial_value: '50.0'
+
+  - id: thermia_dhw_economy_influence_saved
+    type: float
+    restore_value: yes
+    initial_value: '50.0'
+
+  - id: thermia_0431_cache_valid
+    type: bool
+    restore_value: yes
+    initial_value: 'false'
+
+  - id: thermia_heating_start_saved
+    type: float
+    restore_value: yes
+    initial_value: '-50.0'
+
+  - id: thermia_heating_stop_0432_saved
+    type: float
+    restore_value: yes
+    initial_value: '-50.0'
+
+  - id: thermia_0456_cache_valid
+    type: bool
+    restore_value: yes
+    initial_value: 'false'
+
+  - id: thermia_aux_max_steps_saved
+    type: float
+    restore_value: yes
+    initial_value: '2.0'
+
+  - id: thermia_aux_start_saved
+    type: float
+    restore_value: yes
+    initial_value: '-150.0'
+
+  - id: thermia_aux_start_delay_saved
+    type: float
+    restore_value: yes
+    initial_value: '30.0'
+
+  - id: thermia_freeze_protection_saved
+    type: bool
+    restore_value: yes
+    initial_value: 'true'
+
+  - id: thermia_0492_cache_valid
+    type: bool
+    restore_value: yes
+    initial_value: 'false'
+
+  - id: thermia_optimum_circ_flow_saved
+    type: float
+    restore_value: yes
+    initial_value: '50.0'
+
+  - id: thermia_optimum_standby_flow_saved
+    type: float
+    restore_value: yes
+    initial_value: '30.0'
+
+  - id: thermia_optimum_heat_max_flow_saved
+    type: float
+    restore_value: yes
+    initial_value: '100.0'
+
+  - id: thermia_optimum_heat_min_flow_saved
+    type: float
+    restore_value: yes
+    initial_value: '30.0'
+
+  - id: thermia_optimum_dhw_min_flow_saved
+    type: float
+    restore_value: yes
+    initial_value: '30.0'
+
+  - id: thermia_optimum_max_dhw_saved
+    type: float
+    restore_value: yes
+    initial_value: '55.0'
+
+  - id: thermia_optimum_min_dhw_saved
+    type: float
+    restore_value: yes
+    initial_value: '40.0'
+
+  - id: thermia_optimum_circ_delta_saved
+    type: float
+    restore_value: yes
+    initial_value: '5.0'
+
+  - id: thermia_0442_cache_valid
+    type: bool
+    restore_value: yes
+    initial_value: 'false'
+
+  - id: thermia_cooling_enabled_saved
+    type: bool
+    restore_value: yes
+    initial_value: 'false'
+
+  - id: thermia_cooling_desired_temp_saved
+    type: float
+    restore_value: yes
+    initial_value: '20.0'
+
+  - id: thermia_cooling_active_above_saved
+    type: float
+    restore_value: yes
+    initial_value: '24.0'
+
+  - id: thermia_cooling_time_saved
+    type: float
+    restore_value: yes
+    initial_value: '15.0'
+
+  - id: thermia_cooling_room_sensor_saved
+    type: bool
+    restore_value: yes
+    initial_value: 'false'
+
+  - id: thermia_cooling_room_hyst_low_saved
+    type: float
+    restore_value: yes
+    initial_value: '0.5'
+
+  - id: thermia_cooling_room_hyst_high_saved
+    type: float
+    restore_value: yes
+    initial_value: '0.5'
 
 
 uart:
@@ -1192,6 +1422,7 @@ uart:
                     //   0x221 (545) = heating + run-enable acknowledged
                     //   0x241 (577) = DHW + run-enable acknowledged
                     //   0x281 (641) = cooling + run-enable acknowledged
+                    const bool defrost_active = (status_flags & 0x0004U) != 0;
                     const bool heating_context = (status_flags & 0x0020U) != 0;
                     const bool dhw_context = (status_flags & 0x0040U) != 0;
                     const bool cooling_context = (status_flags & 0x0080U) != 0;
@@ -1209,6 +1440,7 @@ uart:
                       0.5f
                     );
 
+                    publish_bool_if_changed(id(thermia_defrost_active), defrost_active);
                     publish_bool_if_changed(id(thermia_heating_context), heating_context);
                     publish_bool_if_changed(id(thermia_dhw_context), dhw_context);
                     publish_bool_if_changed(id(thermia_cooling_context), cooling_context);
@@ -1273,16 +1505,18 @@ uart:
                     );
 
                     // Eco 8: 0014 is a confirmed bitfield, not the XTR sequence enum.
-                    // Confirmed over ~20,000 Eco 8 samples:
+                    // Confirmed over ~20,000 Eco 8 samples + iTec ECO Total HQ capture:
                     //   0x01 = compressor running
                     //   0x04 = outdoor fan turning
                     //   0x08 = water flow / circulation pump
                     //   0x10 = base bit in normal operation
+                    //   0x20 = persistent ready/online bit observed on Total HQ (idle 56, run 60/61)
                     //
-                    // Known combinations are rendered below. Other combinations
-                    // stay visible through the raw state-bits sensor.
+                    // Mask 0x20 for the text summary while keeping the full raw value
+                    // visible in thermia_outdoor_unit_state_raw.
+                    const uint16_t state_core = uint16_t(operating_state) & ~0x0020U;
                     const char *unit_state = "Other bitfield state";
-                    switch (operating_state) {
+                    switch (state_core) {
                       case 16:
                         unit_state = "Idle";
                         break;
@@ -1294,6 +1528,9 @@ uart:
                         break;
                       case 25:
                         unit_state = "Water flow + compressor";
+                        break;
+                      case 27:
+                        unit_state = "Water flow + compressor (defrost)";
                         break;
                       case 28:
                         unit_state = "Water flow + fan";
@@ -1494,6 +1731,26 @@ uart:
                       reg_s(0x0008) != 0
                     );
                   }
+
+                  // Candidate 0.1 C temperatures observed on Thermia iTec ECO Total HQ.
+                  if (start <= 0x0014 && (uint32_t(start) + uint32_t(count)) > 0x0014) {
+                    const float t14 = float(reg_s(0x0014)) / 10.0f;
+                    if (t14 > -50.0f && t14 < 150.0f) {
+                      publish_float_if_changed(id(thermia_1e_fc10_temp_0014_candidate), t14, 0.05f);
+                    }
+                  }
+                  if (start <= 0x0015 && (uint32_t(start) + uint32_t(count)) > 0x0015) {
+                    const float t15 = float(reg_s(0x0015)) / 10.0f;
+                    if (t15 > -50.0f && t15 < 150.0f) {
+                      publish_float_if_changed(id(thermia_1e_fc10_temp_0015_candidate), t15, 0.05f);
+                    }
+                  }
+                  if (start <= 0x0016 && (uint32_t(start) + uint32_t(count)) > 0x0016) {
+                    const float t16 = float(reg_s(0x0016)) / 10.0f;
+                    if (t16 > -50.0f && t16 < 150.0f) {
+                      publish_float_if_changed(id(thermia_1e_fc10_temp_0016_candidate), t16, 0.05f);
+                    }
+                  }
                 }
 
 
@@ -1589,6 +1846,7 @@ uart:
 
                   // Eco 8 A/B-confirmed: 03F3 / decimal 1011 is HIGH POWER.
                   if (high_power == 0 || high_power == 1) {
+                    id(thermia_high_power_saved) = high_power;
                     publish_bool_if_changed(
                       id(thermia_high_power_setting),
                       high_power == 1
@@ -1613,26 +1871,34 @@ uart:
                   const int16_t dhw_econ_infl_raw = reg_s(0x0423);
 
                   if (dhw_start >= 20 && dhw_start <= 70) {
+                    id(thermia_dhw_start_saved) = float(dhw_start);
                     publish_float_if_changed(id(thermia_dhw_start_setting), float(dhw_start), 0.5f);
                   }
                   if (dhw_time >= 0 && dhw_time <= 180) {
+                    id(thermia_dhw_time_saved) = float(dhw_time);
                     publish_float_if_changed(id(thermia_dhw_time_setting), float(dhw_time), 0.5f);
                   }
                   if (topup_interval >= 0 && topup_interval <= 365) {
+                    id(thermia_dhw_topup_interval_saved) = float(topup_interval);
                     publish_float_if_changed(id(thermia_dhw_topup_interval_setting), float(topup_interval), 0.5f);
                   }
                   if (topup_time >= 0 && topup_time <= 72) {
+                    id(thermia_dhw_topup_time_saved) = float(topup_time);
                     publish_float_if_changed(id(thermia_dhw_topup_time_setting), float(topup_time), 0.5f);
                   }
                   if (topup_stop >= 40 && topup_stop <= 85) {
+                    id(thermia_dhw_topup_stop_saved) = float(topup_stop);
                     publish_float_if_changed(id(thermia_dhw_topup_stop_setting), float(topup_stop), 0.5f);
                   }
                   if (dhw_sensor_infl_raw >= 0 && dhw_sensor_infl_raw <= 20) {
+                    id(thermia_dhw_sensor_influence_saved) = float(5 * dhw_sensor_infl_raw);
                     publish_float_if_changed(id(thermia_dhw_sensor_influence_setting), float(5 * dhw_sensor_infl_raw), 0.5f);
                   }
                   if (dhw_econ_infl_raw >= 0 && dhw_econ_infl_raw <= 20) {
+                    id(thermia_dhw_economy_influence_saved) = float(5 * dhw_econ_infl_raw);
                     publish_float_if_changed(id(thermia_dhw_economy_influence_setting), float(5 * dhw_econ_infl_raw), 0.5f);
                   }
+                  id(thermia_0410_cache_valid) = true;
                 }
 
                 if (slave == 0x0F && start == 0x0456 && count >= 12) {
@@ -1642,17 +1908,22 @@ uart:
                   const int16_t freeze_protection = reg_s(0x0461);
 
                   if (aux_max_steps >= 0 && aux_max_steps <= 5) {
+                    id(thermia_aux_max_steps_saved) = float(aux_max_steps);
                     publish_float_if_changed(id(thermia_aux_max_steps_setting), float(aux_max_steps), 0.5f);
                   }
                   if (aux_start_raw >= 0 && aux_start_raw <= 100) {
+                    id(thermia_aux_start_saved) = float(-15 * aux_start_raw);
                     publish_float_if_changed(id(thermia_aux_start_setting), float(-15 * aux_start_raw), 0.5f);
                   }
                   if (aux_start_delay >= 0 && aux_start_delay <= 300) {
+                    id(thermia_aux_start_delay_saved) = float(aux_start_delay);
                     publish_float_if_changed(id(thermia_aux_start_delay_setting), float(aux_start_delay), 0.5f);
                   }
                   if (freeze_protection == 0 || freeze_protection == 1) {
+                    id(thermia_freeze_protection_saved) = (freeze_protection == 1);
                     publish_bool_if_changed(id(thermia_freeze_protection_setting), freeze_protection == 1);
                   }
+                  id(thermia_0456_cache_valid) = true;
                 }
 
                 if (slave == 0x0F && start == 0x0492 && count >= 11) {
@@ -1666,29 +1937,38 @@ uart:
                   const int16_t opt_circ_delta = reg_s(0x049C);
 
                   if (opt_circ_flow >= 0 && opt_circ_flow <= 100) {
+                    id(thermia_optimum_circ_flow_saved) = float(opt_circ_flow);
                     publish_float_if_changed(id(thermia_optimum_circ_flow_setting), float(opt_circ_flow), 0.5f);
                   }
                   if (opt_standby_flow >= 0 && opt_standby_flow <= 100) {
+                    id(thermia_optimum_standby_flow_saved) = float(opt_standby_flow);
                     publish_float_if_changed(id(thermia_optimum_standby_flow_setting), float(opt_standby_flow), 0.5f);
                   }
                   if (opt_heat_max_flow >= 0 && opt_heat_max_flow <= 100) {
+                    id(thermia_optimum_heat_max_flow_saved) = float(opt_heat_max_flow);
                     publish_float_if_changed(id(thermia_optimum_heat_max_flow_setting), float(opt_heat_max_flow), 0.5f);
                   }
                   if (opt_heat_min_flow >= 0 && opt_heat_min_flow <= 100) {
+                    id(thermia_optimum_heat_min_flow_saved) = float(opt_heat_min_flow);
                     publish_float_if_changed(id(thermia_optimum_heat_min_flow_setting), float(opt_heat_min_flow), 0.5f);
                   }
                   if (opt_dhw_min_flow >= 0 && opt_dhw_min_flow <= 100) {
+                    id(thermia_optimum_dhw_min_flow_saved) = float(opt_dhw_min_flow);
                     publish_float_if_changed(id(thermia_optimum_dhw_min_flow_setting), float(opt_dhw_min_flow), 0.5f);
                   }
                   if (opt_max_dhw >= 20 && opt_max_dhw <= 80) {
+                    id(thermia_optimum_max_dhw_saved) = float(opt_max_dhw);
                     publish_float_if_changed(id(thermia_optimum_max_dhw_setting), float(opt_max_dhw), 0.5f);
                   }
                   if (opt_min_dhw >= 20 && opt_min_dhw <= 80) {
+                    id(thermia_optimum_min_dhw_saved) = float(opt_min_dhw);
                     publish_float_if_changed(id(thermia_optimum_min_dhw_setting), float(opt_min_dhw), 0.5f);
                   }
                   if (opt_circ_delta >= 0 && opt_circ_delta <= 30) {
+                    id(thermia_optimum_circ_delta_saved) = float(opt_circ_delta);
                     publish_float_if_changed(id(thermia_optimum_circ_delta_setting), float(opt_circ_delta), 0.5f);
                   }
+                  id(thermia_0492_cache_valid) = true;
                 }
 
                 if (slave == 0x0F && start == 0x042E && count >= 15) {
@@ -1700,9 +1980,13 @@ uart:
                   const int16_t heating_time = reg_s(0x0434);
 
                   if (heating_start_raw >= -100 && heating_start_raw <= 100) {
+                    id(thermia_heating_start_saved) = float(-5 * heating_start_raw);
+                    id(thermia_0431_cache_valid) = true;
                     publish_float_if_changed(id(thermia_heating_start_setting), float(-5 * heating_start_raw), 0.5f);
                   }
                   if (heating_stop_raw >= -100 && heating_stop_raw <= 100) {
+                    id(thermia_heating_stop_0432_saved) = float(-5 * heating_stop_raw);
+                    id(thermia_0431_cache_valid) = true;
                     publish_float_if_changed(id(thermia_heating_stop_setting), float(-5 * heating_stop_raw), 0.5f);
                   }
 
@@ -1740,24 +2024,42 @@ uart:
                   const int16_t hyst_low = reg_s(0x044D);
                   const int16_t hyst_high = reg_s(0x044E);
 
-                  if (enabled == 0 || enabled == 1)
+                  if (enabled == 0 || enabled == 1) {
+                    id(thermia_cooling_enabled_saved) = (enabled == 1);
                     publish_bool_if_changed(id(thermia_cooling_enabled_setting), enabled == 1);
-                  if (desired_temp >= -20 && desired_temp <= 80)
+                  }
+                  if (desired_temp >= -20 && desired_temp <= 80) {
+                    id(thermia_cooling_desired_temp_saved) = float(desired_temp);
                     publish_float_if_changed(id(thermia_cooling_desired_temperature_setting), float(desired_temp), 0.5f);
-                  if (active_above >= -20 && active_above <= 80)
+                  }
+                  if (active_above >= -20 && active_above <= 80) {
+                    id(thermia_cooling_active_above_saved) = float(active_above);
                     publish_float_if_changed(id(thermia_cooling_active_above_setting), float(active_above), 0.5f);
-                  if (cooling_time >= 0 && cooling_time <= 180)
+                  }
+                  if (cooling_time >= 0 && cooling_time <= 180) {
+                    id(thermia_cooling_time_saved) = float(cooling_time);
                     publish_float_if_changed(id(thermia_cooling_time_setting), float(cooling_time), 0.5f);
-                  if (room_sensor == 0 || room_sensor == 1)
+                  }
+                  if (room_sensor == 0 || room_sensor == 1) {
+                    id(thermia_cooling_room_sensor_saved) = (room_sensor == 1);
                     publish_bool_if_changed(id(thermia_cooling_room_sensor_setting), room_sensor == 1);
-                  if (hyst_low >= 0 && hyst_low <= 200)
+                  }
+                  if (hyst_low >= 0 && hyst_low <= 200) {
+                    id(thermia_cooling_room_hyst_low_saved) = float(hyst_low) / 10.0f;
                     publish_float_if_changed(id(thermia_cooling_room_hyst_low_setting), float(hyst_low) / 10.0f, 0.05f);
-                  if (hyst_high >= 0 && hyst_high <= 200)
+                  }
+                  if (hyst_high >= 0 && hyst_high <= 200) {
+                    id(thermia_cooling_room_hyst_high_saved) = float(hyst_high) / 10.0f;
                     publish_float_if_changed(id(thermia_cooling_room_hyst_high_setting), float(hyst_high) / 10.0f, 0.05f);
+                  }
+                  id(thermia_0442_cache_valid) = true;
                 }
 
                 if (slave == 0x0F && start == 0x0546 && count >= 20) {
                   const int16_t mode = reg_s(0x0553);
+                  if (mode >= 0 && mode <= 4) {
+                    id(thermia_operation_mode_saved) = mode;
+                  }
                   if (mode == 0) publish_text_if_changed(id(thermia_operation_mode_setting), "Off");
                   else if (mode == 1) publish_text_if_changed(id(thermia_operation_mode_setting), "Auto");
                   else if (mode == 2) publish_text_if_changed(id(thermia_operation_mode_setting), "Compressor");
@@ -2264,6 +2566,9 @@ uart:
                   const int16_t supply =
                     reg_s(0xA7F8);
 
+                  const int16_t return_temp =
+                    reg_s(0xA7F9);
+
                   const int16_t dhw_upper =
                     reg_s(0xA7FB);
 
@@ -2322,6 +2627,27 @@ uart:
                   ) {
 
                     publish_float_if_changed(id(thermia_supply_temperature), float(supply), 0.5f);
+                  }
+
+                  if (
+                    return_temp != -1000 &&
+                    return_temp > -50 &&
+                    return_temp < 150
+                  ) {
+
+                    publish_float_if_changed(id(thermia_return_temperature_candidate), float(return_temp), 0.5f);
+                  }
+
+                  if (
+                    supply != -1000 && supply > -50 && supply < 150 &&
+                    return_temp != -1000 && return_temp > -50 && return_temp < 150
+                  ) {
+
+                    publish_float_if_changed(
+                      id(thermia_supply_return_delta_t_candidate),
+                      float(supply - return_temp),
+                      0.5f
+                    );
                   }
 
 
@@ -3025,7 +3351,7 @@ sensor:
 
   - platform: template
     id: thermia_high_pressure
-    name: "High Pressure (candidate)"
+    name: "High Pressure (unpopulated on iTec Eco)"
     unit_of_measurement: "bar"
     device_class: pressure
     state_class: measurement
@@ -3059,7 +3385,7 @@ sensor:
 
   - platform: template
     id: thermia_condenser_in
-    name: "Condenser Inlet (candidate)"
+    name: "Condenser Inlet (unpopulated on iTec Eco)"
     unit_of_measurement: "°C"
     device_class: temperature
     state_class: measurement
@@ -3070,7 +3396,7 @@ sensor:
 
   - platform: template
     id: thermia_condenser_out
-    name: "Condenser Outlet (candidate)"
+    name: "Condenser Outlet (unpopulated on iTec Eco)"
     unit_of_measurement: "°C"
     device_class: temperature
     state_class: measurement
@@ -3081,10 +3407,65 @@ sensor:
 
   - platform: template
     id: thermia_condenser_delta_t
-    name: "Condenser Delta T (candidate)"
+    name: "Condenser Delta T (unpopulated on iTec Eco)"
     unit_of_measurement: "°C"
     state_class: measurement
     accuracy_decimals: 1
+    disabled_by_default: true
+    update_interval: never
+
+
+  - platform: template
+    id: thermia_return_temperature_candidate
+    name: "Return Water Temperature"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: never
+
+
+  - platform: template
+    id: thermia_supply_return_delta_t_candidate
+    name: "Supply-Return Delta T"
+    unit_of_measurement: "°C"
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: never
+
+
+  - platform: template
+    id: thermia_1e_fc10_temp_0014_candidate
+    name: "Condenser Inlet (0x1E FC10 0x0014 candidate)"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: never
+
+
+  - platform: template
+    id: thermia_1e_fc10_temp_0015_candidate
+    name: "Condenser Outlet (0x1E FC10 0x0015 candidate)"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: never
+
+
+  - platform: template
+    id: thermia_1e_fc10_temp_0016_candidate
+    name: "Refrigerant Temperature 1 (0x1E FC10 0x0016 candidate)"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    entity_category: diagnostic
     disabled_by_default: true
     update_interval: never
 
@@ -3096,7 +3477,7 @@ sensor:
 
   - platform: template
     id: thermia_refrigerant_temperature_1
-    name: "Refrigerant Temperature 1 (candidate)"
+    name: "Refrigerant Temperature 1 (unpopulated on iTec Eco)"
     unit_of_measurement: "°C"
     device_class: temperature
     state_class: measurement
@@ -3510,6 +3891,11 @@ binary_sensor:
   - platform: template
     id: thermia_outdoor_unit_enabled
     name: "Outdoor Unit Run Enable Acknowledged"
+    device_class: running
+
+  - platform: template
+    id: thermia_defrost_active
+    name: "Defrost Active"
     device_class: running
 
   - platform: template
