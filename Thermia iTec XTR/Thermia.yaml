@@ -2,14 +2,14 @@
 # Download this file into ESPHome; packages and C++ headers are fetched from GitHub.
 # Guide: https://github.com/ryckema/Thermia_itec/tree/main/Thermia%20iTec%20XTR
 # Preserve existing device identity, secrets and verified wiring on upgrade.
-# Set heatpump_model: xt | xtr; firmware_profile: passive | dcm_read_only | write_user.
-# Start passive. Keep test controls off for routine operation.
+# Keep test controls off for routine operation.
 # Advanced Energy is optional and intended for the qualified XTR scope.
 # When changing the package ref, update thermia_git_commit to match or leave it empty.
 
 substitutions:
   device_name: "thermia-itec-xtr"
   friendly_name: "Thermia iTec XTR"
+  # Set heatpump_model: xt | xtr;
   heatpump_model: "xtr"
   # firmware_profile: passive | dcm_read_only | write_user
   firmware_profile: "passive"
