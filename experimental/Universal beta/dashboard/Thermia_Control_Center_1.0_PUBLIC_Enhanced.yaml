@@ -1,4 +1,4 @@
-title: Thermia Control Center — 1.0 PUBLIC
+title: Thermia Control Center — Universal 1.1.0 Experimental
 views:
 - title: Overview
   path: read
@@ -16538,6 +16538,44 @@ views:
         }
       ]
     }
+  - type: grid
+    cards:
+    - type: entities
+      title: OEM operating hours
+      show_header_toggle: false
+      visibility:
+      - {"condition":"or","conditions":[{"condition":"state","entity":"sensor.thermia_itec_cooling_total_running_time_oem_source","state_not":["unknown","unavailable","none",""]},{"condition":"state","entity":"sensor.thermia_itec_auxiliary_heating_stage_1_running_time_oem_source","state_not":["unknown","unavailable","none",""]},{"condition":"state","entity":"sensor.thermia_itec_auxiliary_heating_stage_2_running_time_oem_source","state_not":["unknown","unavailable","none",""]},{"condition":"state","entity":"sensor.thermia_itec_auxiliary_heating_stage_3_running_time_oem_source","state_not":["unknown","unavailable","none",""]},{"condition":"state","entity":"sensor.thermia_itec_auxiliary_heating_external_heater_running_time_oem_source","state_not":["unknown","unavailable","none",""]}]}
+      entities:
+      - type: conditional
+        conditions:
+        - {"condition":"state","entity":"sensor.thermia_itec_cooling_total_running_time_oem_source","state_not":["unknown","unavailable","none",""]}
+        row:
+          entity: sensor.thermia_itec_cooling_total_running_time_oem_source
+          name: Cooling
+      - type: conditional
+        conditions:
+        - {"condition":"state","entity":"sensor.thermia_itec_auxiliary_heating_stage_1_running_time_oem_source","state_not":["unknown","unavailable","none",""]}
+        row:
+          entity: sensor.thermia_itec_auxiliary_heating_stage_1_running_time_oem_source
+          name: Auxiliary stage 1
+      - type: conditional
+        conditions:
+        - {"condition":"state","entity":"sensor.thermia_itec_auxiliary_heating_stage_2_running_time_oem_source","state_not":["unknown","unavailable","none",""]}
+        row:
+          entity: sensor.thermia_itec_auxiliary_heating_stage_2_running_time_oem_source
+          name: Auxiliary stage 2
+      - type: conditional
+        conditions:
+        - {"condition":"state","entity":"sensor.thermia_itec_auxiliary_heating_stage_3_running_time_oem_source","state_not":["unknown","unavailable","none",""]}
+        row:
+          entity: sensor.thermia_itec_auxiliary_heating_stage_3_running_time_oem_source
+          name: Auxiliary stage 3
+      - type: conditional
+        conditions:
+        - {"condition":"state","entity":"sensor.thermia_itec_auxiliary_heating_external_heater_running_time_oem_source","state_not":["unknown","unavailable","none",""]}
+        row:
+          entity: sensor.thermia_itec_auxiliary_heating_external_heater_running_time_oem_source
+          name: External heater
 - title: Diagnostics
   path: diagnostics
   icon: mdi:stethoscope
@@ -16548,6 +16586,13 @@ views:
   - type: grid
     column_span: 3
     cards:
+    - type: entities
+      title: Universal distribution
+      show_header_toggle: false
+      visibility:
+      - {"condition":"state","entity":"sensor.thermia_itec_diagnostic_universal_distribution","state_not":["unknown","unavailable","none",""]}
+      entities:
+      - entity: sensor.thermia_itec_diagnostic_universal_distribution
     - type: markdown
       content: '{% set p=states(''sensor.thermia_itec_diagnostic_firmware_profile'') %}
 

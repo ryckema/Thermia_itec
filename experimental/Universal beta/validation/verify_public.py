@@ -29,7 +29,11 @@ def assemble(model,profile,base=None):
  if model not in MODELS or profile not in PROFILES:raise ValueError('Unknown model/profile')
  root=load(ROOT/'thermia.yaml') if base is None else base
  assert set(root)=={'substitutions','packages'}
- assert root['packages']=={'thermia':{'tag':'include','value':'packages/profiles/${heatpump_model}/${firmware_profile}.yaml'}}
+ assert root['packages']=={
+  'thermia':{'tag':'include','value':'packages/profiles/${heatpump_model}/${firmware_profile}.yaml'},
+  'release_info':{'tag':'include','value':'packages/release_info.yaml'},
+  'oem_hours':{'tag':'include','value':"packages/oem_telemetry/${'hours_passive' if firmware_profile == 'passive' else 'hours_native'}.yaml"}
+ }
  p=contained(ROOT/'packages/profiles'/model/(profile+'.yaml'));selected=load(p)
  out={};refs=[]
  for key,ref in selected.items():
@@ -38,8 +42,19 @@ def assemble(model,profile,base=None):
   if ref is None:out[key]=None;continue
   assert ref['tag']=='include'
   path=contained(p.parent/ref['value']);assert path.parent==(ROOT/'packages/modules'/key).resolve()
-  assert sha(path.read_bytes())[:20]==path.stem,(key,path)
+  raw=path.read_bytes()
+  # Keep the original module identifiers and canonical core digests stable.
+  # Only the esphome header paths changed; hash the reverse-normalized bytes.
+  if key=='esphome':
+   raw=re.sub(rb'(?m)^- \.\./\.\./\.\./components/thermia_itec/',b'- components/thermia_itec/',raw)
+  assert sha(raw)[:20]==path.stem,(key,path)
   out[key]=load(path);refs.append(str(path.relative_to(ROOT)))
+  if key=='esphome':
+   for h in out[key]['includes']:
+    assert h.startswith('../../../components/thermia_itec/'),h
+    assert contained(path.parent/h).is_file(),h
+   # Compare the base configuration with its historical canonical digest.
+   out[key]['includes']=[str(contained(path.parent/h).relative_to(ROOT)) for h in out[key]['includes']]
  # Exactly one selected profile; the root only adds/overrides substitutions.
  user={**root['substitutions'],'heatpump_model':model,'firmware_profile':profile}
  assert not any(k.startswith('cm930_') or k in ('show_itec_1stgen','show_eco','show_split','show_xt','show_xtr','show_atec') for k in user)
@@ -71,11 +86,28 @@ def assemble(model,profile,base=None):
  return out,refs
 
 
+HOUR_IDS={'cm930u_value_'+k for k in ('cooling_hours','aux1_hours','aux2_hours','aux3_hours','external_aux_hours')}
+def check_additions(cfg,profile):
+ release=load(ROOT/'packages/release_info.yaml')
+ hours=load(ROOT/'packages/oem_telemetry'/('hours_passive.yaml' if profile=='passive' else 'hours_native.yaml'))
+ assert set(release)=={'text_sensor'} and set(hours)=={'sensor'}
+ assert len(release['text_sensor'])==1 and release['text_sensor'][0]['id']=='thermia_universal_distribution'
+ assert '1.1.0 Experimental / PUBLIC' in release['text_sensor'][0]['lambda']
+ assert len(hours['sensor'])==5 and {e['id'] for e in hours['sensor']}==HOUR_IDS
+ base_ids={e['id'] for group in cfg.values() if isinstance(group,list) for e in group if isinstance(e,dict) and 'id' in e}
+ assert not (base_ids & (HOUR_IDS|{'thermia_universal_distribution'}))
+ for e in hours['sensor']:
+  assert e['disabled_by_default'] is True and e['unit_of_measurement']=='h' and e['state_class']=='total_increasing'
+  assert e['platform']=='template' and 'number_if_changed' in e['lambda']
+  assert ('monitor().value' in e['lambda']) if profile=='passive' else ('cm930u_cache' in e['lambda'])
+ return release,hours
+
 def main():
  report=json.loads((ROOT/'validation'/'PUBLIC_MANIFEST.json').read_text()); seen=set();refs=set()
  for row in report['profile_combinations']:
   m,p=row['model'],row['firmware_profile'];cfg,r=assemble(m,p);refs.update(r);seen.add((m,p))
   assert digest(cfg)==row['canonical_merged_sha256']
+  check_additions(cfg,p)
   assert any(row['source_id'] in str(e.get('lambda','')) for e in cfg['text_sensor'])
   assert cfg['substitutions']['show_calendar_details'] is True
   assert not cfg['api'].get('actions')
@@ -86,5 +118,5 @@ def main():
  try:assemble('xtr','service')
  except ValueError:pass
  else:raise AssertionError('Service selector accepted')
- print(len(seen),'profiles; Service rejected; all modules accounted for')
+ print(len(seen),'base profiles; Service rejected; all modules accounted for; release overlays checked')
 if __name__=='__main__':main()

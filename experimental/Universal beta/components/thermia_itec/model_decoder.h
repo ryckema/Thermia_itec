@@ -160,6 +160,11 @@ enum Key {
   eco_heat_start,
   eco_heat_stop,
   eco_defrost_priority,
+  cooling_hours,
+  aux1_hours,
+  aux2_hours,
+  aux3_hours,
+  external_aux_hours,
   key_count
 };
 static const auto& descriptors() { static constexpr Descriptor data[] = {
@@ -227,6 +232,11 @@ static const auto& descriptors() { static constexpr Descriptor data[] = {
   {{{0,0,0,0,0},{0,0,0,0,0},{1073,0,-5.0f,-1,0},{0,0,0,0,0}},-100,-5},
   {{{0,0,0,0,0},{0,0,0,0,0},{1074,0,-5.0f,-1,0},{0,0,0,0,0}},0,100},
   {{{0,0,0,0,0},{0,0,0,0,0},{1151,0,1.0f,-1,0},{0,0,0,0,0}},0,1},
+  {{{2163,1,1.0f,-1,0},{2163,1,1.0f,-1,0},{2163,1,1.0f,-1,0},{2163,1,1.0f,-1,0}},0,65535}, // cooling_hours
+  {{{2167,1,1.0f,-1,0},{2167,1,1.0f,-1,0},{2167,1,1.0f,-1,0},{2167,1,1.0f,-1,0}},0,65535}, // aux1_hours
+  {{{2168,1,1.0f,-1,0},{2168,1,1.0f,-1,0},{2168,1,1.0f,-1,0},{2168,1,1.0f,-1,0}},0,65535}, // aux2_hours
+  {{{2169,1,1.0f,-1,0},{2169,1,1.0f,-1,0},{2169,1,1.0f,-1,0},{2169,1,1.0f,-1,0}},0,65535}, // aux3_hours
+  {{{2170,1,1.0f,-1,0},{2170,1,1.0f,-1,0},{2170,1,1.0f,-1,0},{2170,1,1.0f,-1,0}},0,65535}, // external_aux_hours
 }; static_assert(sizeof(data)/sizeof(Descriptor)==key_count,"key table mismatch"); return data; }
 
 static int index(uint16_t v){const auto*p=cm930_universal::profile_for(v);return p?int(p-cm930_universal::profiles()):-1;}

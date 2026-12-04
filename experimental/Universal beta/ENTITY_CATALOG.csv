@@ -4536,3 +4536,111 @@ atec,write_user,datetime,cal27_start_date,Calendar | Start Date,True,True,,
 atec,write_user,datetime,cal27_end_date,Calendar | End Date,True,True,,
 atec,write_user,datetime,cal27_start_time,Calendar | Start Time,True,True,,
 atec,write_user,datetime,cal27_end_time,Calendar | End Time,True,True,,
+itec,passive,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+itec,passive,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+itec,passive,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+itec,passive,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+itec,passive,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+itec,passive,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+itec,dcm_read_only,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+itec,dcm_read_only,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+itec,dcm_read_only,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+itec,dcm_read_only,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+itec,dcm_read_only,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+itec,dcm_read_only,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+itec,write_user,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+itec,write_user,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+itec,write_user,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+itec,write_user,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+itec,write_user,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+itec,write_user,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+eco,passive,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+eco,passive,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+eco,passive,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+eco,passive,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+eco,passive,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+eco,passive,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+eco,dcm_read_only,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+eco,dcm_read_only,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+eco,dcm_read_only,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+eco,dcm_read_only,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+eco,dcm_read_only,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+eco,dcm_read_only,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+eco,write_user,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+eco,write_user,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+eco,write_user,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+eco,write_user,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+eco,write_user,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+eco,write_user,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+split,passive,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+split,passive,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+split,passive,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+split,passive,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+split,passive,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+split,passive,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+split,dcm_read_only,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+split,dcm_read_only,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+split,dcm_read_only,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+split,dcm_read_only,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+split,dcm_read_only,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+split,dcm_read_only,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+split,write_user,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+split,write_user,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+split,write_user,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+split,write_user,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+split,write_user,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+split,write_user,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+xt,passive,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+xt,passive,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+xt,passive,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+xt,passive,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+xt,passive,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+xt,passive,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+xt,dcm_read_only,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+xt,dcm_read_only,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+xt,dcm_read_only,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+xt,dcm_read_only,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+xt,dcm_read_only,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+xt,dcm_read_only,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+xt,write_user,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+xt,write_user,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+xt,write_user,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+xt,write_user,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+xt,write_user,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+xt,write_user,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+xtr,passive,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+xtr,passive,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+xtr,passive,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+xtr,passive,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+xtr,passive,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+xtr,passive,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+xtr,dcm_read_only,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+xtr,dcm_read_only,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+xtr,dcm_read_only,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+xtr,dcm_read_only,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+xtr,dcm_read_only,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+xtr,dcm_read_only,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+xtr,write_user,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+xtr,write_user,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+xtr,write_user,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+xtr,write_user,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+xtr,write_user,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+xtr,write_user,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+atec,passive,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+atec,passive,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+atec,passive,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+atec,passive,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+atec,passive,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+atec,passive,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+atec,dcm_read_only,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+atec,dcm_read_only,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+atec,dcm_read_only,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+atec,dcm_read_only,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+atec,dcm_read_only,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+atec,dcm_read_only,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,
+atec,write_user,sensor,cm930u_value_cooling_hours,Cooling | Total Running Time (OEM Source),True,False,h,total_increasing
+atec,write_user,sensor,cm930u_value_aux1_hours,Auxiliary Heating | Stage 1 Running Time (OEM Source),True,False,h,total_increasing
+atec,write_user,sensor,cm930u_value_aux2_hours,Auxiliary Heating | Stage 2 Running Time (OEM Source),True,False,h,total_increasing
+atec,write_user,sensor,cm930u_value_aux3_hours,Auxiliary Heating | Stage 3 Running Time (OEM Source),True,False,h,total_increasing
+atec,write_user,sensor,cm930u_value_external_aux_hours,Auxiliary Heating | External Heater Running Time (OEM Source),True,False,h,total_increasing
+atec,write_user,text_sensor,thermia_universal_distribution,Diagnostic | Universal Distribution,True,True,,

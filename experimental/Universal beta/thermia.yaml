@@ -1,4 +1,4 @@
-# Thermia Universal C++ Core 1.0.0 PUBLIC
+# Thermia Universal 1.1.0 Experimental — PUBLIC distribution
 # ESPHome 2026.9.0. Start with RX-only Passive. Preserve existing identity and wiring.
 substitutions:
   device_name: "thermia-itec"
@@ -20,3 +20,5 @@ substitutions:
 
 packages:
   thermia: !include packages/profiles/${heatpump_model}/${firmware_profile}.yaml
+  release_info: !include packages/release_info.yaml
+  oem_hours: !include packages/oem_telemetry/${'hours_passive' if firmware_profile == 'passive' else 'hours_native'}.yaml
