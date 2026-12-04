@@ -25,7 +25,6 @@ output: !include ../../modules/output/76078cf465c2b0265d96.yaml
 uart: !include ../../modules/uart/3668f2c590f89607edd8.yaml
 time: !include ../../modules/time/882c2497eeef7aba0e1a.yaml
 preferences: !include ../../modules/preferences/18d6364a2f9bf4c65557.yaml
-globals: !include ../../modules/globals/37517e5f3dc66819f61f.yaml
 interval: !include ../../modules/interval/fb410cc71cb582f4d875.yaml
 sensor: !include ../../modules/sensor/502b91020a87302858de.yaml
 text_sensor: !include ../../modules/text_sensor/8cd0fe49fa242414cb3e.yaml

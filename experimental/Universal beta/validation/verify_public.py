@@ -106,7 +106,11 @@ def main():
  report=json.loads((ROOT/'validation'/'PUBLIC_MANIFEST.json').read_text()); seen=set();refs=set()
  for row in report['profile_combinations']:
   m,p=row['model'],row['firmware_profile'];cfg,r=assemble(m,p);refs.update(r);seen.add((m,p))
-  assert digest(cfg)==row['canonical_merged_sha256']
+  # ESPHome rejects an empty globals component after remote package merging.
+  # Only the historical digest reconstruction retains that empty list.
+  assert 'globals' not in cfg if p=='passive' else 'globals' in cfg
+  canonical={**cfg,'globals':[]} if p=='passive' else cfg
+  assert digest(canonical)==row['canonical_merged_sha256']
   check_additions(cfg,p)
   assert any(row['source_id'] in str(e.get('lambda','')) for e in cfg['text_sensor'])
   assert cfg['substitutions']['show_calendar_details'] is True
