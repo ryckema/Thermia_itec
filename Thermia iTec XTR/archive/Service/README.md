@@ -56,4 +56,4 @@ Do not bypass a denied write, a range check or an installation-dependent safegua
 - Historical alarm codes without verified names remain numeric; active alarm status is based on the qualified, mapped alarm data.
 - Observation-based daily statistics cover the available observation period, not necessarily a complete day. Candidate defrost counters remain unverified.
 - Private energy/COP, refrigerant and hydraulic/electrical calibration models are not included.
-- See the repository's [MIT license](../../LICENSE). This release is community-developed and not an official Thermia product; the source provenance review is not exhaustive.
+- See the repository's [MIT license](../../firmware/LICENSE). This release is community-developed and not an official Thermia product; the source provenance review is not exhaustive.

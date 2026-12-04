@@ -2,7 +2,7 @@
 
 Local ESPHome integration for Thermia iTec XT and XTR with Home Assistant. No cloud account is required for local monitoring. Install only on equipment you own or are authorized to service.
 
-**[Download Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/main/Thermia%20iTec%20XTR/Thermia.yaml) · [Release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) · [Dashboard YAML](dashboard/iTec_XT_XTR_local.yaml) · [Hardware and wiring](../README.md#hardware-requirements) · [Previous versions](archive/)**
+**[Download Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/main/Thermia%20iTec%20XTR/Thermia.yaml) · [Changelog](CHANGELOG.md) · [Dashboard YAML](dashboard/iTec_XT_XTR_local.yaml) · [Hardware and wiring](../README.md#hardware-requirements) · [Previous versions](archive/)**
 
 | Release information | Value |
 |---|---|
@@ -35,13 +35,13 @@ Availability depends on the selected model, controller identity, fresh data and 
 
 ## Build and install
 
-Use ESPHome 2026.9.0 (`requirements-build.txt`). For the recommended Git-package installation, only `Thermia.yaml` needs to be downloaded manually. ESPHome retrieves the source tree; no separate copying of `packages/` or `components/` is required. Back up your currently working YAML, local secrets and firmware; record original controller settings before any change.
+Use ESPHome 2026.9.0 ([requirements-build.txt](firmware/requirements-build.txt)). For the recommended Git-package installation, only `Thermia.yaml` needs to be downloaded manually. ESPHome retrieves the source tree; no separate copying of `packages/` or `components/` is required. Back up your currently working YAML, local secrets and firmware; record original controller settings before any change.
 
 ### Recommended: pinned Git package
 
 Use the [tested Waveshare hardware and wiring instructions](../README.md#wiring). Verify the actual RJ45 pinout before connecting the gateway. Do not connect a second competing active DCM peer or remove the normal room sensor merely to obtain more data.
 
-Download [Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/main/Thermia%20iTec%20XTR/Thermia.yaml) into your ESPHome configuration directory, or copy its contents into your existing device YAML. This is the user-facing wrapper; it retrieves the pinned source package and dependencies. Internet access to GitHub is required for the initial fetch. Do not copy the internal `itec-xt-xtr-local.yaml` alone. The same complete wrapper is shown below. For an existing installation, retain your device name, friendly name, profile, GPIOs and credentials. For first commissioning, start passive.
+Download [Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/main/Thermia%20iTec%20XTR/Thermia.yaml) into your ESPHome configuration directory, or copy its contents into your existing device YAML. This is the user-facing wrapper; it retrieves the pinned source package and dependencies. Internet access to GitHub is required for the initial fetch. Do not copy the internal `itec-xt-xtr-local.yaml` alone. On `main`, technical sources are grouped under [firmware/](firmware/); the pinned release tag retains the original entry path shown below. Do not change the pinned path to `firmware/` when using this tag. The same configuration is shown below. For an existing installation, retain your device name, friendly name, profile, GPIOs and credentials. For first commissioning, start passive.
 
 ```yaml
 substitutions:
@@ -71,14 +71,14 @@ The version tag pins the package. `refresh: never` prevents routine refresh of t
 
 ### Alternative: local source checkout
 
-Download the complete repository at the release tag or extract a complete release source bundle. Keep the entry YAML, `packages/` and `components/` together. The small entry YAML alone is not standalone firmware. Use the same substitutions and replace the packages block with:
+For offline use, download the complete repository checkout and keep the entry YAML, `packages/` and `components/` together. The small entry YAML alone is not standalone firmware. For a checkout of `main`, use the same substitutions and replace the packages block with:
 
 ```yaml
 packages:
-  thermia: !include "Thermia iTec XTR/itec-xt-xtr-local.yaml"
+  thermia: !include "Thermia iTec XTR/firmware/itec-xt-xtr-local.yaml"
 ```
 
-Adjust the relative include to the actual extracted directory. Set `thermia_git_commit` only if you know the exact checkout commit.
+For a checkout of the original `itec-xt-xtr-local-v1.0.0` tag, use `Thermia iTec XTR/itec-xt-xtr-local.yaml` instead (without `firmware/`). Adjust the relative include to the actual extracted directory. Set `thermia_git_commit` only if you know the exact checkout commit.
 
 ### Local secrets and first flash
 
@@ -151,8 +151,8 @@ The new package replaces the old standalone Passive 1.1, DCM Read Only 1.0, Writ
 
 ## Validation scope
 
-The exact source `28daefa86f11cb63d34d` passed 16 ESPHome configurations and eight optional-feature target builds using ESPHome 2026.9.0 (XT and XTR, all four profiles). The XTR Service build was subsequently installed by OTA and observed live on an iTec XTR M 3N / CM930 2.4.2 on 4 December 2026. Retained-session recovery, CURRENT 4/4, calendar 12/12 (396 words), Service 17/17 (303 words), alarm refresh, automatic hot-water parameter refresh, selected User writes and one Service write with exact controller feedback were confirmed. Pending Writes reported nonzero activity and returned to zero. The logged interval ended with 1,938 CRC checks, zero CRC discrepancies, zero RX buffer drops and zero parser resyncs. The simplified native Energy Detail design performed smoothly in the developer's HA installation; the generic template still requires correct entity IDs and has not been live-tested on XT. These observations do not qualify every setting or controller version. XT has target/offline evidence only; a cold controller start was not repeated for this exact source. See [RELEASE_NOTES.md](RELEASE_NOTES.md) and [MANIFEST.json](MANIFEST.json). The release tag preserves the originally published source and documentation; documentation maintenance on main may update document hashes without changing firmware source identity or the tag.
+The exact source `28daefa86f11cb63d34d` passed 16 ESPHome configurations and eight optional-feature target builds using ESPHome 2026.9.0 (XT and XTR, all four profiles). The XTR Service build was subsequently installed by OTA and observed live on an iTec XTR M 3N / CM930 2.4.2 on 4 December 2026. Retained-session recovery, CURRENT 4/4, calendar 12/12 (396 words), Service 17/17 (303 words), alarm refresh, automatic hot-water parameter refresh, selected User writes and one Service write with exact controller feedback were confirmed. Pending Writes reported nonzero activity and returned to zero. The logged interval ended with 1,938 CRC checks, zero CRC discrepancies, zero RX buffer drops and zero parser resyncs. The simplified native Energy Detail design performed smoothly in the developer's HA installation; the generic template still requires correct entity IDs and has not been live-tested on XT. These observations do not qualify every setting or controller version. XT has target/offline evidence only; a cold controller start was not repeated for this exact source. See the [changelog and release notes](CHANGELOG.md#itec-xtxtr-local-100--2026-12-04) and [firmware manifest](firmware/MANIFEST.json). The release tag preserves the originally published source and documentation; documentation maintenance on main may update document hashes without changing firmware source identity or the tag.
 
 ## License
 
-See [LICENSE](LICENSE) for the retained MIT notice. This package does not provide a private approval provider, credentials, or authorization material.
+See [LICENSE](firmware/LICENSE) for the retained MIT notice. This package does not provide a private approval provider, credentials, or authorization material.
