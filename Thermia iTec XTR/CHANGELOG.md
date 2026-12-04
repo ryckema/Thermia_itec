@@ -1,36 +1,207 @@
-# Thermia iTec XT/XTR — Firmware Changelog
-
 ## iTec XT/XTR local 1.0.0 — 2026-12-04
 
-### Highlights
-- Single ESPHome source package with XT and XTR model selection and four firmware profiles: Passive, DCM Read Only, Write User and Service. Passive is the default; native reads transmit protocol traffic. User settings require qualified write readiness and deliberate edits; on the verified XTR route readiness can be established automatically after synchronization. Service permission remains separate and off by default. Parameter changes require controller-origin verification.
-- Consolidated native session/recovery, current configuration refresh, calendar and extended read-only Service refresh within the qualified model/controller scope.
-- Local energy and performance diagnostics, optional advanced energy estimates and OEM table references. Estimated values are not measured energy; OEM table values do not represent measured part-load performance.
-- Nine-view Home Assistant dashboard. Energy Detail uses seven native statistics graphs, Performance uses native history graphs and 24-hour trends are retained. The generic entity prefix can be adapted to the local HA registry. Other views still use documented custom card resources. The dashboard is optional and entity IDs must be mapped to the actual HA registry.
-- Pending Writes is enabled by default in Write User/Service; it counts queued and active parameter work rather than confirmed writes. XT-only return/system supply temperatures are hidden from XTR; desired system supply and condenser readings remain. Read-only CM930 status sensors use diagnostic entity categories.
+This release represents a major architectural and functional evolution of the Thermia integration, superseding the previous standalone Passive 1.1, DCM Read Only 1.0, Write User 1.1 and Service 1.0 firmware versions.
 
-### Validation — 4 December 2026
-Source ID: `28daefa86f11cb63d34d`. ESPHome: `2026.9.0`.
+Rather than maintaining separate firmware implementations, the integration now uses a shared modular C++ architecture, model-specific configuration, selectable firmware profiles, integrated energy estimation and a comprehensive Home Assistant dashboard.
 
-- TARGET COMPILED: 16 configuration cases and 8 target builds across both models and four profiles. The optional-feature variant was compiled for each model/profile.
-- LOCALLY VERIFIED, bounded scope: XTR Service on iTec XTR M 3N / CM930 2.4.2. OTA recovery and current configuration 4/4; calendar 12/12, 396 words; Service read pages 17/17, 303 words; alarm and hot water parameter refresh; selected User and Service writes with exact controller readback; Pending Writes activity and return to zero. In the observed log interval: 1,938 CRC checks, zero discrepancies, zero RX drops, zero parser resyncs.
-- Positive local performance feedback for the simplified Energy Detail dashboard design. Generic template needs installation-specific entity mapping; XT rendering and native operation are not locally validated.
-- No cold controller startup test on the exact final source; no claim of universal model compatibility or validation of every installer control.
+### Unified firmware architecture
 
-### Upgrade
-Use the [installation guide](README.md) and pin `itec-xt-xtr-local-v1.0.0` (public firmware commit `1e05daad6761bb9f7734f1159df78d76c350c9ad`). The new release is a package, not a standalone YAML; preserve the complete `packages/` and `components/` trees. See the [archived standalone versions](archive/) for rollback. Preserve the existing device identity and registry. Old disabled entities may need to be enabled manually. Keep a known-good previous firmware and settings backup. Service is intended for expert users; permission defaults off. Do not use any protected or recorded authentication material as a substitute for authorization.
+- Replaced the large standalone ESPHome YAML implementations with a shared modular C++ firmware core.
+- Separated protocol decoding, model identification, native session management, register caching, parameter transactions, energy calculation and Home Assistant publication into dedicated components.
+- Introduced compile-time firmware profile selection.
+- Consolidated shared functionality across the Passive, DCM Read Only and Write User profiles.
+- Retained a separate expert-level Service profile with additional permission requirements.
+- Centralized model-specific register mappings, page geometry and controller qualification.
+- Preserved the existing single UART/RX/TX/DE ownership and controller-confirmed transaction safeguards.
+- Added firmware version, model, profile and source identification diagnostics.
 
-### Distribution and repository layout
+### iTec XT and XTR model support
 
-- Download [Thermia.yaml](Thermia.yaml) for ESPHome; dependencies are fetched from the original, pinned 1.0.0 tag. The tag and its entry-file path are unchanged.
-- Technical source files are grouped under [firmware/](firmware/) on main; the source bytes and source ID are unchanged. Existing pinned installations do not need to change paths.
-- Previous standalone releases remain in [archive/](archive/). The original tag retains the original release notes and file layout.
+- Added dedicated firmware configurations for both iTec XT and iTec XTR.
+- Extended model identification and model-specific telemetry presentation.
+- Included XT 10, 14 and 16 kW single-phase and three-phase controller profiles.
+- Added model-aware selection of hydraulic measurements, controller settings and outdoor-unit telemetry.
+- Prevented unsupported model-specific measurements from appearing as ordinary entities on the wrong model.
+- Separated model selection from observed controller qualification.
 
----
+XT configurations have passed target compilation. Native operation on XT has not yet been locally verified.
 
-This file records the public iTec XT/XTR firmware release history. Starting with local 1.0.0, Passive, DCM Read Only, Write User and Service are selectable profiles in one package. Earlier entries refer to historical standalone versions; Passive 1.1 was **not** an upgrade to either active variant.
+### Expanded Passive monitoring
 
-For the current firmware and installation instructions, see the [release installation guide](README.md). Entries describe source changes and the verification available at the time; they are **not** a guarantee of full ESPHome compilation or live behaviour on another Thermia controller.
+- Migrated Passive monitoring to the shared C++ receive-only implementation.
+- Added observed compressor starts, running time, duty cycle and average operating frequency.
+- Added observation coverage, compressor off-time statistics and defrost duration statistics.
+- Added circulation pump command monitoring and measured-versus-target supply temperature deviation.
+- Added unified operating-state and operating-activity presentation.
+- Expanded CM930, installation and outdoor-unit telemetry.
+- Retained passive alarm decoding, controller clock observation and source-specific freshness handling.
+
+Passive remains receive-only and does not transmit on the RS485 bus.
+
+### Expanded DCM Read Only functionality
+
+- Migrated DCM Read Only to the shared native communication architecture.
+- Expanded read-only controller configuration and Service parameter monitoring.
+- Added performance statistics and applicable energy monitoring.
+- Improved model-aware controller data presentation and source qualification.
+- Consolidated calendar, alarm, clock and parameter refresh handling with the active firmware architecture.
+- Added compile-time restrictions against semantic parameter changes.
+
+DCM Read Only requires native protocol communication but does not intentionally modify heat pump settings.
+
+### Native communication and recovery
+
+- Consolidated controller recognition, session establishment, synchronization, refresh and recovery into shared native lifecycle components.
+- Centralized register freshness and session-specific transaction metadata.
+- Retained automatic recovery after ESP restart and established controller restart handling.
+- Preserved qualified automatic refresh of current parameters, calendar data, alarms and extended Service parameters.
+- Retained controller-confirmed User parameter changes and separate Service permissions.
+- Preserved existing CRC validation, response admission, collision protection, bounded transactions and ABORT controls.
+- Disabled retired experimental transport exceptions and private protocol tracing.
+
+Previously established native startup and recovery functionality is retained; not every recovery route has been independently revalidated on this exact release.
+
+### Energy monitoring — new
+
+Introduced integrated energy estimation for the supported active XTR profiles.
+
+- Estimated instantaneous electrical power.
+- Estimated water flow.
+- Signed thermal power estimation.
+- Estimated delivered heating and hot-water energy.
+- Estimated extracted cooling and defrost energy.
+- Persistent cumulative energy counters.
+- Daily, monthly and yearly energy statistics.
+- Observation-time and data-coverage tracking.
+- Separate electrical consumption estimates for heating, hot water, cooling, defrost, standby and unclassified operation.
+- Periodic storage checkpoints and restoration of supported cumulative statistics.
+
+The basic XTR energy model is included in active profiles. Additional advanced analysis can be enabled through `show_energy_advanced`.
+
+Energy values are estimates, not certified electricity or heat-meter measurements.
+
+### Efficiency and OEM performance analysis — new
+
+- Estimated instantaneous heating and hot-water COP.
+- Energy-weighted net COP and paired electrical/thermal observation statistics.
+- Estimated cooling EER.
+- OEM reference thermal power, electrical power and COP.
+- Comparison between estimated operating efficiency and manufacturer reference performance.
+- Configurable electrical power coefficients and assumed water-flow parameters.
+- Estimated performance maps grouped by outdoor temperature, condenser outlet temperature and compressor frequency.
+- Theoretical Carnot efficiency reference.
+
+OEM reference calculations use manufacturer table interpolation without claiming measured instantaneous part-load performance.
+
+### Refrigeration and advanced performance diagnostics — new
+
+Added optional XTR diagnostic calculations including:
+
+- R290 saturation temperature under absolute and gauge pressure assumptions.
+- Estimated condensing temperature.
+- Condenser approach temperature.
+- Discharge gas temperature relative to saturation temperature.
+- Condensing-to-outdoor-air temperature lift.
+- Compressor current relative to operating frequency.
+- Compressor frequency-hours.
+- Water outlet-to-outdoor temperature lift.
+
+These calculated diagnostics are engineering estimates and depend on source quality and the selected assumptions.
+
+### Electricity price and cost monitoring — new
+
+- Added an ESPHome API action for supplying electricity tariff information.
+- Added current tariff and estimated electrical cost rate.
+- Added estimated daily, monthly, yearly and cumulative electricity costs.
+- Added tariff coverage diagnostics.
+- Added advisory tariff-band information.
+
+Price information must be supplied externally. The firmware does not automatically retrieve electricity market prices or automatically change heat pump settings based on price.
+
+### Calendar and controller clock
+
+Retained the functionality developed in the preceding Write User and Service releases within the shared architecture:
+
+- Shared 32-slot calendar editor.
+- Weekly and date-range scheduling.
+- Native Home Assistant date and time controls.
+- Qualified calendar refresh and controller-confirmed changes.
+- Controller clock display and manual synchronization.
+- Independent RTC refresh.
+- Optional automatic clock synchronization, disabled by default.
+
+### Home Assistant improvements
+
+- Introduced more consistent functional entity categories and naming.
+- Added model and firmware-profile diagnostics.
+- Added configurable visibility for duplicate entities, advanced diagnostics and optional hydraulic measurements.
+- Improved separation of normal operating values, OEM source values and experimental diagnostics.
+- Corrected diagnostic categories for read-only CM930 status entities.
+- Corrected XTR visibility of XT-only return and system supply temperatures.
+- Improved the Pending Writes diagnostic to include queued and active User and Service parameter work.
+- Retained separate transaction status for calendar and clock operations.
+
+Existing Home Assistant entity IDs may require migration when upgrading from the standalone firmware versions.
+
+### Home Assistant dashboard — new
+
+Introduced a comprehensive nine-view dashboard:
+
+1. Overview
+2. Controls
+3. Service
+4. Schedule
+5. Energy
+6. Energy Detail
+7. Performance
+8. Alarms
+9. Diagnostics
+
+The dashboard combines live operational monitoring, heat pump settings, calendar management, energy statistics and technical diagnostics.
+
+Energy Detail uses native Home Assistant statistics graphs. Performance uses native history graphs, retaining 24-hour operating trends. The simplified graph architecture reduces reliance on resource-intensive custom charts.
+
+The dashboard is optional and requires adaptation to the actual Home Assistant entity IDs.
+
+### Simplified installation and maintenance
+
+- Introduced a single downloadable `Thermia.yaml` configuration.
+- ESPHome automatically retrieves the required YAML packages and C++ components from GitHub.
+- Pinned firmware dependencies to release tag `itec-xt-xtr-local-v1.0.0`.
+- Grouped implementation files under the `firmware/` directory on the main branch.
+- Added a unified installation and migration guide.
+- Preserved previous standalone releases in the archive.
+- Retained the original release tag and source identity.
+
+### Validation
+
+**Firmware:** 1.0.0  
+**Source ID:** `28daefa86f11cb63d34d`  
+**ESPHome:** 2026.9.0
+
+- 16 configuration validation cases passed.
+- Eight target builds passed across XT, XTR and all four firmware profiles.
+- Successful independent compilation of the XTR Passive configuration using only the public GitHub package wrapper and local secrets.
+- Successful local XTR Service OTA installation on iTec XTR M 3N / CM930 2.4.2.
+- CURRENT synchronization: 4/4.
+- Calendar synchronization: 12/12 pages, 396 words.
+- Extended Service synchronization: 17/17 pages, 303 words.
+- Successful alarm and hot-water parameter refresh.
+- Selected controller-confirmed User and Service parameter changes.
+- Pending Writes activity followed by return to zero.
+- Zero CRC discrepancies, RX drops and parser resynchronizations in the observed 1,938-check validation interval.
+
+### Known limitations
+
+- XT native operation has not yet been locally verified.
+- A cold controller restart was not independently repeated on the exact final release source.
+- Energy, COP, EER and refrigeration calculations remain estimates.
+- Advanced energy functionality is restricted to the supported XTR model scope.
+- Dashboard entity mapping is installation-specific.
+- Compatibility with every controller revision and every installer-level setting is not claimed.
+
+See the installation guide for configuration, upgrades, supported functionality and rollback instructions.
+
 # Write version
 ## Write User 1.1 — 2026-11-27
 
