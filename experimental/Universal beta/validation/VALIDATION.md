@@ -1,12 +1,20 @@
 # Universal 1.1.0 Experimental — validation
 
-**SOURCE / STRUCTURAL CHECKS — PREPARED / NOT RUN.** The 1.0.0 validation below is historical and does not qualify this new distribution.
+**SOURCE / OFFLINE TESTED.** The 1.0.0 validation below is historical; the following 1.1.0 CI evidence is separate.
+
+## 2026-12-04 — actual ESPHome configuration validation
+
+- Initial CI: [run 47322534746](https://github.com/ryckema/Thermia_itec/actions/runs/47322534746), restricted verifier 18/18 PASS; actual XTR Passive configuration failed because an empty `globals` component became an invalid entry during remote package merge.
+- Fix: remove the empty globals module and its six Passive references. Preserve the historical digest reconstruction separately from the real ESPHome configuration.
+- Fixed source `3a5f6145eac7cf3594624503fb1889cbd50636ac`: [run 47322789661](https://github.com/ryckema/Thermia_itec/actions/runs/47322789661), restricted verifier 18/18 PASS and actual pinned Git-package `esphome config` XTR Passive PASS. Target build result pending; no flashing or physical bus operation.
+
+## Initial structural checks
 
 - All 18 ESPHome modules were checked against existing header paths (738 references); only their path prefixes were changed. Model profiles, native UART/DE owners, authentication route, user-write permissions and base YAML modules remain unchanged.
 - The replacement ordered page lookup was compared with the original linear lookup for all 65,536 possible 16-bit addresses; all indices match, including the final alarm page. This is a source-level algorithm check, not a target build.
 - The five read-only hour-counter descriptors were copied from the published XT/XTR local 1.0 source and appended to the passive and native decoder tables without reordering earlier indices. Existing qualification and cache freshness remain authoritative. New sensors are disabled by default.
 - Both dashboards retain six views and receive an availability-filtered OEM hours card and distribution metadata. Existing dashboard content is otherwise unchanged.
-- The restricted verifier now reverse-normalizes the ESPHome header paths before checking original module hashes and base digests; checks new overlays separately. Run `python3 validation/verify_public.py` from this source directory with PyYAML installed. The full resolver has not been rerun in the update environment; neither ESPHome configuration validation nor target compilation, live communication, or live HA rendering has been performed for 1.1.0.
+- The restricted verifier now reverse-normalizes the ESPHome header paths before checking original module hashes and base digests; checks new overlays separately. Run `python3 validation/verify_public.py` from this source directory with PyYAML installed. The initial update did not rerun the resolver; see the new CI results above. Target compilation, live communication and live HA rendering are not yet established.
 - Rollback: use the previous complete distribution at commit `e1c2b3e01026207d199c7056ab7a7c0e7fd59247` with the original local installation instructions. Do not mix headers or packages between revisions.
 
 ## Historical 1.0.0 validation

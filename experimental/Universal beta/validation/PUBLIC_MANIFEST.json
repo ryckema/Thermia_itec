@@ -1,7 +1,7 @@
 {
   "version": "1.1.0",
   "edition": "PUBLIC",
-  "status": "SOURCE / STRUCTURAL CHECKS",
+  "status": "SOURCE / OFFLINE TESTED",
   "experiment_status": "PREPARED / NOT RUN",
   "baseline": "Internal Core 1.0 FINAL (private source retained)",
   "public_recording_reference": "ryckema/Thermia_itec Write User 1.1, blob 850212bb9a9f4751b83bb9b1986c3c6b546e343b; previously published single exact match, unknown rejected",
@@ -193,8 +193,14 @@
     "distribution_metadata": "Diagnostic | Universal Distribution",
     "target_compiled": false,
     "live": false,
-    "full_resolver_rerun": false,
-    "passive_empty_globals_removed": true
+    "full_resolver_rerun": true,
+    "passive_empty_globals_removed": true,
+    "actual_esphome_config": {
+      "xtr_passive": "PASS",
+      "version": "2026.9.0",
+      "source_commit": "3a5f6145eac7cf3594624503fb1889cbd50636ac",
+      "ci_run": 47322789661
+    }
   },
   "prior_validation_scope": "Host policy, profile digests and dashboard simulation below are historical 1.0.0 evidence; not new 1.1.0 integrated test results."
 }

@@ -1,7 +1,7 @@
 # Thermia Universal 1.1.0 — Experimental
 
 **Distribution:** 1.1.0 Experimental / PUBLIC  
-**Status:** SOURCE / STRUCTURAL CHECKS — PREPARED / NOT RUN. ESPHome configuration validation, target compilation and live validation pending.
+**Status:** SOURCE / OFFLINE TESTED. XTR Passive ESPHome configuration validation passed; target compilation and live validation pending.
 
 Local monitoring and control of Thermia / Danfoss heat pumps using ESPHome and Home Assistant. This community project is not an official Thermia product.
 
@@ -38,18 +38,22 @@ These are controller mappings, not guarantees for all product/firmware combinati
 ### Recommended: pinned Git package
 
 1. Back up your working ESPHome configuration, firmware and original controller settings. Use ESPHome 2026.9.0.
-2. Download [Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/main/experimental/Thermia.yaml) into your ESPHome configuration directory, or copy its contents into your existing device YAML. This is the only project YAML to download manually. ESPHome retrieves the pinned source package, nested YAML and C++ headers from GitHub. This installation route is a prepared candidate; report any configuration or build error before flashing.
+2. Download [Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/main/experimental/Thermia.yaml) into your ESPHome configuration directory, or copy its contents into your existing device YAML. This is the only project YAML to download manually. ESPHome retrieves the pinned source package, nested YAML and C++ headers from GitHub. The pinned package passed ESPHome configuration validation for XTR Passive; other profiles require their own configuration and build validation. Report any build error before flashing.
 3. Edit the model and profile to match your installation. Start with `firmware_profile: "passive"`. Retain existing device identity, credentials and verified GPIO settings when upgrading. Default identity is `thermia-itec` / `Thermia iTec` (HA entity prefix `thermia_itec_`).
 4. Configure your own local `secrets.yaml` with `wifi_ssid`, `wifi_password`, `thermia_api_encryption_key` and `thermia_fallback_password` where applicable. Never publish credentials.
 5. Run `esphome config Thermia.yaml`, then `esphome compile Thermia.yaml`. For a first installation flash via USB with the RS485 connection disconnected and verify wiring before connecting. For an existing compatible device, use OTA with a rollback image retained. Add the device using the ESPHome integration in Home Assistant.
 
-The package is pinned to source commit [`4e66e80030b6`](https://github.com/ryckema/Thermia_itec/commit/4e66e80030b651e533f97cee9bf950c7adc0301c) with `refresh: never`. Do not change the pin or mix dependencies between revisions. The profile-level Firmware Version/Build diagnostics retain the original Core 1.0.0 base IDs; the new **Diagnostic | Universal Distribution** identifies 1.1.0. The pinned source commit identifies the complete distribution.
+The package is pinned to source commit [`3a5f6145eac7`](https://github.com/ryckema/Thermia_itec/commit/3a5f6145eac7cf3594624503fb1889cbd50636ac) with `refresh: never`. Do not change the pin or mix dependencies between revisions. The profile-level Firmware Version/Build diagnostics retain the original Core 1.0.0 base IDs; the new **Diagnostic | Universal Distribution** identifies 1.1.0. The pinned source commit identifies the complete distribution.
 
 ### Alternative: local source checkout
 
 Download the complete pinned source tree and use [Universal beta/thermia.yaml](Universal%20beta/thermia.yaml), keeping its `packages/` and `components/` directories together. Do not copy the internal YAML alone. The older layout is retained for existing links.
 
-### New read-only telemetry
+### Build validation
+
+The first ESPHome CI run exposed an invalid empty Passive `globals` component after package merging. It has been removed from all six Passive profiles. The updated restricted verifier passed all 18 combinations, and XTR Passive passed actual `esphome config` using the pinned Git package. [CI run](https://github.com/ryckema/Thermia_itec/actions/runs/47322789661). Target compilation and physical operation remain separate milestones.
+
+## New read-only telemetry
 
 Five optional OEM hour counters (cooling, auxiliary stages 1–3, external heater) are available through existing qualified cache reads in all three profiles. Enable the corresponding diagnostic entities in HA if desired. Their presence does not imply the hardware is fitted or a mapping is live-verified on every model. Missing or stale source data remains unavailable. Both dashboards include these values when available. No extra TX requests or write permissions are introduced.
 

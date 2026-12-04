@@ -1,5 +1,12 @@
 # CM930 Universal development history
 
+## 1.1.0 Experimental — Passive package fix (2026-12-04)
+
+- Removed the empty `globals` module from all six Passive profiles after actual ESPHome configuration validation identified a required-type error. No protocol, entity, pin or write permission changes.
+- Restricted verifier re-run: 18/18 combinations passed; original canonical profile digests reconstructed with the historical empty list only in the verification code.
+- Actual XTR Passive pinned Git-package configuration: PASS, ESPHome 2026.9.0. [CI run](https://github.com/ryckema/Thermia_itec/actions/runs/47322789661). Target build and live operation pending.
+- Updated source pin: `3a5f6145eac7cf3594624503fb1889cbd50636ac`.
+
 ## 1.1.0 Experimental — 2026-12-04
 
 **SOURCE / STRUCTURAL CHECKS — PREPARED / NOT RUN.**
