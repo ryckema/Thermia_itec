@@ -24,7 +24,7 @@
       "firmware_profile": "passive",
       "source_id": "45e5fa373938e116",
       "canonical_merged_sha256": "9cbd838cc247472d6ced981d2bb3ae8152fc6b37e03dae215e235b72baab40bd",
-      "module_count": 15,
+      "module_count": 14,
       "removed_entities": 4
     },
     {
@@ -48,7 +48,7 @@
       "firmware_profile": "passive",
       "source_id": "04f9fed1029f3e6f",
       "canonical_merged_sha256": "ba8a4c0d05d9586e033779f29c48e2839a61a4cb0a6770236cabebf118a81937",
-      "module_count": 15,
+      "module_count": 14,
       "removed_entities": 4
     },
     {
@@ -72,7 +72,7 @@
       "firmware_profile": "passive",
       "source_id": "296d014acd971966",
       "canonical_merged_sha256": "fdf782454a1b103c19abeeccfb5c2f382fb5eef6c39d1b2b37d216d7d8559eca",
-      "module_count": 15,
+      "module_count": 14,
       "removed_entities": 4
     },
     {
@@ -96,7 +96,7 @@
       "firmware_profile": "passive",
       "source_id": "45b8bd7479d6543d",
       "canonical_merged_sha256": "7110d645711c3f6ede75dd08867d2fe7341dd5e4a15023146bc7bd1908cdffa1",
-      "module_count": 15,
+      "module_count": 14,
       "removed_entities": 4
     },
     {
@@ -120,7 +120,7 @@
       "firmware_profile": "passive",
       "source_id": "e10a2c1ec2de5cdc",
       "canonical_merged_sha256": "95bc1e598b30641a4288e96f4999164bbc4a0bb6dfc2047c6d75793261e6e827",
-      "module_count": 15,
+      "module_count": 14,
       "removed_entities": 4
     },
     {
@@ -144,7 +144,7 @@
       "firmware_profile": "passive",
       "source_id": "ccd2cc189ee5a604",
       "canonical_merged_sha256": "49c7be53cf94aacb89c6ba0b5ace5e11d93db4d094ea23a5bc78cced3da2e4e3",
-      "module_count": 15,
+      "module_count": 14,
       "removed_entities": 4
     },
     {
@@ -164,7 +164,7 @@
       "removed_entities": 90
     }
   ],
-  "module_count": 98,
+  "module_count": 97,
   "private_energy_removed": true,
   "private_approval_disabled": true,
   "target_compiled": false,
@@ -184,7 +184,7 @@
   },
   "atec_installer_tests": "disabled and removed from select options",
   "base_profile_version": "1.0.0",
-  "canonical_digest_scope": "Historical base profile configurations only; esphome header paths reverse-normalized. New read-only OEM hours and distribution metadata overlays checked separately by verify_public.py. Original source IDs identify the base profiles, not the complete 1.1.0 distribution.",
+  "canonical_digest_scope": "Historical base profile configurations only; esphome header paths reverse-normalized. New read-only OEM hours and distribution metadata overlays checked separately by verify_public.py. Original source IDs identify the base profiles, not the complete 1.1.0 distribution. Passive canonical reconstruction retains the historical empty globals list, removed from actual ESPHome configuration after CI failure.",
   "release_changes": {
     "relative_header_modules": 18,
     "header_references_checked": 738,
@@ -193,7 +193,8 @@
     "distribution_metadata": "Diagnostic | Universal Distribution",
     "target_compiled": false,
     "live": false,
-    "full_resolver_rerun": false
+    "full_resolver_rerun": false,
+    "passive_empty_globals_removed": true
   },
   "prior_validation_scope": "Host policy, profile digests and dashboard simulation below are historical 1.0.0 evidence; not new 1.1.0 integrated test results."
 }
