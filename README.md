@@ -13,9 +13,9 @@ The integration is developed and tested on a Thermia iTec XTR M with Total Compa
 
 One ESPHome package, with selectable model and profile, local telemetry, controller-confirmed control where supported, and a nine-view Home Assistant dashboard.
 
-**[Download Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/main/Thermia%20iTec%20XTR/Thermia.yaml)** · **[Installation and configuration](Thermia%20iTec%20XTR/README.md)** · **[Dashboard YAML](Thermia%20iTec%20XTR/dashboard/iTec_XT_XTR_local.yaml)** · **[Changelog and release notes](Thermia%20iTec%20XTR/CHANGELOG.md)**
+**[Download Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/main/Thermia%20iTec%20XTR/Thermia.yaml)** · **[Step-by-step installation guide](Thermia%20iTec%20XTR/INSTALLATION_GUIDE.md)** · **[Technical documentation](Thermia%20iTec%20XTR/README.md)** · **[Dashboard YAML](Thermia%20iTec%20XTR/dashboard/iTec_XT_XTR_local.yaml)** · **[Changelog and release notes](Thermia%20iTec%20XTR/CHANGELOG.md)**
 
-Download [Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/main/Thermia%20iTec%20XTR/Thermia.yaml) into ESPHome. This is the only project YAML you need to copy manually: ESPHome fetches the pinned package, nested YAML includes and C++ headers from GitHub. See the [installation guide](Thermia%20iTec%20XTR/README.md#recommended-pinned-git-package). Release tag: `itec-xt-xtr-local-v1.0.0`; source ID: `28daefa86f11cb63d34d`. No separate cloud account or HA custom integration is required for the native ESPHome connection.
+Download [Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/main/Thermia%20iTec%20XTR/Thermia.yaml) into ESPHome. This is the only project YAML you need to copy manually: ESPHome fetches the pinned package, nested YAML includes and C++ headers from GitHub. See the [step-by-step installation guide](Thermia%20iTec%20XTR/INSTALLATION_GUIDE.md). Release tag: `itec-xt-xtr-local-v1.0.0`; source ID: `28daefa86f11cb63d34d`. No separate cloud account or HA custom integration is required for the native ESPHome connection.
 
 | Profile | Purpose |
 |---|---|
@@ -73,146 +73,27 @@ The iTec Eco beta provides a Home Assistant room thermostat (`climate`), indoor-
 
 The emulation is designed to fail closed: the standard room-sensor response switch starts **OFF**, stale room-temperature input stops responses via a watchdog, and detection of a physical room sensor on the same bus blocks emulated replies. The extended profile adds a guard for an existing `0x0F` peer. The YAML source identifies iTec Eco 5 and Eco 8 as tested targets; **other Eco and XTR configurations are not automatically interchangeable**.
 
-For configuration, supported entities, hardware connections, safeguards and attribution, consult the [**iTec Eco README**](Write%20(Beta)/iTec%20Eco/README.md). The hardware and installation steps below primarily describe the **iTec XTR M** setup.
+For configuration, supported entities, hardware connections, safeguards and attribution, consult the [**iTec Eco README**](Write%20(Beta)/iTec%20Eco/README.md). The hardware and installation guide for XT/XTR describes the **iTec XTR M** reference setup.
 
 ## Hardware requirements
 
-You only need a few inexpensive components to get started.
-
-### What you'll need
-
-| Component | Description |
-|---|---|
-| ESP32 board | [Waveshare ESP32-S3-RS485-CAN](https://www.waveshare.com/esp32-s3-rs485-can.htm) |
-| RJ45 breakout | RJ45 male to 8-pin screw-terminal adapter |
-| Wires | Two short wires for RS485 A and B |
-| Power supply | USB cable and compatible USB charger |
-| Multimeter | Recommended for verifying the electrical connections |
-
-The **Waveshare ESP32-S3-RS485-CAN** is the board used for this project. It combines an ESP32-S3 microcontroller, Wi-Fi connectivity and an integrated RS485 interface.
-
-No separate RS485-to-USB converter or additional microcontroller is required.
-
-You can use a stripped Ethernet/UTP cable instead of an RJ45 breakout adapter, but I recommend the breakout adapter. It makes the wiring cleaner and easier to verify or change.
+The reference gateway is the [Waveshare ESP32-S3-RS485-CAN](https://www.waveshare.com/esp32-s3-rs485-can.htm), powered separately via USB. See the [complete hardware list](Thermia%20iTec%20XTR/INSTALLATION_GUIDE.md#1-requirements).
 
 ### Wiring
 
-The following connections are used for the Thermia iTec XTR M:
-
-| Thermia RJ45 pin | Signal | Waveshare connection |
-|---|---|---|
-| Pin 1 | RS485 A (+) | A |
-| Pin 3 | RS485 B (−) | B |
-
-Only these two communication wires are required for this setup.
-
-The ESP32 is powered separately through USB.
-
-**Important:** The RJ45 connector also carries power. Do not connect the heat pump's power supply pins directly to the Waveshare RS485 terminals.
-
-I strongly recommend using a multimeter to verify the electrical connections before connecting the Waveshare.
+Follow the [RJ45 pinout verification](Thermia%20iTec%20XTR/INSTALLATION_GUIDE.md#8-identify-the-rs485-connections) and [RS485 wiring instructions](Thermia%20iTec%20XTR/INSTALLATION_GUIDE.md#9-connect-the-esp32-to-the-heat-pump) for the reference installation. The RJ45 connector also carries 12 V; verify the pinout before connecting the gateway.
 
 ## Installation guide
 
-### Step 1 — Prepare your hardware
+**[Start here: step-by-step ESPHome installation guide](Thermia%20iTec%20XTR/INSTALLATION_GUIDE.md)**
 
-You will need:
+The guide covers hardware, firmware download, model and profile selection, secrets, first USB flash, Home Assistant discovery, wiring, passive monitoring, optional native communication and user controls, energy monitoring and troubleshooting.
 
-- Waveshare ESP32-S3-RS485-CAN
-- RJ45 male to 8-pin breakout adapter
-- Two short wires
-- USB cable and USB power supply
-- Multimeter (recommended)
-
-For initial setup, leave the Waveshare disconnected from the heat pump.
-
-### Step 2 — Install ESPHome
-
-The validated release uses ESPHome **2026.9.0**. ESPHome is used to compile and upload the firmware to the Waveshare ESP32.
-
-You can use ESPHome through Home Assistant or a standalone ESPHome installation.
-
-Visit [esphome.io](https://esphome.io/) for installation instructions.
-
-If you're already running Home Assistant, using the ESPHome Device Builder is generally the easiest option.
-
-### Step 3 — Download the firmware
-
-Download [Thermia.yaml](https://raw.githubusercontent.com/ryckema/Thermia_itec/main/Thermia%20iTec%20XTR/Thermia.yaml) or copy its contents into your ESPHome device configuration. ESPHome downloads the complete source package automatically; no manual copying of packages or components is needed. See the [iTec XT/XTR local 1.0 installation guide](Thermia%20iTec%20XTR/README.md). The [archived releases](Thermia%20iTec%20XTR/archive/) remain available for rollback.
-
-### Step 4 — Configure ESPHome
-
-Follow the [installation guide](Thermia%20iTec%20XTR/README.md) to configure Thermia.yaml, select model/profile and configure the required local secrets: `wifi_ssid`, `wifi_password`, `thermia_api_encryption_key`, `thermia_fallback_password`. Preserve the existing device identity, secrets, GPIO wiring and NVS when upgrading. Start passive when commissioning a different installation. Validate the configuration and compile before flashing. Do not publish your credentials.
-
-### Step 5 — Flash the ESP32
-
-Connect the Waveshare ESP32-S3-RS485-CAN to your computer using a USB data cable.
-
-In ESPHome:
-
-1. Select the device and open its configuration.
-2. Compile the firmware.
-3. Choose the USB installation method.
-4. Flash the firmware to the ESP32.
-5. Verify that the device connects to Wi-Fi.
-
-The first upload is typically performed over USB. Subsequent updates can be installed through ESPHome OTA.
-
-### Step 6 — Verify the Thermia RJ45 pinout and connect the gateway
-
-Before connecting the Waveshare board to your Thermia heat pump, I strongly recommend checking the electrical pinout of the Thermia RJ45 communication port using a multimeter.
-
-**Expected RJ45 pinout**
-
-| RJ45 pins | Expected function |
-|---|---|
-| 1 + 2 | RS485 A |
-| 3 + 4 | RS485 B |
-| 5 + 6 | Ground / reference (GND) |
-| 7 + 8 | +12 V supply |
-
-**How to check with a multimeter**
-
-1. Leave the Waveshare disconnected and keep the Thermia powered so the port voltages can be measured.
-2. Set your multimeter to **DC voltage (V⎓)**, with a range of at least 20 V.
-3. Using the RJ45 breakout adapter, place the black probe on pin 5 (expected GND).
-4. Measure pin 7 with the red probe. You should expect approximately **+12 V DC**.
-5. Measure pins 1 and 3 separately relative to pin 5. These are expected to carry RS485 data signals, generally measuring **around 4 V DC**.
-6. Optionally measure between pins 1 and 3 to check for a differential RS485 voltage.
-
-RS485 voltage readings depend on bus activity and biasing, so there is no single guaranteed voltage to expect on the data pins. A multimeter can help identify the power and reference connections, but cannot conclusively determine the RS485 A/B polarity.
-
-**Do not connect the Waveshare if your measurements contradict the expected pinout.** Avoid accidentally bridging adjacent RJ45 terminals with the multimeter probes.
-
-Once verified, connect:
-
-- Thermia RJ45 pin 1 → Waveshare RS485 A
-- Thermia RJ45 pin 3 → Waveshare RS485 B
-
-Leave all other RJ45 pins unconnected to the Waveshare and power it separately using USB.
-
-The ESP32 should now begin receiving communication from the heat pump.
-
-### Step 7 — Add the device to Home Assistant
-
-With the Waveshare connected to your Wi-Fi network, Home Assistant should be able to discover it through the ESPHome integration.
-
-If automatic discovery doesn't work:
-
-1. Open **Settings → Devices & services** in Home Assistant.
-2. Add the ESPHome integration.
-3. Enter the device's IP address or hostname.
-4. Complete the connection using the configured API encryption key.
-
-Once connected, the available Thermia sensors should appear as Home Assistant entities.
-
-The exact number of sensors depends on the firmware variant and the data available on the bus.
+For pinned package details, alternative local builds, advanced substitutions, upgrades and validation scope, see the [technical documentation](Thermia%20iTec%20XTR/README.md).
 
 ## Starting DCM session
 
-Active profiles transmit protocol traffic and require native session qualification before reads or writes. Keep the normal authorized bus topology and do not use a second competing active DCM peer. Verify native session, current configuration freshness, and write readiness before editing a setting. On the qualified XTR route, Write User readiness may be established automatically after synchronization; this does not change a setting. Service permission is separate and starts off. Retained-session recovery after OTA is locally verified on the documented XTR installation. The controller must confirm settings; a transport ACK alone is not proof of a parameter change.
-
-Use the existing Start or Recover Native Session action when appropriate, and ABORT Native Session or ABORT Service Write if behavior is unexpected. ABORT does not undo already accepted settings. See the [installation guide](Thermia%20iTec%20XTR/README.md) for operation, guards and rollback. Cold controller startup was not repeated for this exact release; do not repeatedly restart the controller or bypass protections.
+Follow the [optional native communication procedure](Thermia%20iTec%20XTR/INSTALLATION_GUIDE.md#11-enable-native-communication-optional) after verifying passive monitoring. For detailed diagnostics, qualified write readiness and rollback, refer to [commissioning and native readiness](Thermia%20iTec%20XTR/README.md#commissioning-and-native-readiness) and [operation, abort and rollback](Thermia%20iTec%20XTR/README.md#operation-abort-and-rollback).
 
 ## Supported hardware
 
