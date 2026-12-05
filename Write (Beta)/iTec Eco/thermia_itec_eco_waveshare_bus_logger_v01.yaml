@@ -1589,8 +1589,14 @@ uart:
                       case 25:
                         unit_state = "Water flow + compressor";
                         break;
+                      case 26:
+                        unit_state = "Water flow (defrost)";
+                        break;
                       case 27:
                         unit_state = "Water flow + compressor (defrost)";
+                        break;
+                      case 30:
+                        unit_state = "Water flow + fan (defrost)";
                         break;
                       case 28:
                         unit_state = "Water flow + fan";
@@ -1793,6 +1799,9 @@ uart:
                   }
 
                   // Candidate 0.1 C temperatures observed in 0x1E FC10 writes (15m capture).
+                  // Confirmed 0.1 C temperatures on Thermia iTec ECO Total HQ (0x1E FC10):
+                  // 0x0014 = Condenser Inlet (LAUHD. TULO), 0x0015 = Condenser Outlet (LAUHD. LAHTO),
+                  // 0x0016 = Refrigerant Temperature 1 (KYLMA-AINE 1).
                   if (start <= 0x0014 && (uint32_t(start) + uint32_t(count)) > 0x0014) {
                     const float t14 = float(reg_s(0x0014)) / 10.0f;
                     if (t14 > -50.0f && t14 < 150.0f) {
@@ -1803,6 +1812,13 @@ uart:
                     const float t15 = float(reg_s(0x0015)) / 10.0f;
                     if (t15 > -50.0f && t15 < 150.0f) {
                       publish_float_if_changed(id(thermia_1e_fc10_temp_0015_candidate), t15, 0.05f);
+                    }
+                  }
+                  if (start <= 0x0014 && (uint32_t(start) + uint32_t(count)) > 0x0015) {
+                    const float t14 = float(reg_s(0x0014)) / 10.0f;
+                    const float t15 = float(reg_s(0x0015)) / 10.0f;
+                    if (t14 > -50.0f && t14 < 150.0f && t15 > -50.0f && t15 < 150.0f) {
+                      publish_float_if_changed(id(thermia_1e_fc10_delta_t), t15 - t14, 0.05f);
                     }
                   }
                   if (start <= 0x0016 && (uint32_t(start) + uint32_t(count)) > 0x0016) {
@@ -2353,6 +2369,19 @@ uart:
                     ) > 0xA80F
                   ) {
                     publish_float_if_changed(id(thermia_demand_raw), float(write_reg_s(0xA80F)), 0.5f);
+                  }
+
+                  // SLAVE 0x02 - Heating circulation pump speed (A810), confirmed on Total HQ:
+                  // 10% during DHW, jumps to 30%+ immediately when switching to Heating.
+                  if (
+                    slave == 0x02 &&
+                    write_start <= 0xA810 &&
+                    (
+                      uint32_t(write_start) +
+                      uint32_t(write_count)
+                    ) > 0xA810
+                  ) {
+                    publish_float_if_changed(id(thermia_heating_pump_speed), float(write_reg_s(0xA810)), 0.5f);
                   }
 
 
@@ -3191,6 +3220,14 @@ sensor:
     update_interval: never
 
   - platform: template
+    id: thermia_heating_pump_speed
+    name: "Heating Circulation Pump Speed"
+    accuracy_decimals: 0
+    unit_of_measurement: "%"
+    state_class: measurement
+    update_interval: never
+
+  - platform: template
     id: thermia_controller_state_a80c
     name: "Controller Output Bits Raw A80C"
     accuracy_decimals: 0
@@ -3496,37 +3533,41 @@ sensor:
 
   - platform: template
     id: thermia_1e_fc10_temp_0014_candidate
-    name: "Condenser Inlet (0x1E FC10 0x0014 candidate)"
+    name: "Condenser Inlet"
     unit_of_measurement: "°C"
     device_class: temperature
     state_class: measurement
     accuracy_decimals: 1
-    entity_category: diagnostic
-    disabled_by_default: true
     update_interval: never
 
 
   - platform: template
     id: thermia_1e_fc10_temp_0015_candidate
-    name: "Condenser Outlet (0x1E FC10 0x0015 candidate)"
+    name: "Condenser Outlet"
     unit_of_measurement: "°C"
     device_class: temperature
     state_class: measurement
     accuracy_decimals: 1
-    entity_category: diagnostic
-    disabled_by_default: true
+    update_interval: never
+
+
+  - platform: template
+    id: thermia_1e_fc10_delta_t
+    name: "Condenser Delta T"
+    unit_of_measurement: "°C"
+    state_class: measurement
+    accuracy_decimals: 1
     update_interval: never
 
 
   - platform: template
     id: thermia_1e_fc10_temp_0016_candidate
-    name: "Refrigerant Temperature 1 (0x1E FC10 0x0016 candidate)"
+    name: "Refrigerant Temperature 1"
     unit_of_measurement: "°C"
     device_class: temperature
     state_class: measurement
     accuracy_decimals: 1
     entity_category: diagnostic
-    disabled_by_default: true
     update_interval: never
 
 

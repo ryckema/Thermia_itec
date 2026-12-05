@@ -183,3 +183,41 @@ Credit where credit is due:
   Pioneered the transmit-side reverse engineering and verification of the `0x0A` Modbus room sensor emulation on iTec Eco hardware: measured turnaround timing (~145 ms timeout), verified indoor temperature adoption (`@46000`), discovered the room setpoint request mechanism (`@46001`), and experimentally confirmed the hot-water top-up trigger (`@46002`) and status word (`@46022`).
 - **ryckema ([ryckema/Thermia_itec](https://github.com/ryckema/Thermia_itec)):**
   Original register analysis, semantic definitions (`B3B0` / `B3B1` / `B3C5`), DHP-AQ controller models, and the comprehensive baseline ESPHome passive decoder upon which this build is built.
+
+---
+
+## 7. Thermia iTec ECO Total HQ – Verified Telemetry & Two-Pump Architecture
+
+Developed and verified on a **Thermia iTec ECO Total HQ** (Danfoss DHP-AQ controller family) using live RS485 bus captures, controller display cross-checks, and Home Assistant telemetry (including Optimum tuning, DHW cycles, and full defrost cycles).
+
+### 1. Two Separate Water Loops & Pumps
+1. **Heating / Radiator Loop (`heating_circulation_pump_speed`, `0x02:A810`)**
+   - **Sensors:** `supply_temperature` (`0x02:A7F8`), `return_water_temperature` (`0x02:A7F9`), `supply_return_delta_t` (`supply - return`).
+   - **Behavior:** Controlled by **`optimum_circulation_delta_t`** (e.g. `5.0 K`).
+     - When `supply_return_delta_t` exceeds `5 K` (e.g. `7–8 °C` post-defrost), `heating_circulation_pump_speed` ramps up (`31–32% → 55–66%`) and ramps back down once `delta_t <= 5.0 °C`.
+     - Observed range in heating: `30–66%` (avg `46.2%`). Drops to `5–10%` during defrost and holds `10%` during DHW charging.
+     - Runs freely below `optimum_heating_min_flow` (`50%`) and `optimum_standby_flow` (`30%`), proving those flow % limits do **not** govern this pump.
+
+2. **Condenser / Heat-Exchanger Charge Loop (`condenser_pump_speed`, `0x02:A80F`)**
+   - **Sensors:** `condenser_inlet` (`0x1E FC10 0x0014`), `condenser_outlet` (`0x1E FC10 0x0015`), `condenser_delta_t` (`outlet - inlet`, `0.1 °C` resolution).
+     - In normal heating: `condenser_inlet` runs ~`2 °C` warmer than `return_water_temperature` (e.g. `32 °C` vs `30 °C`, `condenser_delta_t = 2–3 °C`).
+     - In defrost: `condenser_delta_t` goes negative (`-1.0 °C`, e.g. inlet `34 °C` / outlet `33 °C`).
+   - **Behavior:** Governed directly by the **Optimum flow % settings**:
+     - `optimum_heating_min_flow` (`50%`): previously `80%` clamped `condenser_pump_speed` at `80–82%`; at `50%` it modulates `47–79%`.
+     - `optimum_heating_max_flow` (`95%`): upper limit in heating.
+     - `optimum_hot_water_min_flow` (`40%`): DHW cycles start at `40%` and ramp up (`40–100%`).
+     - `optimum_standby_flow` (`30%`): `condenser_pump_speed` holds `30%` in standby/blocked.
+     - `optimum_circulation_flow` (`80%`): `condenser_pump_speed` jumps to `80%` during defrost.
+
+### 2. Defrost & Outdoor Unit Registers (Verified)
+- **`outdoor_unit_status_flags` (`0x1E FC04 0x0015`) bit `0x04` (`+4`)** = Defrost active (`545 / 0x221` normal → `549 / 0x225` during defrost), mapped to `defrost_active`.
+- **`outdoor_unit_state_bits_raw` (`0x1E FC04 0x0014`)**:
+  - Normal heating: `61` (`0x3D` — persistent `0x20` bit + `0x10 | 0x08 | 0x04 | 0x01`).
+  - Full observed defrost transition chain while `expansion_valve_steps` opens to `1300`:
+    `61` (heating) → `62` (`0x3E`, `0x02` defrost bit on) → `58` (`0x3A`, fan `0x04` off) → `59` (`0x3B`, compressor `0x01` on at `40 Hz`) → `58` (compressor off / drain) → `56` (`0x38`, `0x02` off as `0x1E:0015` returns `549 → 545`) → `60` (`0x3C`, fan on) → `61` (heating).
+- **Entity cleanup:** `condenser_inlet`, `condenser_outlet`, `condenser_delta_t`, `heating_circulation_pump_speed`, `return_water_temperature`, `supply_return_delta_t`, and `refrigerant_temperature_1` (`0x1E FC10 0x0016`) are all active without `_candidate` suffixes. The unused `0x1E FC04` slots (`0x0000`, `0x0001`, `0x0002`, `0x0008`) are labeled `(unpopulated on iTec Eco)`.
+
+### 3. Remaining Unmapped / `unknown` Entities
+- `condenser_delta_t_unpopulated_on_itec_eco` (`unknown` — redundant now that `condenser_delta_t` works via `0x1E FC10`)
+- `operation_mode_candidate` / `high_power` (`unknown` until seen on the bus via menu visit / `0x0F` sync)
+- Unexplained flag bits: `a80c` (`0x10`, `0x20`), `a80e` (`0x08`, `0x20`), `afdc` (`0`/`32` toggling periodically in sync with `a80e`)
