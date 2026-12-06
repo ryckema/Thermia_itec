@@ -1,10 +1,13 @@
-# Thermia iTec XT/XTR — ESPHome & Home Assistant
+# Thermia iTec XT/XTR & iTec Eco — ESPHome & Home Assistant
 
-Local monitoring and control of Thermia iTec XT/XTR heat pumps using ESP32, ESPHome and Home Assistant.
+Local monitoring and control of Thermia iTec XT/XTR and Thermia iTec Eco heat pumps using ESP32, ESPHome and Home Assistant.
 
-This project provides a local, cloud-independent integration for Thermia iTec XT/XTR heat pumps by communicating directly with the heat pump's internal RS485 bus.
+This project provides a local, cloud-independent integration for Thermia iTec heat pumps by communicating directly with the heat pump's internal RS485 bus.
 
-The integration is developed and tested on a Thermia iTec XTR M with Total Compact indoor unit, using an ESP32-S3 with an RS485 interface. For ATEC, see the separate [Thermia ATEC project](https://github.com/fclauson/Thermia-ATEC-ESP-emulator-of-DCOM).
+- **iTec XT/XTR:** Developed and tested on a Thermia iTec XTR M with Total Compact indoor unit, using an ESP32-S3 with an RS485 interface.
+- **iTec Eco:** Separate Write (Beta) integration for the Danfoss DHP-AQ controller family, verified on Thermia iTec Eco 5, Eco 8 and **Thermia iTec ECO Total HQ** (see [iTec Eco — separate Write Beta](#itec-eco--separate-write-beta) and the [iTec Eco README](Write%20(Beta)/iTec%20Eco/README.md)).
+
+For ATEC, see the separate [Thermia ATEC project](https://github.com/fclauson/Thermia-ATEC-ESP-emulator-of-DCOM).
 
 
 ## Features
@@ -66,12 +69,13 @@ Some values depend on the heat pump configuration, available bus messages and fi
 
 The repository also contains a **separate, experimental ESPHome integration for the Thermia iTec Eco** (Danfoss DHP-AQ controller family): [**Write (Beta) / iTec Eco**](Write%20(Beta)/iTec%20Eco/). This is **not** the iTec XTR Write User 1.1 firmware: the Eco profiles emulate the local **`0x0A` room sensor**, rather than providing the XTR's native DCM Write User control path.
 
-The iTec Eco beta provides a Home Assistant room thermostat (`climate`), indoor-temperature input, bidirectional room-setpoint requests and a one-shot domestic hot-water **top-up** control. The profiles also expose relevant controller settings and diagnostics. Two standalone YAML options are available:
+The iTec Eco beta provides a Home Assistant room thermostat (`climate`), indoor-temperature input, bidirectional room-setpoint requests and a one-shot domestic hot-water **top-up** control. The profiles also expose relevant controller settings and diagnostics, including two-pump telemetry (`A80F` condenser pump + `A810` heating circulation pump), `0.1 °C` condenser/refrigerant sensors, return water / ΔT, defrost detection (`0x1E:0015 & 0x04`), and flash persistence for `0x0F` settings pages. Three standalone YAML options are available:
 
 - **[Standard room sensor profile](Write%20(Beta)/iTec%20Eco/thermia_itec_eco_waveshare_room_sensor_v01.yaml):** `0x0A` room-sensor emulation with temperature, setpoint and top-up functions.
 - **[Extended `0x0F` ACK profile](Write%20(Beta)/iTec%20Eco/thermia_itec_eco_waveshare_room_sensor_0f_ack_v01.yaml):** the same room-sensor features plus optional `0x0F` Online/DCM transport acknowledgements and `0x0708` idle replies. These acknowledgements do **not** imply a complete Thermia Online authentication or cloud session.
+- **[Bus logger profile](Write%20(Beta)/iTec%20Eco/thermia_itec_eco_waveshare_bus_logger_v01.yaml):** diagnostic variant of the extended `0x0F` ACK room-sensor profile with register-change and `0x1E` block logging enabled for reverse-engineering captures.
 
-The emulation is designed to fail closed: the standard room-sensor response switch starts **OFF**, stale room-temperature input stops responses via a watchdog, and detection of a physical room sensor on the same bus blocks emulated replies. The extended profile adds a guard for an existing `0x0F` peer. The YAML source identifies iTec Eco 5 and Eco 8 as tested targets; **other Eco and XTR configurations are not automatically interchangeable**.
+The emulation is designed to fail closed: the standard room-sensor response switch starts **OFF**, stale room-temperature input stops responses via a watchdog, and detection of a physical room sensor on the same bus blocks emulated replies. The extended profile adds a guard for an existing `0x0F` peer. The YAML source identifies **iTec Eco 5, Eco 8 and iTec ECO Total HQ** as tested targets; **other Eco and XTR configurations are not automatically interchangeable**.
 
 For configuration, supported entities, hardware connections, safeguards and attribution, consult the [**iTec Eco README**](Write%20(Beta)/iTec%20Eco/README.md). The hardware and installation guide for XT/XTR describes the **iTec XTR M** reference setup.
 
@@ -99,13 +103,12 @@ Follow the [optional native communication procedure](Thermia%20iTec%20XTR/INSTAL
 
 ### Heat pump
 
-| Component | Tested configuration |
-|---|---|
-| Manufacturer | Thermia |
-| Outdoor unit | iTec XTR M 3N |
-| Indoor unit | Total Compact |
-| Controller generation | Pre-Genesis / CM930 2.4.2 |
-| Communication | Internal RS485 bus |
+| Component | Tested XT/XTR configuration | Tested iTec Eco configuration |
+|---|---|---|
+| Manufacturer | Thermia | Thermia |
+| Models | iTec XTR M 3N (Total Compact) | iTec Eco 5, Eco 8, iTec ECO Total HQ |
+| Controller generation | Pre-Genesis / CM930 2.4.2 | Danfoss DHP-AQ controller family |
+| Communication | Internal RS485 bus | Internal RS485 bus (`0x0A` + passive/`0x0F`) |
 
 XT is selectable and target-compiled, but has not been locally verified. Other Thermia iTec XT/XTR models and older Danfoss-derived platforms may share parts of the protocol; compatibility has not been established for every model or controller firmware.
 
@@ -181,6 +184,6 @@ Thermia and Danfoss are trademarks of their respective owners.
 
 ---
 
-**Development platform:** Thermia iTec XTR M / Total Compact  
+**Development platforms:** Thermia iTec XTR M / Total Compact · Thermia iTec Eco (Eco 5, Eco 8, Total HQ)  
 **Integration:** ESP32-S3 · ESPHome · Home Assistant  
 **Repository:** [ryckema/Thermia_itec](https://github.com/ryckema/Thermia_itec)
