@@ -1,0 +1,45 @@
+# Thermia Core 2.0 XTR M — GitHub-pinned ESPHome installation.
+# WU1.1 static exact-match or private dynamic GPT01 provider.
+# This file has NO secrets or OEM key words. ESPHome >= 2026.9.0.
+# Keep the original device name for Home Assistant entity continuity.
+# Put Thermia_XTRM_KEYS.yaml and Thermia_XTRM_NO_KEYS.yaml NEXT TO this YAML.
+# Use your own existing /config/esphome/secrets.yaml; do not commit secrets.
+substitutions:
+  device_name: "thermia-itec-xtr"
+  friendly_name: "Thermia iTec XTR"
+
+  heatpump_model: "xtr"
+  firmware_profile: "service"
+
+  show_duplicate_entities: false
+  show_advanced_diagnostics: false
+  show_optional_hydraulics: false
+  show_test_controls: false
+  thermia_retained_ab_trace: false
+  show_energy_advanced: false
+  show_energy_metered: false
+
+  uart_tx_pin: GPIO17
+  uart_rx_pin: GPIO18
+  rs485_de_pin: GPIO21
+
+  thermia_xtr_public_cold_test: true
+
+  # "dynamic": requires all four local !secret entries. Recommended for XTR M
+  # after the 2026-12-10 live STATIC CHALLENGE MISMATCH.
+  # "static": known WU1.1 29-byte FC23 exact match; no DCM keys required.
+  thermia_dcm_approval_mode: "dynamic"
+  thermia_native_dcm_keys_enabled: ${'true' if thermia_dcm_approval_mode == 'dynamic' else 'false'}
+
+  thermia_git_commit: "a6263401764ff0997857873e430eed9a724ad4bf"
+
+packages:
+  thermia_core:
+    url: https://github.com/ryckema/Thermia_itec
+    ref: "a6263401764ff0997857873e430eed9a724ad4bf"
+    file: "experimental/XTR/thermia_core.yaml"
+    refresh: never
+
+  # Filename substitution is supported by ESPHome 2026.9.0.
+  # The NO_KEYS file contains no !secret references; static works without keys.
+  native_approval_secrets: !include Thermia_XTRM_${'KEYS' if thermia_dcm_approval_mode == 'dynamic' else 'NO_KEYS'}.yaml
