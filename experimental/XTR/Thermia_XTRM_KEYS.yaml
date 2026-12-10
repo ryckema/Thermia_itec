@@ -1,0 +1,8 @@
+# DCM approval credentials are read from your LOCAL secrets.yaml.
+# Add the four values to your existing secrets.yaml as quoted C++ uint32 literals,
+# e.g. 0xXXXXXXXXu. Never commit the actual values.
+substitutions:
+  thermia_native_dcm_key_0: !secret thermia_native_dcm_key_0
+  thermia_native_dcm_key_1: !secret thermia_native_dcm_key_1
+  thermia_native_dcm_key_2: !secret thermia_native_dcm_key_2
+  thermia_native_dcm_key_3: !secret thermia_native_dcm_key_3
