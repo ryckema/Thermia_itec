@@ -32,12 +32,12 @@ substitutions:
   thermia_dcm_approval_mode: "dynamic"
   thermia_native_dcm_keys_enabled: ${'true' if thermia_dcm_approval_mode == 'dynamic' else 'false'}
 
-  thermia_git_commit: "a6263401764ff0997857873e430eed9a724ad4bf"
+  thermia_git_commit: "9a244815b94089f7a74e66ff37a5fcdeaf2f2cfb"
 
 packages:
   thermia_core:
     url: https://github.com/ryckema/Thermia_itec
-    ref: "a6263401764ff0997857873e430eed9a724ad4bf"
+    ref: "9a244815b94089f7a74e66ff37a5fcdeaf2f2cfb"
     file: "experimental/XTR/thermia_core.yaml"
     refresh: never
 
@@ -46,6 +46,6 @@ packages:
   # from your local secrets.yaml via ESPHome's main-config fallback.
   native_approval_secrets:
     url: https://github.com/ryckema/Thermia_itec
-    ref: "9123284b269c61f7b559327f85fe0b6952464f47"
+    ref: "9a244815b94089f7a74e66ff37a5fcdeaf2f2cfb"
     file: "experimental/XTR/Thermia_XTRM_${'KEYS' if thermia_dcm_approval_mode == 'dynamic' else 'NO_KEYS'}.yaml"
     refresh: never
