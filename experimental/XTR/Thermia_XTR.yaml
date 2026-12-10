@@ -6,8 +6,8 @@
 # The KEY and NO_KEYS helper packages are fetched from GitHub, not your Mac.
 # Never commit your local secrets.yaml.
 substitutions:
-  device_name: "thermia-itec"
-  friendly_name: "Thermia iTec"
+  device_name: "thermia-itec-xtr"
+  friendly_name: "Thermia iTec XTR"
   # itec | eco | split | xt | xtr | atec
   heatpump_model: "xtr"
   # passive | dcm_read_only | write_user | service
