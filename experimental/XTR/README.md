@@ -42,7 +42,7 @@ The `!secret` values are locally supplied C++ `uint32_t` literals and are compil
 
 ## Expected live observations
 
-1. Confirm `Diagnostic | Firmware Build` contains `2.0.0-xtxtr-beta01` and source ID `0e96c6c7ae30308dc6aa`.
+1. Confirm `Diagnostic | Firmware Build` contains `2.0.0-xtxtr-beta01` and source ID `a851cd7d07b7be0c48d2`.
 2. Passive: fresh telemetry, `Diagnostic | RX Integrity` CRC_DIFF=0, no TX. Native profiles: select exact model and CM930 version, start a user-initiated bounded cold-start test with original topology.
 3. Native qualification requires genuine controller receipts: sequential settings synchronization up to `31/31 FRESH`, calendar `12/12`, controller-reported identity and `OPERATION_LOCAL / cold` or model-equivalent `NATIVE_TRANSPORT`. Transmitted packets or an ACK alone do not prove this.
 4. Unknown challenges, mismatched model/firmware, peer presence, stale state, CRC failure or ABORT remain no-TX.
