@@ -1757,6 +1757,17 @@ inline void foreign_recovery(Policy& p,S s,A a,uint32_t tick,bool yaml_modern,bo
     ESP_LOGW("cm930u","Session timeout / saved installation retained / fresh cold listen / NO TX");
     return;
   }
+  // Rejected approval retires the native session, NOT the user-selected model.
+  // Preserve only the installation preference: no retry, TX or retained grant.
+  // ABORT/peer/identity/integrity fences above still revoke as before.
+  if(p.phase==stopped_phase && s.cm930u_trial_route==1u &&
+     selected_key && s.cm930u_trial_target==selected_key &&
+     LifecycleCoordinator::cold_model_supported(selected_key) &&
+     std::strcmp(p.reason,"approval provider unavailable or declined request")==0) {
+    saved=selected_key; // clear prior qualification; UI preference only
+    pending=false;
+    return;
+  }
   // A press on an already selected alternate route is a one-shot request,
   // not automatic permission. Consume it before the ordinary recovery path.
   // Active qualification or an already qualified session is never interrupted.
