@@ -238,9 +238,7 @@ debug:
       || ::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route==2u;\n        const bool enabled=${cm930_private_approval_enabled}
       && modern_route!=atec_route &&\n          cm930_policy.is_atec==atec_route &&\n          !::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled})
       &&\n          !::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict && !::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched
-      && !::thermia_clean::migration_runtime::runtime().session.svc32_peer_latched &&\n          !::thermia_clean::migration_runtime::runtime().session.write_active
-      && !::thermia_clean::migration_runtime::runtime().transport.s92_v5_pending_bytes && !id(thermia_uart).available() &&\n
-      \         !id(waveshare_rs485_direction).state;\n        const auto private_provider = [](const uint8_t challenge[16],uint8_t
+      && !::thermia_clean::migration_runtime::runtime().session.svc32_peer_latched &&\n          !::thermia_clean::migration_runtime::runtime().session.write_active;\n        // S92 final owner alone checks current parser/UART idle and DE state.\n        // Authentication eligibility must not be conflated with transient bus readiness.\n        const auto private_provider = [](const uint8_t challenge[16],uint8_t
       response[16]) -> bool {\n          (void)challenge; (void)response;\n          ${cm930_private_approval_body}\n        };\n
       \       return cm930_policy.build_private_approval(req.data(),req.size(),millis(),cm930u_isolated_offer,\n          enabled,private_provider,out);\n
       \     };\n    auto build_native_fc23_response =\n      [&](const std::vector<uint8_t> &req,std::array<uint8_t,21> &out)
