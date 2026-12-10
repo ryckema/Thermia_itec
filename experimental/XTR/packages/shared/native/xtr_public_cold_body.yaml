@@ -12,7 +12,10 @@
     return ::thermia_clean::local_approval::encrypt(k,challenge,response);
   }
   static const uint8_t recorded_data[16] = {0x63, 0xce, 0xfb, 0x32, 0xc6, 0xf4, 0x13, 0x82, 0x08, 0x79, 0x92, 0x37, 0x0c, 0xac, 0xee, 0xba};
-  if (!std::equal(challenge, challenge+16u, recorded_data)) return false;
+  if (!std::equal(challenge, challenge+16u, recorded_data)) {
+    ESP_LOGW("cm930u_approval","FC23 / STATIC CHALLENGE MISMATCH / NO TX");
+    return false;
+  }
   static const uint8_t recorded_reply[16] = {0x16, 0x91, 0xa5, 0xf3, 0xf8, 0xe8, 0xd5, 0x87, 0x38, 0x92, 0x44, 0x16, 0xe8, 0xe6, 0xa3, 0xd5};
   std::copy(recorded_reply, recorded_reply+16u, response);
   return true;

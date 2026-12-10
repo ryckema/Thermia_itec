@@ -711,8 +711,19 @@ public:
       s.thermia_rx_buffer_drop_count,s.s92_v5_ambiguous_count,s.s92_v5_crc_shadow_disagreements);
     policy.identity(s.cm930u_words,s.cm930u_stamps,now_ms);
     std::array<uint8_t,21> approval{};
-    const bool approved=policy.active() && cfg.private_approval_enabled && cm930_modern::challenge(bytes.data(),bytes.size()) &&
+    const bool is_challenge=cm930_modern::challenge(bytes.data(),bytes.size());
+    const bool approved=policy.active() && cfg.private_approval_enabled && is_challenge &&
       approval_provider(bytes,approval);
+    // Non-sensitive preflight diagnosis. A missing approval is never an TX grant.
+    // In particular, never label the physical TX owner as the approval provider.
+    if(is_challenge && policy.active() && !approved) {
+      const bool ready=policy.approval_ready(now_ms,cm930u_isolated_offer);
+      const char* cause=!cfg.private_approval_enabled ? "provider disabled" :
+        !ready ? "not in approval window / witness / isolated RX" :
+        "approval callback rejected (inspect exact-match and route guards)";
+      ESP_LOGW("cm930u_approval","FC23 / NO TX / %s / RXpending=%u / ownerConflict=%u",
+        cause,unsigned(s.s92_v5_pending_bytes),unsigned(s.cm930u_native_conflict));
+    }
     const auto offer=policy.prepare(bytes.data(),bytes.size(),now_ms,
       cm930u_isolated_offer,approved?approval.data():nullptr);
     if(offer.len) ::thermia_clean::read_transaction::dispatch_owned_response(
