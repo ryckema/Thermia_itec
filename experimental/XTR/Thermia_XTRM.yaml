@@ -6,10 +6,11 @@
 # The KEY and NO_KEYS helper packages are fetched from GitHub, not your Mac.
 # Never commit your local secrets.yaml.
 substitutions:
-  device_name: "thermia-itec-xtr"
-  friendly_name: "Thermia iTec XTR"
-
+  device_name: "thermia-itec"
+  friendly_name: "Thermia iTec"
+  # itec | eco | split | xt | xtr | atec
   heatpump_model: "xtr"
+  # passive | dcm_read_only | write_user | service
   firmware_profile: "service"
 
   show_duplicate_entities: false
@@ -17,7 +18,7 @@ substitutions:
   show_optional_hydraulics: false
   show_test_controls: false
   thermia_retained_ab_trace: false
-  show_energy_advanced: false
+  show_energy_advanced: true
   show_energy_metered: false
 
   uart_tx_pin: GPIO17
@@ -26,13 +27,16 @@ substitutions:
 
   thermia_xtr_public_cold_test: true
 
-  # "dynamic": requires all four local !secret entries. Recommended for XTR M
-  # after the 2026-12-10 live STATIC CHALLENGE MISMATCH.
-  # "static": known WU1.1 29-byte FC23 exact match; no DCM keys required.
+  # "dynamic": requires all four local !secret entries, like this in the secrets.yaml
+  #thermia_native_dcm_key_0: "0x..."
+  #thermia_native_dcm_key_1: "0x..."
+  #thermia_native_dcm_key_2: "0x..."
+  #thermia_native_dcm_key_3: "0x..."
+  # "static": known 29-byte FC23 exact match; no DCM keys required doesn't always work
   thermia_dcm_approval_mode: "dynamic"
   thermia_native_dcm_keys_enabled: ${'true' if thermia_dcm_approval_mode == 'dynamic' else 'false'}
 
-  thermia_git_commit: "9a244815b94089f7a74e66ff37a5fcdeaf2f2cfb"
+  thermia_git_commit: "a6263401764ff0997857873e430eed9a724ad4bf"
 
 packages:
   thermia_core:
@@ -41,9 +45,6 @@ packages:
     file: "experimental/XTR/thermia_core.yaml"
     refresh: never
 
-  # GitHub-hosted helper package: no additional local YAML needed.
-  # Static mode pulls a keyless package; dynamic loads 4 !secret values
-  # from your local secrets.yaml via ESPHome's main-config fallback.
   native_approval_secrets:
     url: https://github.com/ryckema/Thermia_itec
     ref: "9a244815b94089f7a74e66ff37a5fcdeaf2f2cfb"
