@@ -3,7 +3,7 @@
 # Exactly recorded public R1 challenge-data may use the known compatibility
 # reply. Different challenges require the user's private local four-word key.
 |-
-  if (${thermia_native_dcm_keys_enabled}) {
+  if (${1 if (thermia_native_dcm_keys_enabled | string | lower) in ['true', '1'] else 0}) {
     const uint32_t k[4] = {
       ${thermia_native_dcm_key_0}, ${thermia_native_dcm_key_1},
       ${thermia_native_dcm_key_2}, ${thermia_native_dcm_key_3}
