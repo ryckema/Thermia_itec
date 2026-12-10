@@ -42,7 +42,7 @@ logger: !include ../../modules/logger/640f2d82957cc17058f8.yaml
 time: !include ../../modules/time/bef2ddb154709f8d7aa2.yaml
 switch: !include ../../modules/switch/bcdf504155f16bb2fce7.yaml
 globals: !include ../../modules/globals/84d6b3378ae22dce3707.yaml
-uart: !include {file: ../../modules/uart/89ae0a39a6bacaff69cd.yaml, vars: {thermia_uart_scoped_atec_write: '${cm930_atec_write_trial_enabled}', thermia_uart_scoped_command_guard: '', thermia_uart_scoped_edit_guard: ''}}
+uart: !include {file: ../../modules/uart/89ae0a39a6bacaff69cd.yaml, vars: {thermia_uart_scoped_atec_write: '${1 if (cm930_atec_write_trial_enabled | string | lower) in ["true", "1"] else 0}', thermia_uart_scoped_command_guard: '', thermia_uart_scoped_edit_guard: ''}}
 sensor: !include ../../modules/sensor/7a28db83e1432b01f25f.yaml
 binary_sensor: !include ../../modules/binary_sensor/040357c3c98b30ddd45d.yaml
 text_sensor: !include ../../modules/text_sensor/525e4bf45605c6fcf612.yaml
