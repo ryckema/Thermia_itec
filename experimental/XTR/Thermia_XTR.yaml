@@ -36,7 +36,7 @@ substitutions:
   thermia_dcm_approval_mode: "dynamic"
   thermia_native_dcm_keys_enabled: ${'true' if thermia_dcm_approval_mode == 'dynamic' else 'false'}
 
-  thermia_git_commit: "a6263401764ff0997857873e430eed9a724ad4bf"
+  thermia_git_commit: "9a244815b94089f7a74e66ff37a5fcdeaf2f2cfb"
 
 packages:
   thermia_core:
