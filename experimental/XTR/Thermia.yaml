@@ -22,5 +22,5 @@ packages:
   thermia:
     url: https://github.com/ryckema/Thermia_itec
     ref: "release/core20-xtxtr-beta01"
-    file: "experimental/XTR/thermia.yaml"
+    file: "experimental/XTR/thermia_core.yaml"
     refresh: never
