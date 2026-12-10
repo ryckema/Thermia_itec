@@ -2,8 +2,9 @@
 # WU1.1 static exact-match or private dynamic GPT01 provider.
 # This file has NO secrets or OEM key words. ESPHome >= 2026.9.0.
 # Keep the original device name for Home Assistant entity continuity.
-# Put Thermia_XTRM_KEYS.yaml and Thermia_XTRM_NO_KEYS.yaml NEXT TO this YAML.
-# Use your own existing /config/esphome/secrets.yaml; do not commit secrets.
+# Only this YAML and your existing local secrets.yaml are needed.
+# The KEY and NO_KEYS helper packages are fetched from GitHub, not your Mac.
+# Never commit your local secrets.yaml.
 substitutions:
   device_name: "thermia-itec-xtr"
   friendly_name: "Thermia iTec XTR"
@@ -40,6 +41,11 @@ packages:
     file: "experimental/XTR/thermia_core.yaml"
     refresh: never
 
-  # Filename substitution is supported by ESPHome 2026.9.0.
-  # The NO_KEYS file contains no !secret references; static works without keys.
-  native_approval_secrets: !include Thermia_XTRM_${'KEYS' if thermia_dcm_approval_mode == 'dynamic' else 'NO_KEYS'}.yaml
+  # GitHub-hosted helper package: no additional local YAML needed.
+  # Static mode pulls a keyless package; dynamic loads 4 !secret values
+  # from your local secrets.yaml via ESPHome's main-config fallback.
+  native_approval_secrets:
+    url: https://github.com/ryckema/Thermia_itec
+    ref: "9123284b269c61f7b559327f85fe0b6952464f47"
+    file: "experimental/XTR/Thermia_XTRM_${'KEYS' if thermia_dcm_approval_mode == 'dynamic' else 'NO_KEYS'}.yaml"
+    refresh: never
