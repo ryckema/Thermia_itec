@@ -1,0 +1,4 @@
+- priority: -100
+  then:
+  - lambda: |-
+      thermia_clean::energy_periods::checkpoint_on_shutdown(id(core08_energy_checkpoint),id(core093_lifetime_checkpoint),millis());

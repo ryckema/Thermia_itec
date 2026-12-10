@@ -1,0 +1,54 @@
+# Optional family-qualified OEM hydraulics, read-only existing cache; no new requests.
+sensor:
+  - platform: template
+    id: cm930u_value_atec_buffer_temp
+    name: "Buffer Tank | Measured Temperature (ATEC OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    device_class: temperature
+    unit_of_measurement: "°C"
+    state_class: measurement
+    update_interval: 10s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::atec_buffer_temp,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_atec_buffer_temp));
+  - platform: template
+    id: cm930u_value_atec_distribution1_temp
+    name: "Distribution Circuit 1 | Measured Temperature (ATEC OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    device_class: temperature
+    unit_of_measurement: "°C"
+    state_class: measurement
+    update_interval: 10s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::atec_distribution1_temp,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_atec_distribution1_temp));
+  - platform: template
+    id: cm930u_value_atec_pool_temp
+    name: "Pool | Measured Temperature (ATEC OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    device_class: temperature
+    unit_of_measurement: "°C"
+    state_class: measurement
+    update_interval: 10s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::atec_pool_temp,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_atec_pool_temp));
+  - platform: template
+    id: cm930u_value_atec_distribution2_temp
+    name: "Distribution Circuit 2 | Measured Temperature (ATEC OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    device_class: temperature
+    unit_of_measurement: "°C"
+    state_class: measurement
+    update_interval: 10s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::atec_distribution2_temp,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_atec_distribution2_temp));

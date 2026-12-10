@@ -1,0 +1,13 @@
+{
+  "title": "Core 2.0 XT/XTR",
+  "stage": "experimental",
+  "base_private_commit": "8d0ba1c43ef56bb0c4f6f96397c4ae25ef47a2bf",
+  "default_profile": "passive",
+  "target_models": ["xt", "xtr"],
+  "reference": {"model":"iTec XTR M 3N", "cm930":"2.4.2", "qualification":"LOCALLY VERIFIED on baseline gpt01"},
+  "other_models_qualification": "SOURCE / no local native cold-start proof",
+  "public_credentials": "NO FOUR PRIVATE KEY WORDS",
+  "user_supplied_optional_private_keys": true,
+  "unverified_universal_handshake": false,
+  "full_target_compiled": false
+}

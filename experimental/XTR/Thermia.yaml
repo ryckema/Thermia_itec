@@ -1,0 +1,26 @@
+# Core 2.0 XT/XTR — public experimental package wrapper
+# Keep existing device name, API/Wi-Fi credentials and physical GPIO wiring.
+substitutions:
+  device_name: "thermia-itec-xt-xtr"
+  friendly_name: "Thermia iTec XT/XTR"
+  heatpump_model: "xtr"  # set "xt" for XT
+  firmware_profile: "passive"  # xtr locally qualified: "service"
+  show_duplicate_entities: false
+  show_advanced_diagnostics: false
+  show_optional_hydraulics: false
+  show_test_controls: false
+  thermia_retained_ab_trace: false
+  show_energy_advanced: false
+  show_energy_metered: false
+  uart_tx_pin: GPIO17
+  uart_rx_pin: GPIO18
+  rs485_de_pin: GPIO21
+  thermia_xtr_public_cold_test: true
+  thermia_native_dcm_keys_enabled: false
+  thermia_git_commit: ""
+packages:
+  thermia:
+    url: https://github.com/ryckema/Thermia_itec
+    ref: "release/core20-xtxtr-beta01"
+    file: "experimental/XTR/thermia.yaml"
+    refresh: never

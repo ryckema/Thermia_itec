@@ -1,0 +1,217 @@
+#pragma once
+#include "session_policy.h"
+#include "read_lifecycle.h"
+#include <array>
+#include <vector>
+#include <string>
+#include <algorithm>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <cmath>
+#include <type_traits>
+#include <esphome/core/hal.h>
+#include <esphome/core/log.h>
+namespace thermia_clean::native_engine {
+using namespace esphome;
+template<class T0,class T1,class T2,class T3,class T4,class T5,class T6,class T7,class T8,class T9,class T10,class T11,class T12,class T13,class T14,class T15,class T16,class T17,class T18,class T19,class T20,class T21,class T22,class T23,class T24,class T25,class T26,class T27,class T28,class T29,class T30,class T31,class T32,class T33,class T34,class T35,class T36,class T37,class T38,class T39,class T40,class T41,class T42,class T43,class T44,class T45,class T46,class T47,class T48,class T49,class T50,class T51,class T52,class T53,class T54,class T55,class T56,class T57,class T58,class T59,class T60,class T61,class T62,class T63,class T64,class T65,class T66,class T67,class T68,class T69,class T70,class T71,class T72,class T73,class T74,class T75,class T76,class T77,class T78,class T79,class T80,class T81,class T82,class T83,class T84,class T85,class T86,class T87,class T88,class T89,class T90,class T91,class T92,class T93,class T94,class T95,class T96,class T97,class T98,class T99,class T100,class T101,class T102,class T103,class T104,class T105,class T106,class T107,class T108,class T109,class T110,class T111,class T112,class T113,class T114,class T115,class T116,class T117,class T118,class T119,class T120,class T121,class T122,class T123,class T124,class T125,class T126,class T127,class T128,class T129,class T130,class T131,class T132,class T133,class T134,class T135,class T136,class T137,class T138,class T139,class T140,class T141,class T142,class T143,class T144,class T145,class T146,class T147,class T148,class T149,class T150,class T151,class T152,class T153,class T154,class T155,class T156,class T157,class T158,class T159,class T160,class T161,class T162,class T163,class T164,class T165,class T166,class T167,class T168,class T169,class T170>
+struct LegacyRefreshBindings {
+  T0& c5cu_auto_current_epoch;
+  T1& c5dh_periodic_arm_epoch;
+  T2& c5dh_periodic_arm_generation;
+  T3& c5dh_periodic_current_enabled;
+  T4& c5dk_auto_current_pending_epoch;
+  T5& c5dk_auto_current_pending_generation;
+  T6& c5dk_auto_current_pending_kind;
+  T7& c5dn_capabilities_rx_ms;
+  T8& c5dn_hydraulic_rx_ms;
+  T9& c5dn_optional_actual_rx_ms;
+  T10& c5dn_sg_rx_ms;
+  T11& c5dn_shunt1_rx_ms;
+  T12& c5dn_shunt2_dhw_pool_rx_ms;
+  T13& c5dn_targets_rx_ms;
+  T14& c5do_alarms_rx_ms;
+  T15& c5do_evu1_rx_ms;
+  T16& c5do_evu2_rx_ms;
+  T17& c5do_evu3_rx_ms;
+  T18& c5do_history_rx_ms;
+  T19& c5do_reduct1_rx_ms;
+  T20& c5do_reduct2_rx_ms;
+  T21& c5do_reduct3_rx_ms;
+  T22& c5do_silent1_rx_ms;
+  T23& c5do_silent2_rx_ms;
+  T24& c5do_silent3_rx_ms;
+  T25& c5ds_cal_auto_arm_ms;
+  T26& c5ds_cal_auto_enabled;
+  T27& c5ds_cal_auto_epoch;
+  T28& c5ds_cal_auto_last_attempt_ms;
+  T29& c5ds_cal_auto_lockout;
+  T30& c5ds_cal_auto_recovery_used;
+  T31& c5ds_cal_auto_waiting;
+  T32& c5ds_calendar_manual_read;
+  T33& cal26_reload_since;
+  T34& cal32_batch_active;
+  T35& cal32_source_ms;
+  T36& native_cfg_cooling_dirty_mask;
+  T37& native_calendar_read_state;
+  T38& m6s_epoch;
+  T39& m6s_generation;
+  T40& m6s_oldest_ms;
+  T41& main01_cm930_shadow_epoch;
+  T42& main01_cm930_shadow_state;
+  T43& main01_cm930_shadow_version;
+  T44& main01_m3_refresh_armed_ms;
+  T45& main01_m3_refresh_session_epoch;
+  T46& main01_m6_app_page_ms;
+  T47& main01_m6_refresh_active;
+  T48& main01_m6_refresh_attempts;
+  T49& main01_m6_refresh_last_tx_ms;
+  T50& main01_m6_session_epoch;
+  T51& main01_m6_session_state;
+  T52& main01_native_accepted_epoch;
+  T53& main01_refresh_last_result;
+  T54& main04b_auto_inflight_kind;
+  T55& main04b_retry_pending_epoch;
+  T56& main04b_retry_pending_generation;
+  T57& main04b_retry_pending_kind;
+  T58& native_app_flags;
+  T59& native_app_masks;
+  T60& native_app_page_counts;
+  T61& native_app_page_starts;
+  T62& native_app_phase;
+  T63& native_app_times;
+  T64& native_app_transition;
+  T65& native_cal_f1_rx_ms;
+  T66& native_current_page_epoch;
+  T67& native_current_page_rx_ms;
+  T68& native_legacy_lifecycle_state;
+  T69& native_physical_ledger_idle;
+  T70& native_receipt_order;
+  T71& native_refresh_admit;
+  T72& native_register_metadata;
+  T73& native_rx_page_ms;
+  T74& native_rx_page_valid;
+  T75& native_service_owned_metadata;
+  T76& native_service_page_indices;
+  T77& native_session_order_floor;
+  T78& native_stamp_since_floor;
+  T79& native_transaction_state;
+  T80& oemw_alert_pending;
+  T81& oemw_last_controller_receipt_ms;
+  T82& oemw_read_pending;
+  T83& s92_r3_0708_last_ms;
+  T84& s92_v5_ambiguous_count;
+  T85& s92_v5_crc_shadow_disagreements;
+  T86& svc12_0410_bootstrap_epoch;
+  T87& svc22_delete_pending;
+  T88& svc28_arm_ms;
+  T89& svc28_confirmed;
+  T90& svc28_cursor;
+  T91& svc28_epoch;
+  T92& svc28_failed;
+  T93& svc28_index;
+  T94& svc28_last_end_ms;
+  T95& svc28_ledger_index;
+  T96& svc28_refresh_enable;
+  T97& svc5_0410_22_rx_ms;
+  T98& svc5_0410_auto_enabled;
+  T99& svc5_0410_last_accepted_rx_ms;
+  T100& svc5_0410_last_request_ms;
+  T101& svc5_0410_lockout;
+  T102& svc5_0410_read_once;
+  T103& svc5_0410_request_epoch;
+  T104& svc5_0410_requests;
+  T105& svc5_0410_status;
+  T106& svc62_fault_ms;
+  T107& svc8_0410_0708_baseline;
+  T108& svc8_0410_continuity_epoch;
+  T109& svc8_0410_owned_ack_epoch;
+  T110& svc8_0410_owned_ack_ms;
+  T111& svc9_0410_auto_pending;
+  T112& svc9_0410_auto_started_ms;
+  T113& svc9_0410_auto_success_count;
+  T114& svc9_0410_auto_success_epoch;
+  T115& svc9_0410_auto_success_ms;
+  T116& svcclk_auto_epoch;
+  T117& svcclk_auto_inflight;
+  T118& svcclk_auto_last_attempt_ms;
+  T119& svcclk_auto_last_rx_ms;
+  T120& svcclk_auto_request_ms;
+  T121& svcclk_daily_pending;
+  T122& svcclk_state;
+  T123& thermia_last_valid_frame_ms;
+  T124& thermia_parser_resync_count;
+  T125& thermia_rx_buffer_drop_count;
+  T126& w104_paged_active;
+  T127& w1_curve_armed;
+  T128& w2_curve_desired_pending;
+  T129& w2_curve_verified_ms;
+  T130& w2r36_abort_latched;
+  T131& w2r37_calendar_snapshot_ms;
+  T132& w2r56_batch_active;
+  T133& w2r65_0820_ms;
+  T134& w2r65_0864_ms;
+  T135& w2r65_0870_ms;
+  T136& w2r78_queue_descriptor;
+  T137& w2r83_auto_f1_pending;
+  T138& w2r87_f3_source_ms;
+  T139& w2r97_alarm_read_epoch;
+  T140& w2r97_alarm_read_once;
+  T141& w2r97_alarm_read_state;
+  T142& w2rfc_alarm_last_arm_epoch;
+  T143& w2rfc_alarm_last_arm_ms;
+  T144& write_active;
+  T145& write_arm_ms;
+  T146& write_config_synced;
+  T147& write_delayed_refresh_pending;
+  T148& write_dirty_mask;
+  T149& write_drop_baseline;
+  T150& write_hot_rejoin_in_progress;
+  T151& write_hot_rejoin_wait_runtime;
+  T152& write_peer_fc16_ack_count;
+  T153& write_peer_fc17_count;
+  T154& write_pending_valid;
+  T155& write_recovery_in_progress;
+  T156& write_resume_done;
+  T157& write_resume_started;
+  T158& write_resync_baseline;
+  T159& write_runtime_0708_reply_count;
+  T160& write_runtime_fc16_ack_count;
+  T161& write_runtime_last_ack_ms;
+  T162& write_runtime_unknown_fc03_count;
+  T163& write_runtime_unknown_fc16_count;
+  T164& write_stage;
+  T165& write_write_state;
+  T166& native_service_transaction_busy;
+  T167& svc13_epoch;
+  T168& svc13_state;
+  T169& svc40_wait_ms;
+  T170& svc46_count;
+};
+template<class T0,class T1,class T2,class T3,class T4,class T5,class T6,class T7,class T8,class T9,class T10,class T11,class T12,class T13,class T14,class T15,class T16,class T17,class T18,class T19,class T20,class T21,class T22,class T23,class T24,class T25,class T26,class T27,class T28,class T29,class T30,class T31,class T32,class T33,class T34,class T35,class T36,class T37,class T38,class T39,class T40,class T41,class T42,class T43,class T44,class T45,class T46,class T47,class T48,class T49,class T50,class T51,class T52,class T53,class T54,class T55,class T56,class T57,class T58,class T59,class T60,class T61,class T62,class T63,class T64,class T65,class T66,class T67,class T68,class T69,class T70,class T71,class T72,class T73,class T74,class T75,class T76,class T77,class T78,class T79,class T80,class T81,class T82,class T83,class T84,class T85,class T86,class T87,class T88,class T89,class T90,class T91,class T92,class T93,class T94,class T95,class T96,class T97,class T98,class T99,class T100,class T101,class T102,class T103,class T104,class T105,class T106,class T107,class T108,class T109,class T110,class T111,class T112,class T113,class T114,class T115,class T116,class T117,class T118,class T119,class T120,class T121,class T122,class T123,class T124,class T125,class T126,class T127,class T128,class T129,class T130,class T131,class T132,class T133,class T134,class T135,class T136,class T137,class T138,class T139,class T140,class T141,class T142,class T143,class T144,class T145,class T146,class T147,class T148,class T149,class T150,class T151,class T152,class T153,class T154,class T155,class T156,class T157,class T158,class T159,class T160,class T161,class T162,class T163,class T164,class T165,class T166,class T167,class T168,class T169,class T170>
+LegacyRefreshBindings(T0&,T1&,T2&,T3&,T4&,T5&,T6&,T7&,T8&,T9&,T10&,T11&,T12&,T13&,T14&,T15&,T16&,T17&,T18&,T19&,T20&,T21&,T22&,T23&,T24&,T25&,T26&,T27&,T28&,T29&,T30&,T31&,T32&,T33&,T34&,T35&,T36&,T37&,T38&,T39&,T40&,T41&,T42&,T43&,T44&,T45&,T46&,T47&,T48&,T49&,T50&,T51&,T52&,T53&,T54&,T55&,T56&,T57&,T58&,T59&,T60&,T61&,T62&,T63&,T64&,T65&,T66&,T67&,T68&,T69&,T70&,T71&,T72&,T73&,T74&,T75&,T76&,T77&,T78&,T79&,T80&,T81&,T82&,T83&,T84&,T85&,T86&,T87&,T88&,T89&,T90&,T91&,T92&,T93&,T94&,T95&,T96&,T97&,T98&,T99&,T100&,T101&,T102&,T103&,T104&,T105&,T106&,T107&,T108&,T109&,T110&,T111&,T112&,T113&,T114&,T115&,T116&,T117&,T118&,T119&,T120&,T121&,T122&,T123&,T124&,T125&,T126&,T127&,T128&,T129&,T130&,T131&,T132&,T133&,T134&,T135&,T136&,T137&,T138&,T139&,T140&,T141&,T142&,T143&,T144&,T145&,T146&,T147&,T148&,T149&,T150&,T151&,T152&,T153&,T154&,T155&,T156&,T157&,T158&,T159&,T160&,T161&,T162&,T163&,T164&,T165&,T166&,T167&,T168&,T169&,T170&)->LegacyRefreshBindings<T0,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T65,T66,T67,T68,T69,T70,T71,T72,T73,T74,T75,T76,T77,T78,T79,T80,T81,T82,T83,T84,T85,T86,T87,T88,T89,T90,T91,T92,T93,T94,T95,T96,T97,T98,T99,T100,T101,T102,T103,T104,T105,T106,T107,T108,T109,T110,T111,T112,T113,T114,T115,T116,T117,T118,T119,T120,T121,T122,T123,T124,T125,T126,T127,T128,T129,T130,T131,T132,T133,T134,T135,T136,T137,T138,T139,T140,T141,T142,T143,T144,T145,T146,T147,T148,T149,T150,T151,T152,T153,T154,T155,T156,T157,T158,T159,T160,T161,T162,T163,T164,T165,T166,T167,T168,T169,T170>;
+
+template<class T> decltype(auto) legacy_refresh_object(T& v) {if constexpr(std::is_pointer_v<T>)return *v;else return (v);}
+template<class B> inline void legacy_refresh_migration(B& refs, uint32_t tick, bool private_diagnostics,
+    read_lifecycle::ReferenceCadence& cadence,
+    read_lifecycle::ReferenceServiceDemand reference_oem_priority={}) {
+#define THERMIA_REFRESH_BOUND_CADENCE
+#define THERMIA_REFRESH_ACTIVE
+#define THERMIA_REFRESH_MIGRATION
+#define THR_RF_F(name) refs.name
+#define THR_RF_O(name) legacy_refresh_object(refs.name)
+#define THERMIA_SERVICE_MIGRATION
+#include "legacy_refresh_body.h"
+#undef THERMIA_SERVICE_MIGRATION
+#undef THR_RF_O
+#undef THR_RF_F
+#undef THERMIA_REFRESH_MIGRATION
+#undef THERMIA_REFRESH_ACTIVE
+#undef THERMIA_REFRESH_BOUND_CADENCE
+}
+// Keep direct host/compatibility callers on their existing independent timing.
+template<class B> inline void legacy_refresh_migration(B& refs,uint32_t tick,bool private_diagnostics){
+ static read_lifecycle::ReferenceCadence cadence{};
+ legacy_refresh_migration(refs,tick,private_diagnostics,cadence);
+}
+}

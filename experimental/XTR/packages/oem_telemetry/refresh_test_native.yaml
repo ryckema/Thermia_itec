@@ -1,0 +1,24 @@
+# One shared explicit OEM read-only test. Reference XTR is not admitted.
+button:
+  - platform: template
+    id: cm930u_oem_service_refresh_once
+    name: "Configuration | OEM Parameter Refresh (One-Shot Test)"
+    entity_category: config
+    disabled_by_default: true
+    internal: ${not show_test_controls}
+    icon: mdi:refresh
+    on_press:
+      - lambda: |-
+          const bool started=::thermia_clean::native_engine::native_engine_instance().request_oem_service_refresh(millis());
+          ESP_LOGI("thermia", "OEM parameter refresh test: %s; only the selected alternate native route is eligible; inspect receipt before another test", started ? "scheduled" : "held: current idle session or refresh scope required");
+  - platform: template
+    id: cm930u_oem_dynamic_refresh_trial
+    name: "Configuration | OEM Dynamic Refresh (One Group Test)"
+    entity_category: config
+    disabled_by_default: true
+    internal: ${not show_test_controls}
+    icon: mdi:refresh
+    on_press:
+      - lambda: |-
+          const uint64_t scope=::thermia_clean::native_engine::native_engine_instance().request_oem_periodic_trial(millis());
+          ESP_LOGW("thermia", "OEM dynamic refresh one-group test: %s mask=0x%08lX; max 4 pages, existing 90s maintenance deadline; ABORT Native Session on unexpected traffic", scope ? "scheduled" : "held: current idle session, fresh alarm and overdue scope required", static_cast<unsigned long>(scope));

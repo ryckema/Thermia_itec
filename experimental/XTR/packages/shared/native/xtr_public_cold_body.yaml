@@ -1,0 +1,18 @@
+# Core 2.0 XT/XTR. Never publish or log the 4 OEM key words.
+# Universal FC23 authorization is guarded by the existing CM930 policy.
+# Exactly recorded public R1 challenge-data may use the known compatibility
+# reply. Different challenges require the user's private local four-word key.
+|-
+  if (${thermia_native_dcm_keys_enabled}) {
+    const uint32_t k[4] = {
+      ${thermia_native_dcm_key_0}, ${thermia_native_dcm_key_1},
+      ${thermia_native_dcm_key_2}, ${thermia_native_dcm_key_3}
+    };
+    if (k[0]==0u || k[1]==0u || k[2]==0u || k[3]==0u) return false;
+    return ::thermia_clean::local_approval::encrypt(k,challenge,response);
+  }
+  static const uint8_t recorded_data[16] = {0x63, 0xce, 0xfb, 0x32, 0xc6, 0xf4, 0x13, 0x82, 0x08, 0x79, 0x92, 0x37, 0x0c, 0xac, 0xee, 0xba};
+  if (!std::equal(challenge, challenge+16u, recorded_data)) return false;
+  static const uint8_t recorded_reply[16] = {0x16, 0x91, 0xa5, 0xf3, 0xf8, 0xe8, 0xd5, 0x87, 0x38, 0x92, 0x44, 0x16, 0xe8, 0xe6, 0xa3, 0xd5};
+  std::copy(recorded_reply, recorded_reply+16u, response);
+  return true;

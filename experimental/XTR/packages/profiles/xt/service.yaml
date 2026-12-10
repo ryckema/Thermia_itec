@@ -1,0 +1,54 @@
+# Thermia Universal Core — xt / service; generated.
+substitutions:
+  show_itec_1stgen: false
+  show_eco: false
+  show_split: false
+  show_xt: true
+  show_xtr: false
+  show_atec: false
+  cm930_private_approval_enabled: 'true'
+  cm930_private_approval_body: !include ../../shared/native/xtr_public_cold_body.yaml
+  cm930_hide_legacy_controls: 'false'
+  cm930_view_hide_atec: ${not show_atec}
+  cm930_view_hide_itec: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
+  cm930_view_disable_duplicates: ${(show_xtr and not (show_itec_1stgen or show_eco or show_split or show_xt or show_atec)
+    and not show_duplicate_entities)}
+  cm930_private_diagnostics: 'false'
+  cm930_xtr_native_enabled: 'false'
+  cm930_modern_trial_enabled: 'false'
+  cm930_atec_trial_enabled: 'false'
+  cm930_atec_write_trial_enabled: 'false'
+  cm930_atec_rejoin_enabled: 'false'
+  cm930_modern_expected_version: '0'
+  cm930_modern_expected_product: '65535'
+  cm930_panel_version_hint: '0'
+  show_calendar_details: true
+  show_service_details: true
+  show_unqualified_service_controls: false
+  show_calibration: false
+  show_runtime_protocol_trace: false
+  show_energy_simple: false
+  show_experimental_controls: ${show_test_controls}
+esphome: !include ../../modules/esphome/f51257d91c835c03c1bc.yaml
+esp32: !include ../../modules/esp32/83f31c9fb70c79873479.yaml
+psram: !include ../../modules/psram/a7ca1780b66993ceb420.yaml
+preferences: !include ../../modules/preferences/18d6364a2f9bf4c65557.yaml
+api: !include ../../modules/api/cb8a6e4598e72b5a0acd.yaml
+ota: !include ../../modules/ota/46f6939ca4b80ccc4482.yaml
+wifi: !include ../../modules/wifi/99d7fbc4610b2a0add9a.yaml
+captive_portal: null
+debug: !include ../../modules/debug/3d4d3f8cf3a1a3a3b856.yaml
+logger: !include ../../modules/logger/640f2d82957cc17058f8.yaml
+time: !include ../../modules/time/bef2ddb154709f8d7aa2.yaml
+switch: !include ../../modules/switch/bcdf504155f16bb2fce7.yaml
+globals: !include ../../modules/globals/84d6b3378ae22dce3707.yaml
+uart: !include {file: ../../modules/uart/89ae0a39a6bacaff69cd.yaml, vars: {thermia_uart_scoped_atec_write: '${cm930_atec_write_trial_enabled}', thermia_uart_scoped_command_guard: '', thermia_uart_scoped_edit_guard: ''}}
+sensor: !include ../../modules/sensor/7a28db83e1432b01f25f.yaml
+binary_sensor: !include ../../modules/binary_sensor/040357c3c98b30ddd45d.yaml
+text_sensor: !include ../../modules/text_sensor/525e4bf45605c6fcf612.yaml
+script: !include ../../modules/script/5fa9bf63bdeced2df938.yaml
+number: !include ../../modules/number/b985ad38e5b528867374.yaml
+datetime: !include ../../modules/datetime/d13f0f03cd7c8cc05a26.yaml
+select: !include ../../modules/select/4ae710516a6a67d25dae.yaml
+button: !include ../../modules/button/4ba293cf6d1a659820d7.yaml
+interval: !include ../../modules/interval/9c30f6734c634e2f0b54.yaml

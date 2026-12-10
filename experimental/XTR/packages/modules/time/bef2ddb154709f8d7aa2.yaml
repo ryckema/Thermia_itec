@@ -1,0 +1,8 @@
+- platform: homeassistant
+  id: service_ha_time
+  on_time_sync:
+    then:
+    - lambda: |-
+        ::thermia_clean::migration_runtime::runtime().clock.service_ha_time_synced=true;
+        ::thermia_clean::migration_runtime::runtime().clock.service_ha_time_synced_ms=millis()?millis():1u;
+        ESP_LOGI("service_clock","HA time & timezone synchronized; Thermia RTC unchanged");

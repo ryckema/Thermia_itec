@@ -1,0 +1,27 @@
+# OEM-defined optional controller observation, not a native owned receipt.
+# No added polls, page lengths or native transport changes.
+sensor:
+  - platform: template
+    id: cm930u_value_install_power_limit_enabled
+    name: "Installation | Power Limit Enabled (OEM observed)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::install_power_limit_enabled) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_install_power_limit_enabled));
+  - platform: template
+    id: cm930u_value_svc_power_limit_kw
+    name: "Service | Configured Maximum Electrical Power (OEM observed)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    device_class: power
+    unit_of_measurement: "kW"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::svc_power_limit_kw) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_power_limit_kw));

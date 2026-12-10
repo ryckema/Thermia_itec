@@ -1,0 +1,20 @@
+# Internal CM930 protocol defaults and derived HA flags.
+# Not normal user configuration. Model view does not grant TX authority.
+# Preserve default-deny approval and existing session/range/identity guards.
+# Local authorized development can override these substitutions in the entry YAML.
+substitutions:
+  cm930_private_approval_enabled: "false" # Opt in only with an authorized local approval callback. Not a grant of TX authority.
+  cm930_private_approval_body: "return false;" # Local-only callback body via !secret; returns false by default; never includes credentials here.
+  cm930_hide_legacy_controls: "false" # Non-XTR view: true hides legacy XTR controls and native-only mirrors; ABORT stays visible.
+  cm930_view_hide_atec: "${not show_atec}" # Derived HA presentation only.
+  cm930_view_hide_itec: "${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}" # Derived HA presentation only.
+  cm930_view_disable_duplicates: "${(show_xtr and not (show_itec_1stgen or show_eco or show_split or show_xt or show_atec) and not show_duplicate_entities)}" # Derived HA presentation only.
+  cm930_private_diagnostics: "false" # Raw snapshots/packet logs withheld by default; local private troubleshooting only.
+  cm930_xtr_native_enabled: "false"  # Legacy compile-time opt-in; normally leave false; saved selection or one-time HA installation setting.
+  cm930_modern_trial_enabled: "false" # Must remain false on the existing XTR path.
+  cm930_atec_trial_enabled: "false" # Exclusive with XTR and modern iTec trials.
+  cm930_atec_write_trial_enabled: "false" # Additional explicit opt-in; one Heat Stop +/-1 trial, panel verification.
+  cm930_atec_rejoin_enabled: "false" # Explicit previously-approved Atec session rejoin only.
+  cm930_modern_expected_version: "0" # Exact panel version, e.g. 232; required for trial.
+  cm930_modern_expected_product: "65535" # OEM product ID for that exact firmware.
+  cm930_panel_version_hint: "0"  # Optional observed panel version, e.g. 220 for raw 22; passive identity/decoding only.

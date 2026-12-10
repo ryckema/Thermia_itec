@@ -1,0 +1,564 @@
+- platform: template
+  id: svc58_pool_service_control
+  internal: true
+  name: "Configuration | Service | Installation Pool"
+  entity_category: config
+  icon: mdi:cog-outline
+  optimistic: false
+  disabled_by_default: true
+  options: ["Off", "On"]
+  update_interval: 10s
+  lambda: |-
+    if (!(::thermia_clean::migration_service::qualified(::thermia_clean::migration_runtime::runtime().session.write_arm_ms,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_code,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version,::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict,::thermia_clean::native_engine::LifecycleCoordinator::alternate_selected(${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route)))) return {};
+    auto& runtime_view=::thermia_clean::migration_service::shared_runtime_view();
+    static thermia_clean::Bindings_svc48_cool_room_read bindings{
+      runtime_view, id(thermia_bus_healthy)
+    };
+    return ::thermia_clean::publication::select_optional_if_changed(thermia_clean::svc58_pool_read(bindings), *id(svc58_pool_service_control));
+  set_action:
+  - lambda: |-
+      (void)0; // Profile: disabled control.
+- platform: template
+  id: svc58_shunt1_service_control
+  internal: true
+  name: "Configuration | Service | Installation Distribution Circuit 1"
+  entity_category: config
+  icon: mdi:cog-outline
+  optimistic: false
+  disabled_by_default: true
+  options: ["Off", "Heating Curve", "Constant Temperature"]
+  update_interval: 10s
+  lambda: |-
+    if (!(::thermia_clean::migration_service::qualified(::thermia_clean::migration_runtime::runtime().session.write_arm_ms,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_code,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version,::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict,::thermia_clean::native_engine::LifecycleCoordinator::alternate_selected(${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route)))) return {};
+    auto& runtime_view=::thermia_clean::migration_service::shared_runtime_view();
+    static thermia_clean::Bindings_svc48_cool_room_read bindings{
+      runtime_view, id(thermia_bus_healthy)
+    };
+    return ::thermia_clean::publication::select_optional_if_changed(thermia_clean::svc58_shunt1_read(bindings), *id(svc58_shunt1_service_control));
+  set_action:
+  - lambda: |-
+      (void)0; // Profile: disabled control.
+- platform: template
+  id: svc58_shunt2_service_control
+  internal: true
+  name: "Configuration | Service | Installation Distribution Circuit 2"
+  entity_category: config
+  icon: mdi:cog-outline
+  optimistic: false
+  disabled_by_default: true
+  options: ["Off", "Heating Curve", "Constant Temperature"]
+  update_interval: 10s
+  lambda: |-
+    if (!(::thermia_clean::migration_service::qualified(::thermia_clean::migration_runtime::runtime().session.write_arm_ms,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_code,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version,::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict,::thermia_clean::native_engine::LifecycleCoordinator::alternate_selected(${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route)))) return {};
+    auto& runtime_view=::thermia_clean::migration_service::shared_runtime_view();
+    static thermia_clean::Bindings_svc48_cool_room_read bindings{
+      runtime_view, id(thermia_bus_healthy)
+    };
+    return ::thermia_clean::publication::select_optional_if_changed(thermia_clean::svc58_shunt2_read(bindings), *id(svc58_shunt2_service_control));
+  set_action:
+  - lambda: |-
+      (void)0; // Profile: disabled control.
+- platform: template
+  id: svc58_buffer_service_control
+  internal: true
+  name: "Configuration | Service | Installation Buffer Tank"
+  entity_category: config
+  icon: mdi:cog-outline
+  optimistic: false
+  disabled_by_default: true
+  options: ["Off", "On"]
+  update_interval: 10s
+  lambda: |-
+    if (!(::thermia_clean::migration_service::qualified(::thermia_clean::migration_runtime::runtime().session.write_arm_ms,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_code,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version,::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict,::thermia_clean::native_engine::LifecycleCoordinator::alternate_selected(${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route)))) return {};
+    auto& runtime_view=::thermia_clean::migration_service::shared_runtime_view();
+    static thermia_clean::Bindings_svc48_cool_room_read bindings{
+      runtime_view, id(thermia_bus_healthy)
+    };
+    return ::thermia_clean::publication::select_optional_if_changed(thermia_clean::svc58_buffer_read(bindings), *id(svc58_buffer_service_control));
+  set_action:
+  - lambda: |-
+      (void)0; // Profile: disabled control.
+- platform: template
+  id: svc58_optimum_service_control
+  internal: true
+  name: "Configuration | Service | Installation Optimum (Candidate)"
+  entity_category: config
+  icon: mdi:cog-outline
+  optimistic: false
+  disabled_by_default: true
+  options: ["Off", "On"]
+  update_interval: 10s
+  lambda: |-
+    if (!(::thermia_clean::migration_service::qualified(::thermia_clean::migration_runtime::runtime().session.write_arm_ms,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_code,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version,::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict,::thermia_clean::native_engine::LifecycleCoordinator::alternate_selected(${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route)))) return {};
+    auto& runtime_view=::thermia_clean::migration_service::shared_runtime_view();
+    static thermia_clean::Bindings_svc48_cool_room_read bindings{
+      runtime_view, id(thermia_bus_healthy)
+    };
+    return ::thermia_clean::publication::select_optional_if_changed(thermia_clean::svc58_optimum_read(bindings), *id(svc58_optimum_service_control));
+  set_action:
+  - lambda: |-
+      (void)0; // Profile: disabled control.
+- platform: template
+  id: svc58_zoning_service_control
+  internal: true
+  name: "Configuration | Service | Installation Zoning"
+  entity_category: config
+  icon: mdi:cog-outline
+  optimistic: false
+  disabled_by_default: true
+  options: ["Off", "1 Zone", "2 Zones"]
+  update_interval: 10s
+  lambda: |-
+    if (!(::thermia_clean::migration_service::qualified(::thermia_clean::migration_runtime::runtime().session.write_arm_ms,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_code,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version,::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict,::thermia_clean::native_engine::LifecycleCoordinator::alternate_selected(${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route)))) return {};
+    auto& runtime_view=::thermia_clean::migration_service::shared_runtime_view();
+    static thermia_clean::Bindings_svc48_cool_room_read bindings{
+      runtime_view, id(thermia_bus_healthy)
+    };
+    return ::thermia_clean::publication::select_optional_if_changed(thermia_clean::svc58_zoning_read(bindings), *id(svc58_zoning_service_control));
+  set_action:
+  - lambda: |-
+      (void)0; // Profile: disabled control.
+- platform: template
+  id: svc55_max_step_service_control
+  internal: true
+  name: "Configuration | Service | Auxiliary Heating Maximum Step Without Compressor"
+  entity_category: config
+  icon: mdi:radiator
+  optimistic: false
+  options: ["Off", "Step 1", "Step 2", "Step 3", "Step 4", "Step 5", "P (potential-free relay)"]
+  update_interval: 10s
+  lambda: |-
+    if (!(::thermia_clean::migration_service::qualified(::thermia_clean::migration_runtime::runtime().session.write_arm_ms,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_info_product_code,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version,::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict,::thermia_clean::native_engine::LifecycleCoordinator::alternate_selected(${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route)))) return {};
+    auto& runtime_view=::thermia_clean::migration_service::shared_runtime_view();
+    static thermia_clean::Bindings_svc48_cool_room_read bindings{
+      runtime_view, id(thermia_bus_healthy)
+    };
+    return ::thermia_clean::publication::select_optional_if_changed(thermia_clean::svc55_max_step_read(bindings), *id(svc55_max_step_service_control));
+  set_action:
+  - lambda: |-
+      (void)0; // Profile: disabled control.
+- platform: template
+  id: e852_pressure_reference
+  internal: ${((not show_xtr)) or (not show_energy_advanced)}
+  name: Configuration | Energy Model | R290 Pressure Reference Assumption
+  entity_category: config
+  icon: mdi:gauge
+  optimistic: true
+  restore_value: false
+  initial_option: Unconfirmed
+  options:
+  - Unconfirmed
+  - Absolute (assumption)
+  - Gauge (assumption)
+- platform: template
+  id: cm930u_user_select
+  internal: true
+  name: "Configuration | CM930 User Setting Test Target"
+  entity_category: config
+  optimistic: true
+  restore_value: false
+  initial_option: "Room setpoint (10-30 C)"
+  options:
+  - "Room setpoint (10-30 C)"
+  - "Heating curve (22-56 C)"
+  - "Heat stop (0-30 C)"
+  - "Hot water (0 Off, 1 On)"
+  - "Operating mode (0 Off, 1 Auto, 2 Compressor, 3 Aux, 4 Hot Water)"
+  - "Heating minimum (10-50 C)"
+  - "Heating maximum (40-85 C)"
+  - "Curve +5 (-5 to 5 C)"
+  - "Curve 0 (-5 to 5 C)"
+  - "Curve -5 (-5 to 5 C)"
+  - "Setback temperature (10-30 C)"
+  - "Room factor (0-4)"
+  - "Hot water mode (0 Comfort, 1 Eco, 2 model-specific)"
+  - "Cooling on (0 Off, 1 On)"
+  - "Cooling desired temperature (5-40 C)"
+  - "Cooling outdoor activation (0-50 C)"
+  set_action:
+  - lambda: |-
+      (void)0; // Profile: disabled control.
+- platform: template
+  id: cm930u_edit_slot_select
+  internal: ${ (not (show_experimental_controls or (show_itec_1stgen or show_eco or show_split or show_xt or show_atec)))
+    }
+  name: "Configuration | CM930 Weekly Edit Slot"
+  entity_category: config
+  optimistic: true
+  restore_value: false
+  initial_option: "Hot Water slot 1"
+  options:
+  - "Hot Water slot 1"
+  - "Hot Water slot 2"
+  - "Hot Water slot 3"
+  - "Hot Water slot 4"
+  - "Hot Water slot 5"
+  - "Hot Water slot 6"
+  - "Hot Water slot 7"
+  - "Hot Water slot 8"
+  - "EVU slot 1"
+  - "EVU slot 2"
+  - "EVU slot 3"
+  - "EVU slot 4"
+  - "EVU slot 5"
+  - "EVU slot 6"
+  - "EVU slot 7"
+  - "EVU slot 8"
+  - "Silent Mode slot 1"
+  - "Silent Mode slot 2"
+  - "Silent Mode slot 3"
+  - "Silent Mode slot 4"
+  - "Silent Mode slot 5"
+  - "Silent Mode slot 6"
+  - "Silent Mode slot 7"
+  - "Silent Mode slot 8"
+  - "Temperature Reduction slot 1"
+  - "Temperature Reduction slot 2"
+  - "Temperature Reduction slot 3"
+  - "Temperature Reduction slot 4"
+  - "Temperature Reduction slot 5"
+  - "Temperature Reduction slot 6"
+  - "Temperature Reduction slot 7"
+  - "Temperature Reduction slot 8"
+  set_action:
+  - lambda: |-
+      static const char *labels[]={"Hot Water slot 1","Hot Water slot 2","Hot Water slot 3","Hot Water slot 4","Hot Water slot 5","Hot Water slot 6","Hot Water slot 7","Hot Water slot 8","EVU slot 1","EVU slot 2","EVU slot 3","EVU slot 4","EVU slot 5","EVU slot 6","EVU slot 7","EVU slot 8","Silent Mode slot 1","Silent Mode slot 2","Silent Mode slot 3","Silent Mode slot 4","Silent Mode slot 5","Silent Mode slot 6","Silent Mode slot 7","Silent Mode slot 8","Temperature Reduction slot 1","Temperature Reduction slot 2","Temperature Reduction slot 3","Temperature Reduction slot 4","Temperature Reduction slot 5","Temperature Reduction slot 6","Temperature Reduction slot 7","Temperature Reduction slot 8"};
+      for(unsigned i=0;i<32u;++i)if(x==labels[i]){::thermia_clean::migration_runtime::runtime().universal.cm930u_edit_slot=i;break;}
+- platform: template
+  id: cm930u_native_installation_select
+  name: "Configuration | CM930 Native Installation"
+  entity_category: config
+  icon: mdi:heat-pump
+  options:
+  - "Disabled (RX only)"
+  - "XTR M 3N 2.4.2 (automatic)"
+  - "iTec XTR L 1N / 2.4.2 (DCM automatic beta)"
+  - "iTec XTR L 1N / 2.4.3 (DCM automatic beta)"
+  - "iTec XTR L 3N / 2.4.2 (DCM automatic beta)"
+  - "iTec XTR L 3N / 2.4.3 (DCM automatic beta)"
+  - "iTec XTR M 1N / 2.4.2 (DCM automatic beta)"
+  - "iTec XTR M 1N / 2.4.3 (DCM automatic beta)"
+  - "iTec XTR M 3N / 2.4.2 (DCM automatic beta)"
+  - "iTec XTR M 3N / 2.4.3 (DCM automatic beta)"
+  - "iTec XTR S 1N / 2.4.2 (DCM automatic beta)"
+  - "iTec XTR S 1N / 2.4.3 (DCM automatic beta)"
+  - "iTec XTR XL 1N / 2.4.2 (DCM automatic beta)"
+  - "iTec XTR XL 1N / 2.4.3 (DCM automatic beta)"
+  - "iTec XTR XL 3N / 2.4.2 (DCM automatic beta)"
+  - "iTec XTR XL 3N / 2.4.3 (DCM automatic beta)"
+  update_interval: 2s
+  lambda: |-
+    const std::string saved=::thermia_clean::migration_helpers::cm930u_profile_label(id(cm930u_saved_profile));
+    const std::string selected = ::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched ? "Disabled (RX only)" :
+      ::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}) ? "XTR M 3N 2.4.2 (automatic)" :
+      !saved.empty() ? saved : "Disabled (RX only)";
+    if (id(cm930u_native_installation_select).has_state() &&
+        id(cm930u_native_installation_select).current_option() == selected) return {};
+    return {selected};
+  set_action:
+  - lambda: |-
+      if (x=="XTR M 3N 2.4.2 (automatic)") {
+        if (!::thermia_clean::model_build::xtr) return;
+        if (id(cm930u_install_profile)!=1u) id(cm930u_confirm_xtr_installation).press();
+      } else if (x=="Disabled (RX only)") {
+        if (id(cm930u_install_profile)!=2u || id(cm930u_saved_profile)!=0u || (::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route!=0u && !::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched)) id(cm930u_disable_xtr_installation).press();
+      } else if (::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route==0u && !${cm930_modern_trial_enabled} && !${cm930_atec_trial_enabled} &&
+                 !::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}) && !::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict && !::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched) {
+        for(const auto &t : ::thermia_clean::model_build::targets) if(x==t.name) {
+          const uint32_t key=(uint32_t(t.version)<<16)|t.model;
+          // First selection or a repeated unqualified cold preference:
+          // leave admission to the existing periodic scheduler.
+          if(::thermia_clean::native_engine::LifecycleCoordinator::select_first_cold_installation(id(cm930u_install_profile),id(cm930u_saved_profile),key,${cm930_private_approval_enabled},::thermia_clean::migration_runtime::runtime().universal.cm930u_pending_start)) {
+            break;
+          }
+          id(cm930u_install_profile)=2u;
+          id(cm930u_saved_profile)=key; // pending selection does not persist ongoing TX permission
+          ::thermia_clean::migration_runtime::runtime().universal.cm930u_pending_start=true;
+          ::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_target=key;
+          ::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_label=x;
+          // RC: accept the explicit selection even before the first RX initializes the bridge.
+          // The existing interval retries guarded admission only after fresh listening evidence.
+          if(::thermia_clean::migration_runtime::runtime().universal.cm930u_modern) ::thermia_clean::migration_runtime::runtime().universal.cm930u_modern(5u,millis());
+          break;
+        }
+      }
+      const std::string saved=::thermia_clean::migration_helpers::cm930u_profile_label(id(cm930u_saved_profile));
+      id(cm930u_native_installation_select).publish_state(::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched?"Disabled (RX only)":
+        ::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}) ? "XTR M 3N 2.4.2 (automatic)" :
+        !saved.empty()?saved:"Disabled (RX only)");
+- platform: template
+  id: cal26_mode_select
+  internal: true
+  name: "Calendar | Schedule Type"
+  entity_category: config
+  icon: mdi:calendar-range
+  optimistic: false
+  restore_value: false
+  initial_option: "Weekly"
+  options: ["Weekly", "Date range"]
+  set_action:
+  - lambda: |-
+      (void)0; // Profile: disabled control.
+- platform: template
+  id: cal32_program_select
+  internal: ${cm930_hide_legacy_controls}
+  name: "Calendar | Program (32 Slots)"
+  entity_category: config
+  icon: mdi:calendar-multiple
+  optimistic: false
+  restore_value: false
+  initial_option: "Hot Water 4"
+  options:
+  - "Hot Water 1"
+  - "Hot Water 2"
+  - "Hot Water 3"
+  - "Hot Water 4"
+  - "Hot Water 5"
+  - "Hot Water 6"
+  - "Hot Water 7"
+  - "Hot Water 8"
+  - "EVU / Power Limitation 1"
+  - "EVU / Power Limitation 2"
+  - "EVU / Power Limitation 3"
+  - "EVU / Power Limitation 4"
+  - "EVU / Power Limitation 5"
+  - "EVU / Power Limitation 6"
+  - "EVU / Power Limitation 7"
+  - "EVU / Power Limitation 8"
+  - "Silent Mode 1"
+  - "Silent Mode 2"
+  - "Silent Mode 3"
+  - "Silent Mode 4"
+  - "Silent Mode 5"
+  - "Silent Mode 6"
+  - "Silent Mode 7"
+  - "Silent Mode 8"
+  - "Temperature Reduction 1"
+  - "Temperature Reduction 2"
+  - "Temperature Reduction 3"
+  - "Temperature Reduction 4"
+  - "Temperature Reduction 5"
+  - "Temperature Reduction 6"
+  - "Temperature Reduction 7"
+  - "Temperature Reduction 8"
+  set_action:
+  - lambda: |-
+      unsigned next=0u;
+      for(unsigned d=0u;d<4u && !next;d++) for(unsigned p=1u;p<=8u;p++) {
+        const char *names[4]={"Hot Water","EVU / Power Limitation","Silent Mode","Temperature Reduction"};
+        char s[45];snprintf(s,sizeof(s),"%s %u",names[d],p);
+        if(x==s){next=d*8u+p;break;}
+      }
+      if(next<1u || next>32u || next==::thermia_clean::migration_runtime::runtime().calendar.cal32_selected)return;
+      bool dirty=false;
+      for(unsigned i=0;i<5u;i++)if(::thermia_clean::migration_runtime::runtime().calendar.cal32_loaded && ::thermia_clean::migration_runtime::runtime().calendar.cal32_stage[i]!=::thermia_clean::migration_runtime::runtime().calendar.cal32_original[i])dirty=true;
+      // A new explicit selection cancels unsent local edits, never an active write.
+      if(::thermia_clean::migration_runtime::runtime().calendar.svc22_delete_pending || ::thermia_clean::migration_runtime::runtime().calendar.cal32_batch_active || ::thermia_clean::migration_runtime::runtime().calendar.w2r56_batch_active ||
+         ::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[1]!=0u || ::thermia_clean::migration_runtime::runtime().transactions.oemw_alert_pending || ::thermia_clean::migration_runtime::runtime().transactions.oemw_read_pending) {
+        const unsigned oldd=(::thermia_clean::migration_runtime::runtime().calendar.cal32_selected-1u)/8u,oldp=(::thermia_clean::migration_runtime::runtime().calendar.cal32_selected-1u)%8u+1u;
+        const char *names[4]={"Hot Water","EVU / Power Limitation","Silent Mode","Temperature Reduction"};
+        char s[45];snprintf(s,sizeof(s),"%s %u",names[oldd],oldp);
+        id(cal32_program_select).publish_state(s);
+        id(cal32_status)->publish_state("SELECTION HELD / write in flight; await confirmation / NO TX");
+        return;
+      }
+      if(dirty) ESP_LOGW("thermia_calendar","[W2R89] UNSENT_EDITS_DISCARDED on slot change NO_TX=1");
+      ::thermia_clean::migration_runtime::runtime().calendar.cal32_selected=uint8_t(next);
+      ::thermia_clean::migration_runtime::runtime().calendar.cal32_loaded=false;::thermia_clean::migration_runtime::runtime().calendar.cal32_source_ms=0u;::thermia_clean::migration_runtime::runtime().calendar.cal32_source_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().calendar.cal32_read_once=false;::thermia_clean::migration_runtime::runtime().calendar.cal32_need_hydrate=true;
+      (void)0;
+      (void)0;
+      (void)0;(void)0;
+      (void)0;(void)0;
+      id(cal32_start_minute).publish_state(NAN);id(cal32_start_hour).publish_state(NAN);
+      id(cal32_stop_minute).publish_state(NAN);id(cal32_stop_hour).publish_state(NAN);
+      ::thermia_clean::migration_runtime::runtime().calendar.cal26_status_latched=false;
+      id(cal32_program_select).publish_state(x);
+      id(cal32_status)->publish_state("PROGRAM SELECTED / waiting owned source pages / NO TX");
+      ESP_LOGW("thermia_cal32","[W2R88] SLOT_SELECTED slot=%u domain=%u p=%u NO_TX=1",next,(next-1u)/8u,(next-1u)%8u+1u);
+- platform: template
+  id: w2r87_f3_program_select
+  internal: true
+  name: "Configuration | Silent Mode | Program (1-8)"
+  entity_category: config
+  disabled_by_default: true
+  icon: mdi:calendar-clock
+  optimistic: true
+  restore_value: false
+  initial_option: "Program 1"
+  options:
+  - "Program 1"
+  - "Program 2"
+  - "Program 3"
+  - "Program 4"
+  - "Program 5"
+  - "Program 6"
+  - "Program 7"
+  - "Program 8"
+  set_action:
+  - lambda: |-
+      uint8_t p=0;
+      if(x=="Program 1")p=1; else if(x=="Program 2")p=2;
+      else if(x=="Program 3")p=3; else if(x=="Program 4")p=4;
+      else if(x=="Program 5")p=5; else if(x=="Program 6")p=6;
+      else if(x=="Program 7")p=7; else if(x=="Program 8")p=8;
+      if(!p)return;
+      bool dirty=false;
+      for(unsigned i=0u;i<5u;i++)
+        if(::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_stage[i]!=::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_original[i])dirty=true;
+      if(::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_loaded && dirty) {
+        char original[16];
+        snprintf(original,sizeof(original),"Program %u",unsigned(::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_selected));
+        id(w2r87_f3_program_select).publish_state(original);
+        id(w2r87_f3_status)->publish_state("UNSAVED STAGED F3 CHANGES / Discard first / NO TX");
+        return;
+      }
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_selected=p;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_user_selected=true;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_need_hydrate=true;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_loaded=false;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_read_armed_for_selection=false;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_source_ms=0u;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r87_f3_source_epoch=0u;
+      id(w2r87_f3_status)->publish_state("F3 PROGRAM SELECTED / awaiting native owned calendar pages / NO SETTING TX");
+      ESP_LOGW("thermia_w2r87","[W2R87] F3_PROGRAM_SELECTED p=%u readOnlyStaging=1 NO_SETTING_TX=1",unsigned(p));
+- platform: template
+  id: exp452_program_select
+  internal: true
+  disabled_by_default: false
+  name: "Calendar | Hot Water | Program (1-8)"
+  entity_category: config
+  icon: mdi:numeric
+  optimistic: true
+  restore_value: false
+  initial_option: "Program 4"
+  options:
+  - "Program 1"
+  - "Program 2"
+  - "Program 3"
+  - "Program 4"
+  - "Program 5"
+  - "Program 6"
+  - "Program 7"
+  - "Program 8"
+  set_action:
+  - lambda: |-
+      uint8_t p=0;
+      if (x=="Program 1") p=1;
+      else if (x=="Program 2") p=2;
+      else if (x=="Program 3") p=3;
+      else if (x=="Program 4") p=4;
+      else if (x=="Program 5") p=5;
+      else if (x=="Program 6") p=6;
+      else if (x=="Program 7") p=7;
+      else if (x=="Program 8") p=8;
+      else return;
+
+      if (::thermia_clean::migration_runtime::runtime().calendar.w2r56_batch_active) {
+        char restore[16];
+        snprintf(restore,sizeof(restore),"Program %u",unsigned(::thermia_clean::migration_runtime::runtime().calendar.native_calendar_read_selected_program));
+        id(exp452_program_select).publish_state(restore);
+        id(exp452_status)->publish_state("SAVE IN PROGRESS / program selection unchanged");
+        return;
+      }
+      if (::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[1]!=0u &&
+          (::thermia_clean::migration_runtime::runtime().transactions.oemw_descriptor==22u || ::thermia_clean::migration_runtime::runtime().transactions.oemw_descriptor==23u)) {
+        char old[16];
+        snprintf(old,sizeof(old),"Program %u",unsigned(::thermia_clean::migration_runtime::runtime().calendar.native_calendar_read_selected_program));
+        id(exp452_program_select).publish_state(old);
+        id(exp452_status)->publish_state("EDITOR BUSY / ongoing OEMW field / program unchanged");
+        return;
+      }
+      if (::thermia_clean::migration_runtime::runtime().calendar.native_calendar_read_state==11 ||
+          ((::thermia_clean::migration_runtime::runtime().calendar.native_calendar_read_state==12 || ::thermia_clean::migration_runtime::runtime().calendar.native_calendar_read_state==13) &&
+           !::thermia_clean::migration_runtime::runtime().calendar.w2r56_batch_active &&
+           ::thermia_clean::core_helpers::native_physical_ledger_idle(::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[1],::thermia_clean::migration_runtime::runtime().transactions.oemw_alert_pending,::thermia_clean::migration_runtime::runtime().transactions.oemw_read_pending))) {
+        // Only terminal editor states with NO outstanding physical page
+        // may be cleared by reselecting. This never retries a setting.
+        ::thermia_clean::migration_runtime::runtime().calendar.native_calendar_read_state=0;
+        ::thermia_clean::migration_runtime::runtime().calendar.native_calendar_read_action=0;
+        ESP_LOGE("thermia_exp454",
+          "\033[38;5;130m[EXP454] ===== TERMINAL_SUCCESS_CLEARED_FOR_NEW_SELECTION previousState=11 NO_TX=1 =====\033[0m");
+      } else if (::thermia_clean::migration_runtime::runtime().calendar.native_calendar_read_state!=0) {
+        // Keep an actually in-flight/aborted transaction immutable.
+        char restore[16];
+        snprintf(restore,sizeof(restore),"Program %u",unsigned(::thermia_clean::migration_runtime::runtime().calendar.native_calendar_read_selected_program));
+        id(exp452_program_select).publish_state(restore);
+        id(exp452_status)->publish_state(
+          "BLOCKED / calendar transaction active / program selection restored");
+        return;
+      }
+
+      // Selecting another program invalidates both existing fast and new
+      // W2R85 larger-edit user scope. In-flight batch is already denied above.
+      (void)0;
+      (void)0;
+      (void)0;
+      (void)0;
+      (void)0;
+      (void)0;
+      (void)0;
+      ::thermia_clean::migration_runtime::runtime().calendar.native_calendar_read_selected_program=p;
+      // New selection must obtain a fresh, *owned* F1 3/3 snapshot.
+      // Interval requests existing reader when S92 owner is ready.
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r83_auto_f1_pending=false; // Dev027: legacy selection remains internal; CAL12 supplies editor
+      (void)0;
+      (void)0;
+      (void)0;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r37_calendar_snapshot_ms=0u;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r37_calendar_snapshot_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().calendar.native_calendar_read_seen_mask=0u;
+      id(exp394_cal_start_minute_control).publish_state(NAN);
+      id(exp394_cal_start_hour_control).publish_state(NAN);
+      id(exp394_cal_stop_minute_control).publish_state(NAN);
+      id(exp394_cal_stop_hour_control).publish_state(NAN);
+      (void)0;
+      ::thermia_clean::migration_runtime::runtime().calendar.native_calendar_read_snapshot_valid=false;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r38_calendar_plan_count=0u;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r38_calendar_plan_epoch=0u;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r38_calendar_plan_ms=0u;
+      ::thermia_clean::migration_runtime::runtime().calendar.w2r38_calendar_plan_program=0u;
+      char msg[220];
+      snprintf(msg,sizeof(msg),
+        "Program %u selected / AUTO READING controller F1 3/3; wait for READY, then edit and Apply",
+        unsigned(p));
+      id(exp452_status)->publish_state(msg);
+      ESP_LOGE("thermia_calendar_reader",
+        "\033[38;5;130m[CALENDAR_READER] ===== PROGRAM_SELECTED program=%u writeEnabled=%u snapshotInvalidated=1 NO_TX=1 =====\033[0m",
+        unsigned(p),unsigned(p==1 || p==2 || p==4 || p==5));
+- platform: template
+  id: exp378_sww_mode_control
+  internal: true
+  name: "Hot Water | Mode"
+  entity_category: config
+  icon: mdi:water-boiler-auto
+  optimistic: false
+  restore_value: false
+  options:
+  - "Comfort"
+  - "Eco"
+  - "Away"
+  - "Super Eco"
+  - "Super Eco (OEM label; panel unverified)"
+  - "Unavailable"
+  set_action:
+  - lambda: |-
+      (void)0; // Profile: disabled control.
+- platform: template
+  id: exp380_operation_mode_control
+  internal: true
+  name: "Operation | Mode"
+  entity_category: config
+  icon: mdi:heat-pump
+  optimistic: false
+  restore_value: false
+  options:
+  - "Off"
+  - "Auto"
+  - "Compressor"
+  - "Auxiliary Heater"
+  - "Hot Water"
+  - "Unavailable"
+  set_action:
+  - lambda: |-
+      (void)0; // Profile: disabled control.

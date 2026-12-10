@@ -1,0 +1,25 @@
+# Model-dependent OEM refrigeration telemetry, read-only existing cache.
+sensor:
+  - platform: template
+    id: cm930u_value_itec_odu_setpoint
+    name: "Outdoor Unit | Confirmed Setpoint (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    unit_of_measurement: "°C"
+    state_class: measurement
+    device_class: temperature
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::itec_odu_setpoint,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_itec_odu_setpoint));
+  - platform: template
+    id: cm930u_value_itec_odu_limit_ratio
+    name: "Outdoor Unit | Compressor Frequency Limitation (OEM Raw Ratio)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::itec_odu_limit_ratio,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_itec_odu_limit_ratio));

@@ -1,0 +1,170 @@
+# Optional Thermal AI export; only selected when thermal_ai_enabled is true.
+esphome:
+  includes:
+  - ../../components/thermia_itec/ai_telemetry.h
+  - ../../components/thermia_itec/ai_receipt_clock.h
+  - ../../components/thermia_itec/ai_telemetry_v11.h
+  - ../../components/thermia_itec/ai_export_clock.h
+text_sensor:
+- platform: template
+  id: thermia_ai_drive
+  name: "Thermal AI | drive"
+  entity_category: diagnostic
+  update_interval: never
+- platform: template
+  id: thermia_ai_water
+  name: "Thermal AI | water"
+  entity_category: diagnostic
+  update_interval: never
+- platform: template
+  id: thermia_ai_refrigerant
+  name: "Thermal AI | refrigerant"
+  entity_category: diagnostic
+  update_interval: never
+- platform: template
+  id: thermia_ai_building
+  name: "Thermal AI | building"
+  entity_category: diagnostic
+  update_interval: never
+- platform: template
+  id: thermia_ai_context
+  name: "Thermal AI | context"
+  entity_category: diagnostic
+  update_interval: never
+- platform: template
+  id: thermia_ai_controller
+  name: "Thermal AI | controller"
+  entity_category: diagnostic
+  update_interval: never
+- platform: template
+  id: thermia_ai_alarms
+  name: "Thermal AI | alarms"
+  entity_category: diagnostic
+  update_interval: never
+- platform: template
+  id: thermia_ai_counters
+  name: "Thermal AI | counters"
+  entity_category: diagnostic
+  update_interval: never
+interval:
+- interval: 5s
+  then:
+  - lambda: |-
+      using namespace ::thermia_clean;
+      namespace ai = ::thermia_clean::ai_telemetry;
+      constexpr bool v11=${'true' if thermal_ai_contract_version == '1.1.0' else 'false'};
+      const uint64_t full_now=v11?::esphome::millis_64():uint64_t(millis());
+      const uint32_t now=uint32_t(full_now);
+      static ai::ExportClock<v11,40> clock;
+      clock.begin(full_now);
+      const auto& rt=::thermia_clean::migration_runtime::runtime();
+      const auto& u=rt.universal;
+      const auto& t=rt.telemetry;
+      const auto& s=rt.session;
+      const auto& c=::thermia_clean::migration_registers::cache();
+      const uint32_t bus_ms=rt.transport.thermia_last_valid_frame_ms;
+      // Observe all retained source stamps before model/session/validity gates.
+      clock.observe(32u,bus_ms);
+      clock.observe(33u,u.cm930u_stamps[0]);clock.observe(34u,u.cm930u_stamps[1]);
+      clock.observe(35u,rt.transport.thermia_last_s02_ms);
+      for(unsigned i=0;i<21u;++i)clock.observe(i,t.native_direct_odu_sample_ms[i]);
+      for(unsigned i=0;i<5u;++i)clock.observe(21u+i,u.cm930u_passive_sample_ms[i]);
+      const bool bus=bus_ms && uint32_t(now-bus_ms)<=10000u && clock.fresh(32u,bus_ms,10000u);
+      const bool model=bus && u.cm930u_words[0]==242u && u.cm930u_words[1]==23u &&
+        ::thermia_clean::universal_rc3::cm930_universal::recent(u.cm930u_stamps[0],now,300000u) && ::thermia_clean::universal_rc3::cm930_universal::recent(u.cm930u_stamps[1],now,3600000u) &&
+        !u.cm930u_native_conflict && clock.fresh(33u,u.cm930u_stamps[0],300000u) && clock.fresh(34u,u.cm930u_stamps[1],3600000u);
+      const uint32_t epoch=s.write_arm_ms;
+      const bool session=model && epoch && s.write_active && s.write_stage==40u && !s.w2r36_abort_latched &&
+        core_helpers::native_session_identity(epoch,s.main01_m6_session_epoch,s.main01_native_accepted_epoch,s.main01_cm930_shadow_epoch,s.main01_cm930_shadow_version) &&
+        (s.main01_m6_session_state==4u||s.main01_m6_session_state==5u) &&
+        (s.main01_cm930_shadow_state==1u||s.main01_cm930_shadow_state==2u);
+      auto direct=[&](unsigned i,auto* entity,uint32_t ttl,float lo,float hi){
+        const uint32_t stamp=t.native_direct_odu_sample_ms[i];
+        const bool discrete=i==1u||i==3u||i==4u||i==14u||i==15u||i==18u||i==19u||i==20u;
+        return clock.qualify(i,stamp,ttl,ai::sample(bus,model,t.native_direct_odu_sample_valid[i]&&entity->has_state(),float(entity->state),stamp,now,ttl,lo,hi),discrete);
+      };
+      auto building=[&](unsigned i,auto* entity,float lo,float hi){
+        const uint32_t stamp=u.cm930u_passive_sample_ms[i];
+        return clock.qualify(21u+i,stamp,30000u,ai::sample(bus,model,u.cm930u_passive_sample_valid[i]&&entity->has_state(),float(entity->state),stamp,now,30000u,lo,hi),i!=0u);
+      };
+      struct Page{const uint16_t* words;uint32_t stamp;bool valid;unsigned slot;};
+      auto page=[&](unsigned slot,const auto& words,uint32_t stamp,bool extra=true){
+        clock.observe(slot,stamp);
+        return Page{words.data(),stamp,session&&extra&&core_helpers::native_stamp_since_floor(stamp,s.native_session_order_floor,now),slot};
+      };
+      const auto hydraulic=page(26u,c.c5dn_hydraulic_words,c.c5dn_hydraulic_rx_ms);
+      const auto mode=page(27u,t.w2r65_0864_words,t.w2r65_0864_ms,t.w2r65_0864_epoch==epoch);
+      const auto outdoor=page(28u,t.w2r65_0820_words,t.w2r65_0820_ms,t.native_odu_comp_down_epoch==epoch);
+      const auto counters=page(29u,t.w2r65_0870_words,t.w2r65_0870_ms);
+      const auto& a=rt.alarms_and_optional;
+      const bool alarm_model=core_helpers::passive_alarm_profile(a.passive_alarm_identity);
+      bool alarm_valid=alarm_model&&core_helpers::passive_alarm_fresh(a.passive_alarm_ms[0],now,bus_ms,rt.transport.thermia_last_s02_ms,300000u);
+      for(auto w:a.passive_alarm_flags)if(w==0xffffu)alarm_valid=false;
+      clock.observe(30u,a.passive_alarm_ms[0]);clock.observe(31u,a.passive_alarm_ms[2]);
+      const bool alarm_controller=!rt.transport.thermia_last_s02_ms||clock.fresh(35u,rt.transport.thermia_last_s02_ms,10000u);
+      const Page alarm{a.passive_alarm_flags.data(),a.passive_alarm_ms[0],alarm_valid&&alarm_controller,30u};
+      const Page alarm_odu{&a.passive_alarm_odu,a.passive_alarm_ms[2],alarm_model&&alarm_controller&&core_helpers::passive_alarm_fresh(a.passive_alarm_ms[2],now,bus_ms,rt.transport.thermia_last_s02_ms,300000u),31u};
+      auto word=[&](const Page& p,unsigned i,uint32_t ttl,float lo,float hi,bool signed_value,bool needs_session){
+        const uint16_t raw=p.valid?p.words[i]:0u;
+        const float value=signed_value?float(int16_t(raw)):float(raw);
+        return clock.qualify(p.slot,p.stamp,ttl,ai::sample(bus,model,p.valid&&(signed_value||raw!=0xffffu),value,p.stamp,now,ttl,lo,hi,!needs_session||session),true);
+      };
+      static uint32_t ai_tick=0;
+      const uint32_t tick=ai_tick++;
+      id(thermia_ai_drive)->publish_state(clock.snapshot("drive",ai::boot_id(),ai::next_sequence(),full_now,session?epoch:0u,model,{
+        direct(1u,id(thermia_compressor_frequency),10000u,0.0f,199.0f),
+        direct(2u,id(thermia_compressor_current),10000u,0.0f,99.9f),
+        direct(3u,id(thermia_fan_speed),10000u,0.0f,4999.0f),
+        direct(4u,id(thermia_expansion_valve_steps),10000u,0.0f,9999.0f),
+        direct(0u,id(thermia_high_pressure),10000u,0.0f,99.9f)
+      }));
+      id(thermia_ai_water)->publish_state(clock.snapshot("water",ai::boot_id(),ai::next_sequence(),full_now,session?epoch:0u,model,{
+        direct(5u,id(thermia_condenser_in),10000u,-49.9f,149.9f),
+        direct(6u,id(thermia_condenser_out),10000u,-49.9f,149.9f),
+        direct(13u,id(thermia_target_temperature),10000u,-49.9f,149.9f),
+        word(hydraulic,2u,30000u,-80.0f,160.0f,true,true),
+        word(hydraulic,7u,30000u,-80.0f,160.0f,true,true)
+      }));
+      id(thermia_ai_refrigerant)->publish_state(clock.snapshot("refrigerant",ai::boot_id(),ai::next_sequence(),full_now,session?epoch:0u,model,{
+        direct(8u,id(thermia_refrigerant_temperature_1),10000u,-79.9f,199.9f),
+        direct(9u,id(thermia_discharge_gas_temperature),10000u,-79.9f,249.9f),
+        direct(10u,id(thermia_refrigerant_temperature_2),10000u,-79.9f,199.9f),
+        direct(11u,id(thermia_average_outdoor_temperature),10000u,-79.9f,99.9f),
+        direct(12u,id(thermia_compressor_temperature),10000u,-79.9f,199.9f)
+      }));
+      id(thermia_ai_building)->publish_state(clock.snapshot("building",ai::boot_id(),ai::next_sequence(),full_now,session?epoch:0u,model,{
+        building(1u,id(thermia_supply_temperature),-49.0f,149.0f),
+        building(4u,id(thermia_outdoor_temperature),-49.0f,69.0f),
+        building(0u,id(thermia_room_temperature),-19.9f,59.9f),
+        building(2u,id(thermia_dhw_upper_temperature),1.0f,99.0f),
+        building(3u,id(thermia_dhw_temperature),1.0f,99.0f)
+      }));
+      id(thermia_ai_context)->publish_state(clock.snapshot("context",ai::boot_id(),ai::next_sequence(),full_now,session?epoch:0u,model,{
+        direct(15u,id(thermia_outdoor_unit_status_flags),10000u,0.0f,65534.0f),
+        direct(14u,id(thermia_outdoor_unit_operating_state_raw),10000u,0.0f,65534.0f),
+        direct(18u,id(thermia_outdoor_unit_command_0007),10000u,0.0f,1.0f),
+        direct(19u,id(thermia_outdoor_unit_command_0008),10000u,0.0f,1.0f),
+        direct(20u,id(thermia_demand_raw),10000u,0.0f,100.0f)
+      }));
+      id(thermia_ai_controller)->publish_state(clock.snapshot("controller",ai::boot_id(),ai::next_sequence(),full_now,session?epoch:0u,model,{
+        word(mode,1u,30000u,0.0f,65534.0f,false,true),
+        word(outdoor,15u,30000u,0.0f,65534.0f,false,true),
+        word(hydraulic,16u,30000u,0.0f,100.0f,false,true),
+        clock.qualify(15u,t.native_direct_odu_sample_ms[15],10000u,ai::sample(bus,model,t.native_direct_odu_sample_valid[15]&&(!v11||t.native_direct_active_context_complete),float(t.native_direct_active_context_complete),t.native_direct_odu_sample_ms[15],now,10000u,0.0f,1.0f),true)
+      }));
+      if(tick%2u==0u){
+        id(thermia_ai_alarms)->publish_state(clock.snapshot("alarms",ai::boot_id(),ai::next_sequence(),full_now,session?epoch:0u,model,{
+          word(alarm,0u,300000u,0.0f,65534.0f,false,false),
+          word(alarm,1u,300000u,0.0f,65534.0f,false,false),
+          word(alarm,2u,300000u,0.0f,65534.0f,false,false),
+          word(alarm_odu,0u,300000u,0.0f,65534.0f,false,false)
+        }));
+      }
+      if(tick%3u==0u){
+        id(thermia_ai_counters)->publish_state(clock.snapshot("counters",ai::boot_id(),ai::next_sequence(),full_now,session?epoch:0u,model,{
+          word(counters,0u,90000u,0.0f,65534.0f,false,true),
+          word(counters,2u,90000u,0.0f,65534.0f,false,true),
+          word(counters,6u,90000u,0.0f,65534.0f,false,true),
+          word(counters,11u,90000u,0.0f,32767.0f,false,true)
+        }));
+      }

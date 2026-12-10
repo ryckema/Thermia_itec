@@ -1,0 +1,230 @@
+# OEM service settings from the same committed native controller images.
+# Non-XTR physical profiles only; existing XTR entities and writer unchanged.
+# No new requests, no set_action, no passive fallback.
+sensor:
+  - platform: template
+    id: cm930u_oem_service_dhw_start
+    name: "Service | OEM | Hot Water Start Temperature"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_observed_setting;
+      const float value = read ? read(1013u) / 10.0f : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_oem_service_dhw_start));
+  - platform: template
+    id: cm930u_oem_service_dhw_time
+    name: "Service | OEM | Hot Water Production Time"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "min"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_observed_setting;
+      const float value = read ? read(1014u) / 10.0f : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_oem_service_dhw_time));
+  - platform: template
+    id: cm930u_oem_service_legionella_interval
+    name: "Service | OEM | Legionella Interval"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "d"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_observed_setting;
+      const float value = read ? read(1015u) / 10.0f : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_oem_service_legionella_interval));
+  - platform: template
+    id: cm930u_oem_service_legionella_duration
+    name: "Service | OEM | Legionella Minimum Duration"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "h"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_observed_setting;
+      const float value = read ? read(1016u) / 10.0f : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_oem_service_legionella_duration));
+  - platform: template
+    id: cm930u_oem_service_dhw_lower_influence
+    name: "Service | OEM | Hot Water Lower Sensor Influence"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "%"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_observed_setting;
+      const float value = read ? read(1018u) / 10.0f : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_oem_service_dhw_lower_influence));
+  - platform: template
+    id: cm930u_oem_service_dhw_eco_influence
+    name: "Service | OEM | Hot Water Eco Lower Sensor Influence"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "%"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_observed_setting;
+      const float value = read ? read(1019u) / 10.0f : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_oem_service_dhw_eco_influence));
+  - platform: template
+    id: cm930u_oem_service_dhw_stop
+    name: "Service | OEM | Hot Water Stop Temperature"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_observed_setting;
+      const float value = read ? read(1020u) / 10.0f : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_oem_service_dhw_stop));
+  - platform: template
+    id: cm930u_oem_service_cal_outdoor
+    name: "Service | OEM | Sensor Calibration Outdoor"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_observed_setting;
+      const float value = read ? read(1100u) / 10.0f : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_oem_service_cal_outdoor));
+  - platform: template
+    id: cm930u_oem_service_cal_system_supply
+    name: "Service | OEM | Sensor Calibration System Supply"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_observed_setting;
+      const float value = read ? read(1101u) / 10.0f : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_oem_service_cal_system_supply));
+  - platform: template
+    id: cm930u_oem_service_cal_supply
+    name: "Service | OEM | Sensor Calibration Supply"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_observed_setting;
+      const float value = read ? read(1102u) / 10.0f : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_oem_service_cal_supply));
+  - platform: template
+    id: cm930u_oem_service_cal_return
+    name: "Service | OEM | Sensor Calibration Return"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_observed_setting;
+      const float value = read ? read(1103u) / 10.0f : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_oem_service_cal_return));
+  - platform: template
+    id: cm930u_oem_service_cal_dhw_lower
+    name: "Service | OEM | Sensor Calibration Hot Water Lower"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_observed_setting;
+      const float value = read ? read(1104u) / 10.0f : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_oem_service_cal_dhw_lower));
+  - platform: template
+    id: cm930u_oem_service_cal_dhw_upper
+    name: "Service | OEM | Sensor Calibration Hot Water Upper"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_observed_setting;
+      const float value = read ? read(1105u) / 10.0f : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_oem_service_cal_dhw_upper));
+  - platform: template
+    id: cm930u_oem_service_cal_tank
+    name: "Service | OEM | Sensor Calibration Tank"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_observed_setting;
+      const float value = read ? read(1110u) / 10.0f : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_oem_service_cal_tank));
+  - platform: template
+    id: cm930u_oem_service_cal_buffer
+    name: "Service | OEM | Sensor Calibration Buffer Tank"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_observed_setting;
+      const float value = read ? read(1111u) / 10.0f : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_oem_service_cal_buffer));
+select:
+  - platform: template
+    id: cm930u_oem_service_test_parameter
+    name: "Configuration | OEM Service TEST | Parameter"
+    entity_category: config
+    disabled_by_default: true
+    internal: ${(not show_test_controls) or firmware_profile != 'service'}
+    optimistic: true
+    restore_value: false
+    initial_option: "DHW Production Time"
+    options:
+      - "DHW Production Time"
+      - "DHW Start Temperature"
+      - "DHW Stop Temperature"
+      - "DHW Lower Sensor Influence"
+      - "DHW Eco Lower Sensor Influence"
+      - "Legionella Interval"
+      - "Legionella Minimum Duration"
+      - "Calibration Outdoor"
+      - "Calibration System Supply"
+      - "Calibration Supply"
+      - "Calibration Return"
+      - "Calibration DHW Lower"
+      - "Calibration DHW Upper"
+      - "Calibration Tank"
+      - "Calibration Buffer Tank"
+      - "Circuit 1 Heating Curve"
+      - "Circuit 1 Heating Minimum"
+      - "Circuit 1 Heating Maximum"
+      - "Circuit 1 Curve Correction +5"
+      - "Circuit 1 Curve Correction 0"
+      - "Circuit 1 Curve Correction -5"
+      - "Circuit 1 Constant Temperature"
+      - "Circuit 2 Heating Curve"
+      - "Circuit 2 Heating Minimum"
+      - "Circuit 2 Heating Maximum"
+      - "Circuit 2 Curve Correction +5"
+      - "Circuit 2 Curve Correction 0"
+      - "Circuit 2 Curve Correction -5"
+      - "Circuit 2 Constant Temperature"
+      - "Pool Start Temperature"
+      - "Pool Stop Temperature"
+      - "External Auxiliary PID Heat Limit"
+      - "External Auxiliary Temperature Offset"
+      - "Eco5 2.3.2 TEST Optimum Heating Min 80 to 81"
+      - "TEST Energy Performance Enable 0 to 1"

@@ -1,0 +1,28 @@
+# ATEC OEM read-only telemetry. Native observation cache; no new bus requests.
+sensor:
+  - platform: template
+    id: cm930u_value_atec_evap_temp
+    name: "CM930 Source | Atec OEM Evaporator Temperature"
+    accuracy_decimals: 1
+    state_class: measurement
+    device_class: temperature
+    unit_of_measurement: "°C"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 10s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::atec_evap_temp) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_atec_evap_temp));
+  - platform: template
+    id: cm930u_value_atec_exv_steps
+    name: "CM930 Source | Atec OEM Expansion Valve Steps"
+    accuracy_decimals: 0
+    unit_of_measurement: "step"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 10s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::atec_exv_steps) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_atec_exv_steps));

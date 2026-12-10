@@ -1,0 +1,152 @@
+# Optional Thermal AI export; only selected when thermal_ai_enabled is true.
+esphome:
+  includes:
+  - ../../components/thermia_itec/ai_telemetry.h
+  - ../../components/thermia_itec/ai_receipt_clock.h
+  - ../../components/thermia_itec/ai_telemetry_v11.h
+  - ../../components/thermia_itec/ai_export_clock.h
+text_sensor:
+- platform: template
+  id: thermia_ai_drive
+  name: "Thermal AI | drive"
+  entity_category: diagnostic
+  update_interval: never
+- platform: template
+  id: thermia_ai_water
+  name: "Thermal AI | water"
+  entity_category: diagnostic
+  update_interval: never
+- platform: template
+  id: thermia_ai_refrigerant
+  name: "Thermal AI | refrigerant"
+  entity_category: diagnostic
+  update_interval: never
+- platform: template
+  id: thermia_ai_building
+  name: "Thermal AI | building"
+  entity_category: diagnostic
+  update_interval: never
+- platform: template
+  id: thermia_ai_context
+  name: "Thermal AI | context"
+  entity_category: diagnostic
+  update_interval: never
+- platform: template
+  id: thermia_ai_controller
+  name: "Thermal AI | controller"
+  entity_category: diagnostic
+  update_interval: never
+- platform: template
+  id: thermia_ai_alarms
+  name: "Thermal AI | alarms"
+  entity_category: diagnostic
+  update_interval: never
+- platform: template
+  id: thermia_ai_counters
+  name: "Thermal AI | counters"
+  entity_category: diagnostic
+  update_interval: never
+interval:
+- interval: 5s
+  then:
+  - lambda: |-
+      namespace ai = ::thermia_clean::ai_telemetry;
+      using D=::thermia_clean::universal::DirectPassive;
+      constexpr bool v11=${'true' if thermal_ai_contract_version == '1.1.0' else 'false'};
+      const uint64_t full_now=v11?::esphome::millis_64():uint64_t(millis());
+      const uint32_t now=uint32_t(full_now);
+      static ai::ExportClock<v11,40> clock;
+      clock.begin(full_now);
+      const auto& m=::thermia_clean::universal::monitor();
+      clock.observe(32u,m.identity.last_bus);clock.observe(33u,m.identity.words[0].stamp);clock.observe(34u,m.identity.words[1].stamp);
+      clock.observe(35u,m.identity.last_controller);
+      static_assert(unsigned(D::key_count)==24u,"Update AI receipt-slot mapping if direct keys change");
+      for(unsigned i=0;i<unsigned(D::key_count);++i)clock.observe(i,m.direct.samples[i].stamp);
+      clock.observe(24u,m.cycle_request.stamp);clock.observe(25u,m.run_enable.stamp);clock.observe(26u,m.pump_a80f.stamp);
+      const bool bus=m.bus_fresh(now)&&clock.fresh(32u,m.identity.last_bus,10000u);
+      const bool model=bus&&m.xtr(now)&&clock.fresh(33u,m.identity.words[0].stamp,300000u)&&clock.fresh(34u,m.identity.words[1].stamp,3600000u);
+      auto observation=[&](unsigned slot,const D::Sample& s,uint32_t ttl,float lo,float hi,float scale=1.0f,bool discrete=false){
+        return clock.qualify(slot,s.stamp,ttl,ai::sample(bus,model,s.valid,s.value*scale,s.stamp,now,ttl,lo,hi),discrete);
+      };
+      auto direct=[&](D::Key k,uint32_t ttl,float lo,float hi,float scale=1.0f){
+        const bool discrete=k==D::frequency||k==D::fan||k==D::valve||k==D::odu_state||k==D::odu_flags||k==D::supply||k==D::outdoor||k==D::dhw_top||k==D::dhw_mid;
+        return observation(unsigned(k),m.direct.samples[k],ttl,lo,hi,scale,discrete);
+      };
+      struct Page{const uint16_t* words;uint32_t stamp;unsigned slot;};
+      auto page=[&](unsigned slot,uint16_t start,uint16_t count,uint32_t ttl){
+        // Observe the retained raw stamp even when the exact page gate fails.
+        const uint32_t raw=m.cache.stamp_at(start);clock.observe(slot,raw);
+        uint32_t stamp=0;const uint16_t* words=m.page(start,count,now,ttl,&stamp);
+        if(v11&&((m.identity.controller_seen&&!clock.fresh(35u,m.identity.last_controller,10000u))||stamp!=raw))words=nullptr;
+        return Page{words,stamp,slot};
+      };
+      const auto hydraulic=page(27u,0x07d0,19,30000u);
+      const auto mode=page(28u,0x0864,4,30000u);
+      const auto outdoor=page(29u,0x0820,18,30000u);
+      const auto counters=page(30u,0x0870,17,90000u);
+      auto alarm=page(31u,0x085f,5,300000u);
+      if(alarm.words)for(unsigned i=0;i<5;++i)if(alarm.words[i]==0xffffu){alarm.words=nullptr;break;}
+      const auto alarm_outdoor=page(29u,0x0820,18,300000u);
+      auto word=[&](const Page& p,unsigned i,uint32_t ttl,float lo,float hi,bool signed_value){
+        const uint16_t raw=p.words?p.words[i]:0u;
+        return clock.qualify(p.slot,p.stamp,ttl,ai::sample(bus,model,p.words&&(signed_value||raw!=0xffffu),signed_value?float(int16_t(raw)):float(raw),p.stamp,now,ttl,lo,hi),true);
+      };
+      static uint32_t ai_tick=0;
+      const uint32_t tick=ai_tick++;
+      id(thermia_ai_drive)->publish_state(clock.snapshot("drive",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
+        direct(D::frequency,10000u,0.0f,199.0f),
+        direct(D::current_raw,10000u,0.0f,99.9f,0.1f),
+        direct(D::fan,10000u,0.0f,4999.0f),
+        direct(D::valve,10000u,0.0f,9999.0f),
+        direct(D::high_pressure,10000u,0.0f,99.9f)
+      }));
+      id(thermia_ai_water)->publish_state(clock.snapshot("water",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
+        direct(D::condenser_in,10000u,-49.9f,149.9f),
+        direct(D::condenser_out,10000u,-49.9f,149.9f),
+        direct(D::odu_target,10000u,-49.9f,149.9f),
+        word(hydraulic,2u,30000u,-80.0f,160.0f,true),
+        word(hydraulic,7u,30000u,-80.0f,160.0f,true)
+      }));
+      id(thermia_ai_refrigerant)->publish_state(clock.snapshot("refrigerant",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
+        direct(D::refrigerant1,10000u,-79.9f,199.9f),
+        direct(D::discharge,10000u,-79.9f,249.9f),
+        direct(D::refrigerant2,10000u,-79.9f,199.9f),
+        direct(D::ambient,10000u,-79.9f,99.9f),
+        direct(D::compressor_temp,10000u,-79.9f,199.9f)
+      }));
+      id(thermia_ai_building)->publish_state(clock.snapshot("building",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
+        direct(D::supply,30000u,-49.0f,149.0f),
+        direct(D::outdoor,30000u,-49.0f,69.0f),
+        direct(D::room,30000u,-19.9f,59.9f),
+        direct(D::dhw_top,30000u,1.0f,99.0f),
+        direct(D::dhw_mid,30000u,1.0f,99.0f)
+      }));
+      id(thermia_ai_context)->publish_state(clock.snapshot("context",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
+        direct(D::odu_flags,10000u,0.0f,65534.0f),
+        direct(D::odu_state,10000u,0.0f,65534.0f),
+        observation(24u,m.cycle_request,10000u,0.0f,1.0f,1.0f,true),
+        observation(25u,m.run_enable,10000u,0.0f,1.0f,1.0f,true),
+        observation(26u,m.pump_a80f,10000u,0.0f,100.0f,1.0f,true)
+      }));
+      id(thermia_ai_controller)->publish_state(clock.snapshot("controller",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
+        word(mode,1u,30000u,0.0f,65534.0f,false),
+        word(outdoor,15u,30000u,0.0f,65534.0f,false),
+        word(hydraulic,16u,30000u,0.0f,100.0f,false),
+        clock.qualify(unsigned(D::odu_flags),m.direct.samples[D::odu_flags].stamp,10000u,ai::sample(bus,model,m.direct.samples[D::odu_flags].valid,1.0f,m.direct.samples[D::odu_flags].stamp,now,10000u,0.0f,1.0f),true)
+      }));
+      if(tick%2u==0u){
+        id(thermia_ai_alarms)->publish_state(clock.snapshot("alarms",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
+          word(alarm,0u,300000u,0.0f,65534.0f,false),
+          word(alarm,1u,300000u,0.0f,65534.0f,false),
+          word(alarm,2u,300000u,0.0f,65534.0f,false),
+          word(alarm_outdoor,15u,300000u,0.0f,65534.0f,false)
+        }));
+      }
+      if(tick%3u==0u){
+        id(thermia_ai_counters)->publish_state(clock.snapshot("counters",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
+          word(counters,0u,90000u,0.0f,65534.0f,false),
+          word(counters,2u,90000u,0.0f,65534.0f,false),
+          word(counters,6u,90000u,0.0f,65534.0f,false),
+          word(counters,11u,90000u,0.0f,32767.0f,false)
+        }));
+      }

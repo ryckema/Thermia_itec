@@ -1,0 +1,5 @@
+- platform: gpio
+  id: rs485_de_low
+  pin:
+    number: ${rs485_de_pin}
+    inverted: false

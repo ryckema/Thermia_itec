@@ -1,0 +1,131 @@
+# OEM cooling, ATEC slave counters and iTec ODU bits. Read-only existing cache.
+sensor:
+  - platform: template
+    id: cm930u_value_svc_cooling_desired
+    name: "Cooling | Desired Temperature (iTec OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    device_class: temperature
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::svc_cooling_desired) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_cooling_desired));
+  - platform: template
+    id: cm930u_value_svc_cooling_start_limit
+    name: "Cooling | Active Above (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    device_class: temperature
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::svc_cooling_start_limit) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_cooling_start_limit));
+  - platform: template
+    id: cm930u_value_svc_cooling_room_sensor
+    name: "Cooling | Room Sensor Enabled (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::svc_cooling_room_sensor) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_cooling_room_sensor));
+  - platform: template
+    id: cm930u_value_svc_atec_defrost_sensor_offset
+    name: "Service | Defrost Sensor Configured Offset (ATEC OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::svc_atec_defrost_sensor_offset) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_atec_defrost_sensor_offset));
+  - platform: template
+    id: cm930u_value_svc_atec_cooling_sensor_offset
+    name: "Service | Cooling Sensor Configured Offset (ATEC OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::svc_atec_cooling_sensor_offset) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_atec_cooling_sensor_offset));
+  - platform: template
+    id: cm930u_value_atec_slave_compressor_hours
+    name: "Operating Time | ATEC Slave Compressor (OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    device_class: duration
+    unit_of_measurement: "h"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::atec_slave_compressor_hours) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_atec_slave_compressor_hours));
+  - platform: template
+    id: cm930u_value_atec_slave_defrost_count
+    name: "Performance | ATEC Slave Defrost Counter (OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::atec_slave_defrost_count) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_atec_slave_defrost_count));
+  - platform: template
+    id: cm930u_value_itec_odu_fourway_status
+    name: "Outdoor Unit | Four-Way Valve Status (iTec OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::itec_odu_fourway_status) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_itec_odu_fourway_status));
+  - platform: template
+    id: cm930u_value_itec_odu_flow_detected
+    name: "Outdoor Unit | Flow Detected (iTec OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::itec_odu_flow_detected) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_itec_odu_flow_detected));
+  - platform: template
+    id: cm930u_value_itec_odu_refrigerant_code
+    name: "Outdoor Unit | Refrigerant Code (0 R410A, 1 R32)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::itec_odu_refrigerant_code) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_itec_odu_refrigerant_code));
+  - platform: template
+    id: cm930u_value_itec_odu_split_code
+    name: "Outdoor Unit | Construction Code (0 Mono, 1 Split)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::itec_odu_split_code) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_itec_odu_split_code));
