@@ -13,7 +13,7 @@ Experimental local **Thermia iTec XT and XTR** firmware (ESPHome 2026.9.0, ESP32
 
 ## Installation
 
-Download `Thermia.yaml` from this folder into your ESPHome configuration directory, retain your actual GPIO pins, ESPHome secrets and existing device identity. The wrapper points to a stable version-specific branch `release/core20-xtxtr-beta01`, not a moving main branch. Alternatively use `experimental/XTR/thermia.yaml` as a local checkout only if `components/` and `packages/` remain alongside it.
+Download `Thermia.yaml` from this folder into your ESPHome configuration directory, retain your actual GPIO pins, ESPHome secrets and existing device identity. The wrapper points to a stable version-specific branch `release/core20-xtxtr-beta01`, not a moving main branch. Alternatively use `experimental/XTR/thermia_core.yaml` as a local checkout only if `components/` and `packages/` remain alongside it.
 
 Change only these substitutions in your local wrapper as appropriate:
 
