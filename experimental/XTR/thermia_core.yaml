@@ -6,7 +6,7 @@ substitutions:
   # Repository-owned build metadata. Do not override in device YAML.
   # Update source ID with python verify_build_metadata.py --write after staging firmware source changes.
   thermia_core_version: "2.0.0-xtxtr-beta01"
-  thermia_source_id: "9f1fb7f9515011f6475e"
+  thermia_source_id: "ab375a5b960c5fc2eeb6"
 
   device_name: "thermia-itec-xtr"
   friendly_name: "Thermia iTec XT/XTR"

@@ -22,6 +22,7 @@
 #include <cmath>
 #include <string>
 #include <vector>
+#include <type_traits>
 #include "universal_user_controls.h"
 namespace thermia_clean::universal_rc3 {
 // The RC3 reference enabled this bounded INFO continuation; the XTR production
@@ -2525,10 +2526,13 @@ struct PolicyImpl : ::thermia_clean::read_transaction::MaskedSessionReceipts {
  bool approval_ready(uint32_t now,bool isolated)const{
   return phase==waiting&&!peer&&isolated&&witness&&uint32_t(now-witness)<=10000u;
  }
+ template<class Provider>
  bool build_private_approval(const uint8_t* req,size_t n,uint32_t now,bool isolated,
-                             bool enabled,ApprovalProvider provider,std::array<uint8_t,21>&out)const{
+                             bool enabled,Provider&& provider,std::array<uint8_t,21>&out)const{
   out.fill(0);
-  if(!enabled||!provider||!approval_ready(now,isolated)||!req||!challenge(req,n)||!crc_ok(req,n))return false;
+  if(!enabled||!approval_ready(now,isolated)||!req||!challenge(req,n)||!crc_ok(req,n))return false;
+  // Callback is synchronous and never retained; keep null function-pointer denial.
+  if constexpr(std::is_pointer_v<std::decay_t<Provider>>)if(!provider)return false;
   std::array<uint8_t,16> response{};
   if(!provider(req+11,response.data()))return false;
   out[0]=15;out[1]=23;out[2]=16;
