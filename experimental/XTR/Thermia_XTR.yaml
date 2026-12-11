@@ -19,7 +19,7 @@ substitutions:
   thermia_native_dcm_key_1: !secret thermia_native_dcm_key_1
   thermia_native_dcm_key_2: !secret thermia_native_dcm_key_2
   thermia_native_dcm_key_3: !secret thermia_native_dcm_key_3
-  thermia_git_commit: "5b5cfa4b393a3fabbe1c8d3b265871f43cc29a71"
+  thermia_git_commit: "d564322bfb4eebf3c99dc0746b0a58b54d1868de"
 
 packages:
   thermia:

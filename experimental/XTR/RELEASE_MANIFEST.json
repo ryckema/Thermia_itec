@@ -2,8 +2,8 @@
   "title": "Thermia Core 1.9.35 XT/XTR",
   "version": "1.9.35",
   "stage": "experimental",
-  "source_id": "3017ab0da99eb246036f",
-  "firmware_commit": "5b5cfa4b393a3fabbe1c8d3b265871f43cc29a71",
+  "source_id": "1d5f180e81486f6bdfb8",
+  "firmware_commit": "d564322bfb4eebf3c99dc0746b0a58b54d1868de",
   "default_profile": "passive",
   "native_xtr_wrapper_profile": "service",
   "target_models": [

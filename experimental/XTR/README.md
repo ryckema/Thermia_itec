@@ -6,7 +6,7 @@ Public ESPHome 2026.9.0 source based on Core 1.9.35. This is a SOURCE candidate,
 
 - `Thermia.yaml`: generic XT/XTR starter, passive by default (RX only, no credentials required).
 - `Thermia_XTR.yaml`: native XTR Service profile; supply all four existing legitimate owner-local DCM values in your own ESPHome `secrets.yaml`.
-- Both wrappers pin firmware commit `5b5cfa4b393a3fabbe1c8d3b265871f43cc29a71`. Preserve the existing device name, model family, physical GPIO wiring, Wi-Fi/API secrets and NVS on upgrade. Use the actual installed family (`heatpump_model: "xt"` or `"xtr"`).
+- Both wrappers pin firmware commit `d564322bfb4eebf3c99dc0746b0a58b54d1868de`. Preserve the existing device name, model family, physical GPIO wiring, Wi-Fi/API secrets and NVS on upgrade. Use the actual installed family (`heatpump_model: "xt"` or `"xtr"`).
 
 The four local secret references are:
 
@@ -38,7 +38,9 @@ The existing public YAML dashboard has the new Native Integration selector in th
 
 ## Qualification / rollback
 
-Firmware Build must show Core 1.9.35, source ID `3017ab0da99eb246036f`. Compile before flashing. Verify ordinary controller identity, transport, configuration freshness, calendar, bus integrity and settings readback. For new physical TX on an unvalidated controller, use only a bounded user-initiated test. Keep the existing room sensor and controller protections. On fault use existing ABORT / RX-only, and restore your previous known-working pinned firmware without erasing NVS.
+Compile correction: use the ESPHome 2026.9.0 StringRef API in the native installation selector. Target rebuild pending.
+
+Firmware Build must show Core 1.9.35, source ID `1d5f180e81486f6bdfb8`. Compile before flashing. Verify ordinary controller identity, transport, configuration freshness, calendar, bus integrity and settings readback. For new physical TX on an unvalidated controller, use only a bounded user-initiated test. Keep the existing room sensor and controller protections. On fault use existing ABORT / RX-only, and restore your previous known-working pinned firmware without erasing NVS.
 
 Status: **SOURCE**, static tree/dependency and credential-boundary checks. No full ESPHome target build or live result is claimed for this release. XT and other XTR variants are not locally qualified by the reference XTR result.
 
