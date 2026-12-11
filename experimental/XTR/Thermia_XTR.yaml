@@ -1,52 +1,29 @@
-# Thermia Core 2.0 XTR M — GitHub-pinned ESPHome installation.
-# WU1.1 static exact-match or private dynamic GPT01 provider.
-# This file has NO secrets or OEM key words. ESPHome >= 2026.9.0.
-# Keep the original device name for Home Assistant entity continuity.
-# Only this YAML and your existing local secrets.yaml are needed.
-# The KEY and NO_KEYS helper packages are fetched from GitHub, not your Mac.
-# Never commit your local secrets.yaml.
+# Thermia Core 1.9.35 — experimental XT/XTR, ESPHome 2026.9.0
+# Keep existing device identity, Wi-Fi/API secrets, GPIO wiring and NVS.
 substitutions:
   device_name: "thermia-itec-xtr"
   friendly_name: "Thermia iTec XTR"
-  # itec | eco | split | xt | xtr | atec
-  heatpump_model: "xtr"
-  # passive | dcm_read_only | write_user | service
-  firmware_profile: "service"
-
+  heatpump_model: "xtr"  # xt | xtr
+  firmware_profile: "service"  # passive | dcm_read_only | write_user | service
   show_duplicate_entities: false
   show_advanced_diagnostics: false
   show_optional_hydraulics: false
   show_test_controls: false
-  thermia_retained_ab_trace: false
-  show_energy_advanced: true
+  show_energy_advanced: false
   show_energy_metered: false
-
   uart_tx_pin: GPIO17
   uart_rx_pin: GPIO18
   rs485_de_pin: GPIO21
-
-  thermia_xtr_public_cold_test: true
-
-  # "dynamic": requires all four local !secret entries, like this in the secrets.yaml
-  #thermia_native_dcm_key_0: "0x..."
-  #thermia_native_dcm_key_1: "0x..."
-  #thermia_native_dcm_key_2: "0x..."
-  #thermia_native_dcm_key_3: "0x..."
-  # "static": known 29-byte FC23 exact match; no DCM keys required doesn't always work
-  thermia_dcm_approval_mode: "dynamic"
-  thermia_native_dcm_keys_enabled: ${'true' if thermia_dcm_approval_mode == 'dynamic' else 'false'}
-
-  thermia_git_commit: "9a244815b94089f7a74e66ff37a5fcdeaf2f2cfb"
+  # Supply the four existing owner-local DCM secrets for native XTR profiles.
+  thermia_native_dcm_key_0: !secret thermia_native_dcm_key_0
+  thermia_native_dcm_key_1: !secret thermia_native_dcm_key_1
+  thermia_native_dcm_key_2: !secret thermia_native_dcm_key_2
+  thermia_native_dcm_key_3: !secret thermia_native_dcm_key_3
+  thermia_git_commit: "5b5cfa4b393a3fabbe1c8d3b265871f43cc29a71"
 
 packages:
-  thermia_core:
+  thermia:
     url: https://github.com/ryckema/Thermia_itec
-    ref: "9a244815b94089f7a74e66ff37a5fcdeaf2f2cfb"
+    ref: "${thermia_git_commit}"
     file: "experimental/XTR/thermia_core.yaml"
-    refresh: never
-
-  native_approval_secrets:
-    url: https://github.com/ryckema/Thermia_itec
-    ref: "9a244815b94089f7a74e66ff37a5fcdeaf2f2cfb"
-    file: "experimental/XTR/Thermia_XTRM_${'KEYS' if thermia_dcm_approval_mode == 'dynamic' else 'NO_KEYS'}.yaml"
     refresh: never

@@ -9784,6 +9784,12 @@ views:
         - entity_id: sensor.thermia_itec_xtr_m_configuration_native_installation_status
           options:
             name: Native installation status
+        - entity_id: select.thermia_itec_xtr_m_configuration_native_integration
+          options:
+            name: Native integration
+        - entity_id: select.thermia_itec_xtr_m_configuration_cm930_native_installation
+          options:
+            name: Exact model (manual fallback)
         - entity_id: sensor.thermia_itec_xtr_m_installation_oem_configuration_summary
           options:
             name: OEM configuration summary

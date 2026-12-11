@@ -1,26 +1,29 @@
-# Core 2.0 XT/XTR — public experimental package wrapper
-# Keep existing device name, API/Wi-Fi credentials and physical GPIO wiring.
+# Thermia Core 1.9.35 — experimental XT/XTR, ESPHome 2026.9.0
+# Keep existing device identity, Wi-Fi/API secrets, GPIO wiring and NVS.
 substitutions:
-  device_name: "thermia-itec-xt-xtr"
-  friendly_name: "Thermia iTec XT/XTR"
-  heatpump_model: "xtr"  # set "xt" for XT
-  firmware_profile: "passive"  # xtr locally qualified: "service"
+  device_name: "thermia-itec-xtr"
+  friendly_name: "Thermia iTec XTR"
+  heatpump_model: "xtr"  # xt | xtr
+  firmware_profile: "passive"  # passive | dcm_read_only | write_user | service
   show_duplicate_entities: false
   show_advanced_diagnostics: false
   show_optional_hydraulics: false
   show_test_controls: false
-  thermia_retained_ab_trace: false
   show_energy_advanced: false
   show_energy_metered: false
   uart_tx_pin: GPIO17
   uart_rx_pin: GPIO18
   rs485_de_pin: GPIO21
-  thermia_xtr_public_cold_test: true
-  thermia_native_dcm_keys_enabled: false
-  thermia_git_commit: ""
+  # Supply the four existing owner-local DCM secrets for native XTR profiles.
+  # thermia_native_dcm_key_0: !secret thermia_native_dcm_key_0
+  # thermia_native_dcm_key_1: !secret thermia_native_dcm_key_1
+  # thermia_native_dcm_key_2: !secret thermia_native_dcm_key_2
+  # thermia_native_dcm_key_3: !secret thermia_native_dcm_key_3
+  thermia_git_commit: "5b5cfa4b393a3fabbe1c8d3b265871f43cc29a71"
+
 packages:
   thermia:
     url: https://github.com/ryckema/Thermia_itec
-    ref: "release/core20-xtxtr-beta01"
+    ref: "${thermia_git_commit}"
     file: "experimental/XTR/thermia_core.yaml"
     refresh: never

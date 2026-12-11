@@ -1,13 +1,19 @@
 {
-  "title": "Core 2.0 XT/XTR",
+  "title": "Thermia Core 1.9.35 XT/XTR",
+  "version": "1.9.35",
   "stage": "experimental",
-  "base_private_commit": "8d0ba1c43ef56bb0c4f6f96397c4ae25ef47a2bf",
+  "source_id": "3017ab0da99eb246036f",
+  "firmware_commit": "5b5cfa4b393a3fabbe1c8d3b265871f43cc29a71",
   "default_profile": "passive",
-  "target_models": ["xt", "xtr"],
-  "reference": {"model":"iTec XTR M 3N", "cm930":"2.4.2", "qualification":"LOCALLY VERIFIED on baseline gpt01"},
-  "other_models_qualification": "SOURCE / no local native cold-start proof",
-  "public_credentials": "NO FOUR PRIVATE KEY WORDS",
-  "user_supplied_optional_private_keys": true,
-  "unverified_universal_handshake": false,
-  "full_target_compiled": false
+  "native_xtr_wrapper_profile": "service",
+  "target_models": [
+    "xt",
+    "xtr"
+  ],
+  "last_locally_verified_baseline": "1.9.33-dev (private XTR M 3N / CM930 2.4.2)",
+  "qualification": "SOURCE; full target compile and live qualification pending",
+  "credentials": "owner-local secret substitutions only",
+  "raw_challenge_trace": false,
+  "static_response_fallback": false,
+  "protected_paths_unchanged": true
 }

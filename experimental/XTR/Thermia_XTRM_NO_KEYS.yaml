@@ -1,2 +1,2 @@
-# Static compatibility mode: no key/secrets lookup or dynamic credential material.
+# Compatibility helper for RX-only configurations. Native profiles require owner-local keys.
 {}
