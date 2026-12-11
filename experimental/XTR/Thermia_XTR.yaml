@@ -9,8 +9,8 @@ substitutions:
   show_advanced_diagnostics: false
   show_optional_hydraulics: false
   show_test_controls: false
-  show_energy_advanced: false
-  show_energy_metered: false
+  show_energy_advanced: true
+  show_energy_metered: true
   uart_tx_pin: GPIO17
   uart_rx_pin: GPIO18
   rs485_de_pin: GPIO21
