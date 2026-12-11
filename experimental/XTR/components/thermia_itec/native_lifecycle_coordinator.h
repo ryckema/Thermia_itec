@@ -148,13 +148,10 @@ struct LifecycleCoordinator {
  static constexpr bool alternate_selected(bool modern, bool atec, unsigned route) {
    return (modern || route==1u) || (atec || route==2u);
  }
- // One model contract for the retained entry, recovery and runtime geometry.
- // The cross-model candidate is source-only until actual controller receipts
- // qualify each installation; the legacy reference remains untouched.
+ // One exact XTR-family model contract. Model eligibility is not
+ // controller acceptance, session qualification or permission to transmit.
  static bool xtr_native_contract(uint16_t version,uint16_t model) {
-   return ::thermia_clean::model_build::xtr_native_reference(version,model)||
-     (::thermia_clean::native_build_policy::experimental_xtr_family_native&&
-      ::thermia_clean::model_build::xtr_family(version,model));
+   return ::thermia_clean::model_build::xtr_family(version,model);
  }
  // A saved automatic installation is a preference, not a session grant.
  // Use the existing exact compiled iTec registry (ATEC remains deferred).
@@ -166,8 +163,21 @@ struct LifecycleCoordinator {
    return profile&&profile->product_register==1337u&&
      ::thermia_clean::model_build::foreign_allowed(version,model);
  }
+ // One existing provider scope shared by discovery and the approval boundary.
+ // All-model recognition never makes a non-XTR controller eligible for the
+ // previously XTR-only provider.
+ static bool private_provider_model_supported(uint16_t version,uint16_t model,
+     bool xtr_scope=::thermia_clean::native_build_policy::auto_xtr_provider_scope) {
+   return !xtr_scope||::thermia_clean::model_build::xtr_family(version,model);
+ }
+ static constexpr bool pristine_automatic_installation(uint8_t install,uint32_t saved) {
+   return install==0u&&!saved;
+ }
+ static bool cold_provider_model_supported(uint32_t key) {
+   return cold_model_supported(key)&&private_provider_model_supported(uint16_t(key>>16),uint16_t(key));
+ }
  static bool saved_cold_candidate(uint8_t install,uint32_t saved,bool provider_enabled) {
-   return provider_enabled&&install==2u&&cold_model_supported(saved);
+   return provider_enabled&&install==2u&&cold_provider_model_supported(saved);
  }
  // The same pristine-entry predicate is consumed by onboarding,
  // periodic admission, direct admission and the existing Start/Recover UI.
@@ -196,7 +206,7 @@ struct LifecycleCoordinator {
  static bool select_first_cold_installation(Install& install,Saved& saved,uint32_t key,
                                            bool provider_enabled,bool explicit_pending) {
    if(explicit_pending)return false;
-   if(saved_cold_candidate(install,saved,provider_enabled)&&cold_model_supported(key)){
+   if(saved_cold_candidate(install,saved,provider_enabled)&&cold_provider_model_supported(key)){
      saved=key;return true;
    }
    return save_cold_installation(install,saved,key,provider_enabled);
@@ -205,7 +215,7 @@ struct LifecycleCoordinator {
  // Non-provider profiles retain the existing explicit manual-resume path.
  static uint32_t revoke_foreign_selection(uint32_t saved,bool provider_enabled) {
    const uint32_t key=saved&0x7fffffffu;
-   return provider_enabled&&cold_model_supported(key)?0u:key;
+   return provider_enabled&&cold_provider_model_supported(key)?0u:key;
  }
  static constexpr bool foreign_context(bool modern, bool atec, unsigned route, uint32_t saved, bool pending) {
    return modern || atec || route!=0u || saved!=0u || pending;
@@ -1617,7 +1627,7 @@ template<class S,class A> inline void retained_admission(S s,A a) {
     if (!retained_runtime_phase &&
         s.c5bx_setup_fc16_seen>s.c5cl_setup_window_baseline &&
         !s.c5bo_auto_rejoin_attempted) {
-      ESP_LOGW("thermia_write","[C5BX] REFERENCE ROUTE ONLY / CONFIG_EXPORT_OBSERVED / HOT_REJOIN_NOT_AUTHORIZED / RX_ONLY");
+      ESP_LOGD("thermia_write","[C5BX] REFERENCE ROUTE ONLY / CONFIG_EXPORT_OBSERVED / HOT_REJOIN_NOT_AUTHORIZED / RX_ONLY");
     }
     // C5CC: name the pre-existing auto-entry fences. The following
     // state transition still delegates exclusively to S92 START.
@@ -1739,6 +1749,44 @@ inline void foreign_recovery(Policy& p,S s,A a,uint32_t tick,bool yaml_modern,bo
       p.peer||s.s92_v5_crc_shadow_disagreements) {
     saved=LifecycleCoordinator::revoke_foreign_selection(saved,automatic_cold);pending=false;return;
   }
+  // A stopped, revoked XTR route must not permanently block explicit HA
+  // re-selection. Retire only a known recoverable loss, with no remaining
+  // owner, transaction or hard integrity fault. No saved selection means
+  // no automatic admission after this cleanup. Keep ABORT/peer fences above.
+  const auto loss=SessionPolicy::foreign_loss(p.reason);
+  const bool clean_non_resync=s.thermia_rx_buffer_drop_count==p.drops&&
+    s.s92_v5_ambiguous_count==p.ambiguous&&s.s92_v5_crc_shadow_disagreements==p.shadow;
+  const bool soft_loss=loss==SessionPolicy::RecoveryCause::source_reset||
+    loss==SessionPolicy::RecoveryCause::rx_resync||
+    loss==SessionPolicy::RecoveryCause::runtime_stall||
+    loss==SessionPolicy::RecoveryCause::requalification_timeout;
+  if(automatic_cold&&!saved&&!pending&&s.cm930u_trial_route==1u&&
+     p.phase==stopped_phase&&p.used&&p.ongoing&&soft_loss&&clean_non_resync&&
+     LifecycleCoordinator::xtr_native_contract(p.version,p.model)&&
+     !p.write_mode&&!p.write.pending()&&!p.edit_pending()&&!p.user_pending()){
+    p=Policy{};
+    s.cm930u_trial_route=0u;s.cm930u_trial_target=0u;
+    ESP_LOGW("cm930u","Stopped route retired / explicit selection available / NO TX");
+    return;
+  }
+  // Source retirement can precede the regular RX-integrity tick. A lone
+  // parser resync after an established session is recoverable only after
+  // a NEW full clean listen; keep absolute transport counters unchanged.
+  // Never rebase drops, ambiguity or CRC disagreement, or revive a spent
+  // recovery attempt. No old receipt or approval is reused.
+  if(automatic_cold&&(saved&0x80000000u)&&s.cm930u_trial_route==1u&&
+     s.cm930u_trial_target==(saved&0x7fffffffu)&&
+     (saved&0x7fffffffu)==((uint32_t(p.version)<<16)|p.model)&&
+     p.phase==stopped_phase&&p.ongoing&&p.qualified_once&&
+     p.recovery_budget_available()&&clean_non_resync&&
+     LifecycleCoordinator::xtr_native_contract(p.version,p.model)&&
+     (loss==SessionPolicy::RecoveryCause::source_reset||loss==SessionPolicy::RecoveryCause::rx_resync)&&
+     !p.write_mode&&!p.write.pending()&&!p.edit_pending()&&!p.user_pending()&&
+     s.thermia_parser_resync_count!=p.resync){
+    p.resync=s.thermia_parser_resync_count;p.first_rx=0u;
+    ESP_LOGW("cm930u","Selected session lost / parser resync / restart clean RX window / NO TX");
+    return;
+  }
   // Installation preference survives ordinary unqualified timeouts.
   // Only exact selected, provider-enabled iTec models can fall back here.
   // Retire the entire failed session and its retained qualification bit.
@@ -1755,17 +1803,6 @@ inline void foreign_recovery(Policy& p,S s,A a,uint32_t tick,bool yaml_modern,bo
     saved=selected_key;pending=false;s.cm930u_trial_route=0u;
     s.cm930u_trial_target=0u;
     ESP_LOGW("cm930u","Session timeout / saved installation retained / fresh cold listen / NO TX");
-    return;
-  }
-  // Rejected approval retires the native session, NOT the user-selected model.
-  // Preserve only the installation preference: no retry, TX or retained grant.
-  // ABORT/peer/identity/integrity fences above still revoke as before.
-  if(p.phase==stopped_phase && s.cm930u_trial_route==1u &&
-     selected_key && s.cm930u_trial_target==selected_key &&
-     LifecycleCoordinator::cold_model_supported(selected_key) &&
-     std::strcmp(p.reason,"approval provider unavailable or declined request")==0) {
-    saved=selected_key; // clear prior qualification; UI preference only
-    pending=false;
     return;
   }
   // A press on an already selected alternate route is a one-shot request,

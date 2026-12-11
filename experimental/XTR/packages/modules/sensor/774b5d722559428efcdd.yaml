@@ -1913,11 +1913,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -1947,11 +1947,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -1982,11 +1982,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -3869,7 +3869,7 @@
     const auto& engine=::thermia_clean::native_engine::native_engine_instance();
     if(engine.common_xtr_selected()){
       uint16_t value=0;
-      return engine.read_xtr_config_word(1352u,millis(),value)&&value<=1u?float(value):NAN;
+      return engine.read_xtr_display_config_word(1352u,millis(),value)&&value<=1u?float(value):NAN;
     }
     const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
     if(!epoch || ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state!=5u || !::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) || !id(thermia_bus_healthy).state ||
@@ -3973,8 +3973,8 @@
       const auto& engine=::thermia_clean::native_engine::native_engine_instance();
       if(engine.common_xtr_selected()){
         const uint32_t now=millis();uint16_t installed=0,value=0;
-        if(!engine.read_xtr_config_word(1352u,now,installed)||installed!=1u||
-           !engine.read_xtr_config_word(1090u,now,value)||value>1u)return NAN;
+        if(!engine.read_xtr_display_config_word(1352u,now,installed)||installed!=1u||
+           !engine.read_xtr_display_config_word(1090u,now,value)||value>1u)return NAN;
         return float(value);
       }
       if (!(::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version==242 && (::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state==1 || ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state==2)) || !(::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40 && ::thermia_clean::migration_runtime::runtime().session.write_arm_ms!=0 && ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && (::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==4 || ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5) && ::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count==::thermia_clean::migration_runtime::runtime().session.write_drop_baseline && ::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count==::thermia_clean::migration_runtime::runtime().session.write_resync_baseline && ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc17_count==0 && ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc16_ack_count==0 && ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc16_count==0 && ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc03_count==0 && ::thermia_clean::migration_runtime::runtime().session.write_runtime_fc16_ack_count>0 && ::thermia_clean::migration_runtime::runtime().session.write_runtime_0708_reply_count>0 && ::thermia_clean::migration_registers::refresh().m6s_oldest_ms!=0 && ::thermia_clean::migration_registers::refresh().m6s_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && ::thermia_clean::migration_registers::refresh().m6s_generation!=0 && (millis()-::thermia_clean::migration_registers::refresh().m6s_oldest_ms)<300000UL)) return NAN;
@@ -3997,8 +3997,8 @@
       const auto& engine=::thermia_clean::native_engine::native_engine_instance();
       if(engine.common_xtr_selected()){
         const uint32_t now=millis();uint16_t installed=0,value=0;
-        if(!engine.read_xtr_config_word(1352u,now,installed)||installed!=1u||
-           !engine.read_xtr_config_word(1091u,now,value)||value<5u||value>40u)return NAN;
+        if(!engine.read_xtr_display_config_word(1352u,now,installed)||installed!=1u||
+           !engine.read_xtr_display_config_word(1091u,now,value)||value<5u||value>40u)return NAN;
         return float(value);
       }
       if (!(::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version==242 && (::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state==1 || ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state==2)) || !(::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40 && ::thermia_clean::migration_runtime::runtime().session.write_arm_ms!=0 && ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && (::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==4 || ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5) && ::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count==::thermia_clean::migration_runtime::runtime().session.write_drop_baseline && ::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count==::thermia_clean::migration_runtime::runtime().session.write_resync_baseline && ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc17_count==0 && ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc16_ack_count==0 && ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc16_count==0 && ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc03_count==0 && ::thermia_clean::migration_runtime::runtime().session.write_runtime_fc16_ack_count>0 && ::thermia_clean::migration_runtime::runtime().session.write_runtime_0708_reply_count>0 && ::thermia_clean::migration_registers::refresh().m6s_oldest_ms!=0 && ::thermia_clean::migration_registers::refresh().m6s_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && ::thermia_clean::migration_registers::refresh().m6s_generation!=0 && (millis()-::thermia_clean::migration_registers::refresh().m6s_oldest_ms)<300000UL)) return NAN;
@@ -4021,8 +4021,8 @@
       const auto& engine=::thermia_clean::native_engine::native_engine_instance();
       if(engine.common_xtr_selected()){
         const uint32_t now=millis();uint16_t installed=0,value=0;
-        if(!engine.read_xtr_config_word(1352u,now,installed)||installed!=1u||
-           !engine.read_xtr_config_word(1093u,now,value)||value>50u)return NAN;
+        if(!engine.read_xtr_display_config_word(1352u,now,installed)||installed!=1u||
+           !engine.read_xtr_display_config_word(1093u,now,value)||value>50u)return NAN;
         return float(value);
       }
       if (!(::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version==242 && (::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state==1 || ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state==2)) || !(::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40 && ::thermia_clean::migration_runtime::runtime().session.write_arm_ms!=0 && ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && (::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==4 || ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5) && ::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count==::thermia_clean::migration_runtime::runtime().session.write_drop_baseline && ::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count==::thermia_clean::migration_runtime::runtime().session.write_resync_baseline && ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc17_count==0 && ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc16_ack_count==0 && ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc16_count==0 && ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc03_count==0 && ::thermia_clean::migration_runtime::runtime().session.write_runtime_fc16_ack_count>0 && ::thermia_clean::migration_runtime::runtime().session.write_runtime_0708_reply_count>0 && ::thermia_clean::migration_registers::refresh().m6s_oldest_ms!=0 && ::thermia_clean::migration_registers::refresh().m6s_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && ::thermia_clean::migration_registers::refresh().m6s_generation!=0 && (millis()-::thermia_clean::migration_registers::refresh().m6s_oldest_ms)<300000UL)) return NAN;
@@ -4050,11 +4050,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -4094,11 +4094,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -4130,11 +4130,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -4165,11 +4165,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -4200,11 +4200,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
       const auto circuit=[&](unsigned group,unsigned kind)->int {
@@ -4246,11 +4246,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
       const auto circuit=[&](unsigned group,unsigned kind)->int {
@@ -4292,11 +4292,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
       const auto circuit=[&](unsigned group,unsigned kind)->int {
@@ -4338,11 +4338,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
       const auto circuit=[&](unsigned group,unsigned kind)->int {
@@ -4384,11 +4384,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
       const auto circuit=[&](unsigned group,unsigned kind)->int {
@@ -4430,11 +4430,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
       const auto circuit=[&](unsigned group,unsigned kind)->int {
@@ -4476,11 +4476,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
       const auto circuit=[&](unsigned group,unsigned kind)->int {
@@ -4522,11 +4522,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
       const auto circuit=[&](unsigned group,unsigned kind)->int {
@@ -4568,11 +4568,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
       const auto circuit=[&](unsigned group,unsigned kind)->int {
@@ -4614,11 +4614,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
       const auto circuit=[&](unsigned group,unsigned kind)->int {
@@ -4660,11 +4660,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
       const auto circuit=[&](unsigned group,unsigned kind)->int {
@@ -4706,11 +4706,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
       const auto circuit=[&](unsigned group,unsigned kind)->int {
@@ -4751,11 +4751,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -4785,11 +4785,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -4819,11 +4819,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -4855,11 +4855,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -4919,11 +4919,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -4952,11 +4952,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -4985,11 +4985,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -5018,11 +5018,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -5051,11 +5051,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -5084,11 +5084,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -5117,11 +5117,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -6126,11 +6126,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -6162,11 +6162,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -6242,11 +6242,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
       const auto circuit=[&](unsigned group,unsigned kind)->int {
@@ -6288,11 +6288,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
       const auto circuit=[&](unsigned group,unsigned kind)->int {
@@ -6334,11 +6334,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
       const auto circuit=[&](unsigned group,unsigned kind)->int {
@@ -6380,11 +6380,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
       const auto circuit=[&](unsigned group,unsigned kind)->int {
@@ -6425,11 +6425,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -6459,11 +6459,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -6493,11 +6493,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -6529,11 +6529,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -6565,11 +6565,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -6600,11 +6600,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -6635,11 +6635,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -6670,11 +6670,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -6706,11 +6706,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -6741,11 +6741,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -6776,11 +6776,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -6812,11 +6812,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -6845,11 +6845,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 
@@ -6877,11 +6877,11 @@
       const auto& xtr_engine=::thermia_clean::native_engine::native_engine_instance();
       const bool common_xtr=xtr_engine.common_xtr_selected();
       const auto fresh=[&](unsigned reg,uint32_t maxAge=300000u)->bool {
-        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value,maxAge);}
+        if(common_xtr){uint16_t value=0;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value,maxAge);}
         return ::thermia_clean::core_helpers::native_register_fresh(qualified,reg,epoch,now,maxAge,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,::thermia_clean::migration_registers::cache().svc1_words,::thermia_clean::migration_registers::cache().native_register_metadata);
       };
       const auto raw=[&](unsigned reg)->uint16_t {
-        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_config_word(uint16_t(reg),now,value)?value:0xffffu;}
+        if(common_xtr){uint16_t value=0xffffu;return xtr_engine.read_xtr_display_config_word(uint16_t(reg),now,value)?value:0xffffu;}
         return ::thermia_clean::migration_registers::cache().svc1_words[reg-0x03E8u];
       };
 

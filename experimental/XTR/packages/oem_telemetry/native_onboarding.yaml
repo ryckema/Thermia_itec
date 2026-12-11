@@ -5,6 +5,7 @@ button:
     name: "Configuration | Activate Native Integration"
     id: cm930u_onboarding_activate
     entity_category: config
+    disabled_by_default: true
     icon: mdi:connection
     on_press:
       - lambda: |-
@@ -27,14 +28,11 @@ text_sensor:
     icon: mdi:heat-pump
     update_interval: 2s
     lambda: |-
-      return {::thermia_clean::native_engine::native_engine_instance().onboarding_status(
+      auto next=::thermia_clean::native_engine::native_engine_instance().onboarding_status(
         millis(),id(cm930u_saved_profile),
         ::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),
-        ${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},${cm930_private_approval_enabled})};
-    filters:
-      - lambda: |-
-          if(x==id(cm930u_onboarding_status).state)return {};
-          return x;
+        ${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},${cm930_private_approval_enabled},id(cm930u_install_profile));
+      return ::thermia_clean::publication::text_optional_if_changed(std::move(next),*id(cm930u_onboarding_status));
 
   # Extend existing entities; no duplicate HA entity or model-specific cache.
   - id: !extend svc1_catalogue_status
@@ -44,8 +42,7 @@ text_sensor:
         const bool legacy=::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled});
         const bool selected=u.cm930u_trial_route||u.cm930u_pending_start||id(cm930u_saved_profile);
         if(selected){
-          auto next=::thermia_clean::native_engine::native_engine_instance().selected_service_pages(millis(),legacy);
-          return ::thermia_clean::publication::text_optional_if_changed(std::move(next),*id(svc1_catalogue_status));
+          return ::thermia_clean::native_engine::native_engine_instance().selected_service_pages_if_changed(millis(),legacy,*id(svc1_catalogue_status));
         }
         auto next = [&]() -> std::optional<std::string> {
           const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
@@ -129,6 +126,59 @@ text_sensor:
   
       }();
       return ::thermia_clean::publication::text_optional_if_changed(std::move(next), *id(w2r59_write_user_status));
+  # Routine User transaction publication: reuse the existing HA entity and
+  # selected Policy. Service transactions must not appear as User confirmations.
+  - id: !extend cm930u_user_status
+    # Retain the legacy entity name/ID for existing HA dashboards.
+    entity_category: diagnostic
+    internal: ${firmware_profile == 'dcm_read_only'}
+    disabled_by_default: false
+    update_interval: 1s
+    lambda: |-
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      const uint32_t now=millis();
+      if(!engine.universal_selected()||!engine.selected_transport_current(now,false))
+        return ::thermia_clean::publication::text_optional_if_changed(std::string("UNAVAILABLE / native source not current"),*id(cm930u_user_status));
+      const auto& p=engine.policy();
+      if(!::thermia_clean::native_build_policy::user_parameter_control)
+        return {"DISABLED / firmware profile / read only"};
+      if(p.peer)return {"UNAVAILABLE / competing native owner"};
+      auto next=p.scalar_lane_status(false,now);
+      if(!p.user_pending()||p.scalar_service_lane(p.user.key)){
+        next+=" | shared queue "+std::to_string(p.service_queue_count)+"/"+std::to_string(p.service_queue_capacity)+" | "+p.queue_display_reason();
+      }
+      if(next.size()>255u)next.resize(255u);
+      return ::thermia_clean::publication::text_optional_if_changed(std::move(next),*id(cm930u_user_status));
+  - id: !extend w2r78_queue_status
+    internal: ${firmware_profile == 'dcm_read_only'}
+    disabled_by_default: false
+    update_interval: 1s
+    lambda: |-
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      const uint32_t now=millis();
+      if(!engine.universal_selected()||!engine.selected_transport_current(now,false)||engine.policy().peer)
+        return ::thermia_clean::publication::text_optional_if_changed(std::string("UNAVAILABLE / native source not current"),*id(w2r78_queue_status));
+      const auto& p=engine.policy();
+      std::string next=std::string("shared queue ")+std::to_string(p.service_queue_count)+"/"+std::to_string(p.service_queue_capacity)+" | "+p.queue_display_reason();
+      // Waiting entries exclude the active transaction and the calendar lane.
+      next+=" | active: ";
+      if(p.user_pending())
+        next+=(p.oem_service_test_key(p.user.key)||::thermia_clean::universal_user_controls::xtr_service_test(p.user.key))?"Service":"User";
+      else if(p.edit_pending())next+="Calendar";
+      else next+="none";
+      return ::thermia_clean::publication::text_optional_if_changed(std::move(next),*id(w2r78_queue_status));
+  - platform: template
+    id: thermia_cold_challenge_status
+    name: "Diagnostic | Cold Start Challenge Trace"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 10s
+    lambda: |-
+      using P=::thermia_clean::universal_rc3::cm930_modern::RuntimePolicy;
+      std::string next=THERMIA_COLD_CHALLENGE_TRACE?"ENABLED / RX events since ESP boot: ":"DISABLED / RX events since ESP boot: ";
+      next+=std::to_string(P::cold_challenge_count());
+      next+=" / metadata only";
+      return ::thermia_clean::publication::text_optional_if_changed(std::move(next),*id(thermia_cold_challenge_status));
   - id: !extend svc13_trial_status
     update_interval: 2s
     lambda: |-
@@ -217,8 +267,7 @@ text_sensor:
       const bool legacy=::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled});
       const bool selected=::thermia_clean::native_engine::LifecycleCoordinator::foreign_context(${cm930_modern_trial_enabled},${cm930_atec_trial_enabled},rt.universal.cm930u_trial_route,id(cm930u_saved_profile),rt.universal.cm930u_pending_start);
       if(selected){
-        std::string next=engine.selected_service_pages(tick,legacy);
-        return ::thermia_clean::publication::text_optional_if_changed(std::move(next),*id(svc28_refresh_status));
+        return engine.selected_service_pages_if_changed(tick,legacy,*id(svc28_refresh_status));
       }
       auto next = [&]() -> std::optional<std::string> {
         const uint32_t now=millis(),epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
@@ -356,6 +405,63 @@ text_sensor:
   - id: !extend cm930u_native_mode
     internal: ${not show_test_controls}
 
+# Retain the manual targets and persistent Disabled (RX only) action.
+# Add automatic preference to the same selection and lifecycle.
+select:
+  # Existing exact-model selector is retained as a manually enabled fallback.
+  # Existing HA entity identity, labels and all set_actions remain intact.
+  - id: !extend cm930u_native_installation_select
+    disabled_by_default: true
+    options:
+      - "Automatic (DCM)"
+    lambda: |-
+      const auto& rt=::thermia_clean::migration_runtime::runtime();
+      std::string selected="Disabled (RX only)";
+      if(!rt.session.w2r36_abort_latched){
+        const std::string saved=::thermia_clean::migration_helpers::cm930u_profile_label(id(cm930u_saved_profile));
+        if(!saved.empty())selected=saved;
+        else if(id(cm930u_install_profile)==0u)selected="Automatic (DCM)";
+      }
+      if(id(cm930u_native_installation_select).has_state()&&
+         id(cm930u_native_installation_select).current_option()==selected)return {};
+      return {selected};
+    set_action:
+      - lambda: |-
+          if(x!="Automatic (DCM)")return;
+          auto& engine=::thermia_clean::native_engine::native_engine_instance();
+          const auto& rt=::thermia_clean::migration_runtime::runtime();
+          if(id(cm930u_saved_profile)||rt.universal.cm930u_trial_route||rt.universal.cm930u_pending_start||
+             engine.onboarding_blocked(
+               ::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}),
+               ${cm930_modern_trial_enabled},${cm930_atec_trial_enabled}))return;
+          id(cm930u_install_profile)=0u;
+          id(cm930u_native_installation_select).publish_state("Automatic (DCM)");
+          // Existing lifecycle tick handles discovery/admission.
+  # Normal UI: two preferences only. Delegate the action to the original
+  # selector, including its persistent disable / ABORT and automatic guards.
+  # No independent state, authorization, direct provider call or TX path.
+  - platform: template
+    id: thermia_native_integration_mode
+    name: "Configuration | Native Integration"
+    entity_category: config
+    icon: mdi:connection
+    options:
+      - "Automatic (DCM)"
+      - "Disabled (RX only)"
+    update_interval: 2s
+    lambda: |-
+      const char* next=::thermia_clean::model_build::installation_preference(
+        id(cm930u_install_profile),id(cm930u_saved_profile),
+        ::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched);
+      if(id(thermia_native_integration_mode).has_state()&&
+         id(thermia_native_integration_mode).current_option()==next)return {};
+      return {std::string(next)};
+    set_action:
+      - lambda: |-
+          // Do not optimistically publish a requested mode. The periodic
+          // projection reflects the actual persisted preference and ABORT.
+          id(cm930u_native_installation_select).make_call().set_option(x.data(),x.size()).perform();
+
 binary_sensor:
   # M6 callbacks own these old publications. Do not add a competing publisher.
   - id: !extend thermia_write_active
@@ -381,6 +487,29 @@ binary_sensor:
     disabled_by_default: ${firmware_profile == 'dcm_read_only'}
 
 sensor:
+  # Slow-changing diagnostics are separate from the existing lifecycle text.
+  - platform: template
+    id: thermia_native_tx_counter
+    name: "Advanced Diagnostics | Native TX Count"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      const float next=engine.universal_selected()?float(engine.policy().tx):NAN;
+      return ::thermia_clean::publication::number_if_changed(next,*id(thermia_native_tx_counter));
+  - platform: template
+    id: thermia_native_mailbox_counter
+    name: "Advanced Diagnostics | Native Mailbox Count"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      const float next=engine.universal_selected()?float(engine.policy().mailboxes):NAN;
+      return ::thermia_clean::publication::number_if_changed(next,*id(thermia_native_mailbox_counter));
   - id: !extend m6p_native_page_count
     internal: ${not show_test_controls}
     entity_category: diagnostic

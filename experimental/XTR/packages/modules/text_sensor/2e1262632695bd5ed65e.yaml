@@ -331,6 +331,8 @@
   update_interval: 5s
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected())return {engine.selected_refresh_status(millis())};
       const uint32_t now=millis(),epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const auto starts=[&](){ std::array<uint16_t,12> v{}; for(unsigned i=0;i<v.size();++i)v[i]=::thermia_clean::parameter_registry::native_app_page_starts[::thermia_clean::parameter_registry::native_service_page_indices[i]]; return v; }();
       const auto counts=[&](){ std::array<uint8_t,12> v{}; for(unsigned i=0;i<v.size();++i)v[i]=::thermia_clean::parameter_registry::native_app_page_counts[::thermia_clean::parameter_registry::native_service_page_indices[i]]; return v; }();
@@ -465,6 +467,15 @@
   update_interval: 10s
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected()){
+        int64_t seconds=0;
+        if(!engine.selected_clock_seconds(millis(),seconds))return {"WAITING / current native RTC receipt"};
+        const time_t stamp=time_t(seconds+946684800LL);struct tm display{};
+        if(gmtime_r(&stamp,&display)==nullptr)return {"INVALID / RTC conversion"};
+        char b[32];if(!strftime(b,sizeof(b),"%Y-%m-%d %H:%M:%S",&display))return {"INVALID / RTC formatting"};
+        return {std::string(b)};
+      }
       constexpr unsigned base=unsigned(0x06EAu-0x03E8u);
       const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       if(epoch==0u || !::thermia_clean::migration_runtime::runtime().session.write_active || ::thermia_clean::migration_runtime::runtime().session.write_stage!=40u ||
@@ -506,6 +517,15 @@
   update_interval: 15s
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected()){
+        const auto ha=id(service_ha_time).now();int64_t seconds=0;
+        if(!ha.is_valid()||!::thermia_clean::migration_runtime::runtime().clock.service_ha_time_synced||ha.year<2000||ha.year>2099||ha.day_of_week<1||ha.day_of_week>7||!engine.selected_clock_seconds(millis(),seconds))return {"UNAVAILABLE / HA or native clock not fresh"};
+        const std::array<uint16_t,7> local={{uint16_t(ha.second),uint16_t(ha.minute),uint16_t(ha.hour),uint16_t(ha.day_of_month),uint16_t(ha.month),uint16_t(ha.year-2000),uint16_t((ha.day_of_week+5u)%7u)}};
+        const int64_t civil=engine.policy().rtc_seconds(local);
+        if(civil<0)return {"UNAVAILABLE / invalid local time"};
+        return {std::to_string(civil-seconds)+" s (HA minus Thermia; last observed page)"};
+      }
       constexpr unsigned base=unsigned(0x06EAu-0x03E8u);
       const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       auto ha=id(service_ha_time).now();
@@ -645,6 +665,10 @@
   update_interval: 5s
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected()){
+        return {engine.selected_command_status(millis(),false)};
+      }
       const uint8_t status=::thermia_clean::migration_runtime::runtime().telemetry.w2r65_topup_observation;
       if(status==0u) return {"NOT RUN / no local D25 pulse since boot"};
       if(status==3u) return {"INCONCLUSIVE / no fresh inactive 0864 baseline at TX"};
@@ -742,6 +766,15 @@
   update_interval: 5s
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected()){
+        const auto& p=engine.policy();const uint32_t now=millis();
+        if(!engine.selected_transport_current(now,false))return {"UNAVAILABLE / native source not current"};
+        if(p.alarm_request_ms)return {"PENDING / selected native alarm request; await controller receipt"};
+        if(p.alarm_failed_ms)return {"UNAVAILABLE / last alarm read incomplete; existing backoff"};
+        if(!p.edit_alarm_stamp||uint32_t(now-p.edit_alarm_stamp)>300000u)return {"STALE / waiting controller alarm receipt"};
+        return {"FRESH / selected controller alarm receipt; periodic refresh enabled"};
+      }
       const uint32_t epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms, now=millis();
       switch(::thermia_clean::migration_runtime::runtime().alarms_and_optional.w2r97_alarm_read_state) {
         case 0: return {"PENDING / automatic read when native session qualifies"};
@@ -881,6 +914,11 @@
   update_interval: 30s
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected()){
+        if(!engine.selected_transport_current(millis(),false))return {"Unverified / selected native source not current"};
+        return {std::string(::thermia_clean::model_build::label((uint32_t(engine.policy().version)<<16)|engine.policy().model))+" / native map qualified"};
+      }
       const uint32_t epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       if (!epoch || !::thermia_clean::migration_runtime::runtime().session.write_active || ::thermia_clean::migration_runtime::runtime().session.write_stage!=40u ||
           ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch!=epoch || ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch!=epoch)
@@ -3600,6 +3638,11 @@
   update_interval: 10s
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected()){
+        if(!engine.selected_transport_current(millis(),false))return {"UNAVAILABLE / selected native identity not current"};
+        return {std::string(::thermia_clean::model_build::label((uint32_t(engine.policy().version)<<16)|engine.policy().model))+" / qualified controller identity"};
+      }
       const uint32_t epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool owned=epoch!=0 && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40 &&
         ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch==epoch &&
@@ -4575,6 +4618,8 @@
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
       if (!${cm930_private_diagnostics}) return {"PRIVATE / raw snapshot withheld"};
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected())return {engine.selected_raw_config_page(0x0410u,millis())};
       const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool qualified=epoch && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_config_synced && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
         ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u && ::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) &&
@@ -4612,6 +4657,8 @@
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
       if (!${cm930_private_diagnostics}) return {"PRIVATE / raw snapshot withheld"};
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected())return {engine.selected_raw_config_page(0x042eu,millis())};
       const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool qualified=epoch && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_config_synced && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
         ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u && ::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) &&
@@ -4649,6 +4696,8 @@
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
       if (!${cm930_private_diagnostics}) return {"PRIVATE / raw snapshot withheld"};
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected())return {engine.selected_raw_config_page(0x0442u,millis())};
       const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool qualified=epoch && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_config_synced && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
         ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u && ::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) &&
@@ -4686,6 +4735,8 @@
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
       if (!${cm930_private_diagnostics}) return {"PRIVATE / raw snapshot withheld"};
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected())return {engine.selected_raw_config_page(0x0456u,millis())};
       const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool qualified=epoch && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_config_synced && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
         ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u && ::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) &&
@@ -4723,6 +4774,8 @@
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
       if (!${cm930_private_diagnostics}) return {"PRIVATE / raw snapshot withheld"};
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected())return {engine.selected_raw_config_page(0x046au,millis())};
       const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool qualified=epoch && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_config_synced && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
         ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u && ::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) &&
@@ -4760,6 +4813,8 @@
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
       if (!${cm930_private_diagnostics}) return {"PRIVATE / raw snapshot withheld"};
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected())return {engine.selected_raw_config_page(0x047eu,millis())};
       const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool qualified=epoch && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_config_synced && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
         ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u && ::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) &&
@@ -4797,6 +4852,8 @@
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
       if (!${cm930_private_diagnostics}) return {"PRIVATE / raw snapshot withheld"};
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected())return {engine.selected_raw_config_page(0x0492u,millis())};
       const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool qualified=epoch && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_config_synced && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
         ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u && ::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) &&
@@ -4834,6 +4891,8 @@
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
       if (!${cm930_private_diagnostics}) return {"PRIVATE / raw snapshot withheld"};
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected())return {engine.selected_raw_config_page(0x04a6u,millis())};
       const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool qualified=epoch && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_config_synced && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
         ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u && ::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) &&
@@ -4871,6 +4930,8 @@
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
       if (!${cm930_private_diagnostics}) return {"PRIVATE / raw snapshot withheld"};
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected())return {engine.selected_raw_config_page(0x04bau,millis())};
       const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool qualified=epoch && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_config_synced && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
         ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u && ::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) &&
@@ -4908,6 +4969,8 @@
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
       if (!${cm930_private_diagnostics}) return {"PRIVATE / raw snapshot withheld"};
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected())return {engine.selected_raw_config_page(0x04d8u,millis())};
       const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool qualified=epoch && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_config_synced && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
         ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u && ::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) &&
@@ -4945,6 +5008,8 @@
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
       if (!${cm930_private_diagnostics}) return {"PRIVATE / raw snapshot withheld"};
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected())return {engine.selected_raw_config_page(0x04f6u,millis())};
       const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool qualified=epoch && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_config_synced && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
         ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u && ::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) &&
@@ -4982,6 +5047,8 @@
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
       if (!${cm930_private_diagnostics}) return {"PRIVATE / raw snapshot withheld"};
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected())return {engine.selected_raw_config_page(0x050au,millis())};
       const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool qualified=epoch && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_config_synced && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
         ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u && ::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) &&
@@ -5019,6 +5086,8 @@
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
       if (!${cm930_private_diagnostics}) return {"PRIVATE / raw snapshot withheld"};
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected())return {engine.selected_raw_config_page(0x051eu,millis())};
       const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool qualified=epoch && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_config_synced && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
         ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u && ::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) &&
@@ -5056,6 +5125,8 @@
   lambda: |-
     auto next = [&]() -> std::optional<std::string> {
       if (!${cm930_private_diagnostics}) return {"PRIVATE / raw snapshot withheld"};
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.universal_selected())return {engine.selected_raw_config_page(0x0546u,millis())};
       const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool qualified=epoch && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_config_synced && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
         ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u && ::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) &&

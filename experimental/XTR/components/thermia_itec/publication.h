@@ -152,9 +152,10 @@ class SummaryBuffer {
     if(n<0||size_t(n)>=sizeof(text)){overflow_=true;return;}
     *this+=std::string_view(text,size_t(n));
   }
-  std::string str() const {
-    return overflow_?std::string("Unknown / summary overflow"):std::string(data_,used_);
+  std::string_view view() const {
+    return overflow_?std::string_view("Unknown / summary overflow"):std::string_view(data_,used_);
   }
+  std::string str() const { return std::string(view()); }
 };
 static_assert(std::numeric_limits<int>::digits<=31);
 

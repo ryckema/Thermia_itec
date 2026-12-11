@@ -1,0 +1,265 @@
+# Compact XTR energy publication. Existing source IDs and all storage stay intact.
+# Full historical presentation is available with show_energy_advanced: true.
+sensor:
+  - id: !extend core093_life_9
+    internal: true
+    update_interval: never
+  - id: !extend core08_p0_l5_f2
+    internal: true
+    update_interval: never
+  - id: !extend core08_p0_l6_f2
+    internal: true
+    update_interval: never
+  - id: !extend core08_p0_l7_f2
+    internal: true
+    update_interval: never
+  - id: !extend core08_p0_l8_f2
+    internal: true
+    update_interval: never
+  - id: !extend core08_p0_l9_f1
+    internal: true
+    update_interval: never
+  - id: !extend core08_p0_l9_f2
+    internal: true
+    update_interval: never
+  - id: !extend core08_p1_l5_f0
+    internal: true
+    update_interval: never
+  - id: !extend core08_p1_l5_f2
+    internal: true
+    update_interval: never
+  - id: !extend core08_p1_l6_f1
+    internal: true
+    update_interval: never
+  - id: !extend core08_p1_l6_f2
+    internal: true
+    update_interval: never
+  - id: !extend core08_p1_l7_f1
+    internal: true
+    update_interval: never
+  - id: !extend core08_p1_l7_f2
+    internal: true
+    update_interval: never
+  - id: !extend core08_p1_l8_f1
+    internal: true
+    update_interval: never
+  - id: !extend core08_p1_l8_f2
+    internal: true
+    update_interval: never
+  - id: !extend core08_p1_l9_f1
+    internal: true
+    update_interval: never
+  - id: !extend core08_p1_l9_f2
+    internal: true
+    update_interval: never
+  - id: !extend core08_p2_l5_f0
+    internal: true
+    update_interval: never
+  - id: !extend core08_p2_l5_f2
+    internal: true
+    update_interval: never
+  - id: !extend core08_p2_l6_f1
+    internal: true
+    update_interval: never
+  - id: !extend core08_p2_l6_f2
+    internal: true
+    update_interval: never
+  - id: !extend core08_p2_l7_f1
+    internal: true
+    update_interval: never
+  - id: !extend core08_p2_l7_f2
+    internal: true
+    update_interval: never
+  - id: !extend core08_p2_l8_f1
+    internal: true
+    update_interval: never
+  - id: !extend core08_p2_l8_f2
+    internal: true
+    update_interval: never
+  - id: !extend core08_p2_l9_f1
+    internal: true
+    update_interval: never
+  - id: !extend core08_p2_l9_f2
+    internal: true
+    update_interval: never
+  - id: !extend e856_total_sensor
+    internal: true
+    update_interval: never
+  - id: !extend e856_day_sensor
+    internal: true
+    update_interval: never
+  - id: !extend e856_cov_sensor
+    internal: true
+    update_interval: never
+  - id: !extend e856_day_cov_sensor
+    internal: true
+    update_interval: never
+  - id: !extend e856_cop_total_sensor
+    internal: true
+    update_interval: never
+  - id: !extend e856_paired_e_day_sensor
+    internal: true
+    update_interval: never
+  - id: !extend e856_paired_q_day_sensor
+    internal: true
+    update_interval: never
+  - id: !extend e856_paired_cov_day_sensor
+    internal: true
+    update_interval: never
+  - id: !extend e856_paired_cov_sensor
+    internal: true
+    update_interval: never
+  - id: !extend e851_ref_thermal
+    internal: true
+    update_interval: never
+  - id: !extend e851_ref_electric
+    internal: true
+    update_interval: never
+  - id: !extend e851_ref_cop
+    internal: true
+    update_interval: never
+  - id: !extend e851_energy_0_total
+    internal: true
+    update_interval: never
+  - id: !extend e851_energy_0_day
+    internal: true
+    update_interval: never
+  - id: !extend e851_coverage_0
+    internal: true
+    update_interval: never
+  - id: !extend e851_energy_1_total
+    internal: true
+    update_interval: never
+  - id: !extend e851_energy_1_day
+    internal: true
+    update_interval: never
+  - id: !extend e851_coverage_1
+    internal: true
+    update_interval: never
+  - id: !extend e851_energy_2_total
+    internal: true
+    update_interval: never
+  - id: !extend e851_energy_2_day
+    internal: true
+    update_interval: never
+  - id: !extend e851_coverage_2
+    internal: true
+    update_interval: never
+  - id: !extend e851_energy_3_total
+    internal: true
+    update_interval: never
+  - id: !extend e851_energy_3_day
+    internal: true
+    update_interval: never
+  - id: !extend e851_coverage_3
+    internal: true
+    update_interval: never
+  - id: !extend core11_eer_total
+    internal: true
+    update_interval: never
+  - id: !extend core11_cool_pair_e
+    internal: true
+    update_interval: never
+  - id: !extend core11_cool_pair_q
+    internal: true
+    update_interval: never
+  - id: !extend core11_cool_pair_hours
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_0_mode_0
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_0_mode_1
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_0_mode_2
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_0_mode_3
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_0_mode_4
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_0_mode_5
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_0_cost
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_0_priced
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_0_coverage
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_1_mode_0
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_1_mode_1
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_1_mode_2
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_1_mode_3
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_1_mode_4
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_1_mode_5
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_1_eer
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_1_cost
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_1_priced
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_1_coverage
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_2_mode_0
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_2_mode_1
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_2_mode_2
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_2_mode_3
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_2_mode_4
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_2_mode_5
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_2_eer
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_2_cost
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_2_priced
+    internal: true
+    update_interval: never
+  - id: !extend core11_period_2_coverage
+    internal: true
+    update_interval: never
+  - id: !extend core11_priced_total
+    internal: true
+    update_interval: never
+text_sensor:
+  - id: !extend core093_life_status
+    internal: true
+    update_interval: never
+  - id: !extend e851_quality
+    internal: true
+    update_interval: never

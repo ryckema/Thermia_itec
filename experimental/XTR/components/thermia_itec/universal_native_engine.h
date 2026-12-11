@@ -7,6 +7,7 @@
 #include "migration_runtime.h"
 #include "shared_core_helpers.h"
 #include "legacy_refresh_service_migration.h"
+#include "publication.h"
 namespace thermia_clean::native_engine {
 using namespace esphome;
 struct ForeignTransactionConfig {
@@ -34,6 +35,9 @@ class UniversalNativeEngine : public NativeSessionEngine {
   migration_runtime::Runtime& rt_;
   cm930_modern::RuntimePolicy& policy_;
   cm930_decode::Cache& cache_;
+  // One explicit HA clock-read intent. Only the existing maintenance
+  // coordinator owns the wire request and the receipt ledger.
+  struct ClockReadIntent {uint32_t began=0,session=0,floor=0;bool sync=false;} clock_read_{};
 public:
   explicit UniversalNativeEngine(migration_runtime::Runtime& rt)
       :rt_(rt),policy_(rt.native_policy),cache_(rt.native_observed){}
@@ -197,6 +201,7 @@ public:
       (key==cm930_decode::itec_odu_setpoint||key==cm930_decode::itec_odu_limit_ratio||
        key==cm930_decode::itec_odu_flow_detected||key==cm930_decode::itec_odu_fourway_status||
        key==cm930_decode::itec_odu_refrigerant_code||key==cm930_decode::itec_odu_split_code||
+       cm930_modern::Policy::xtr_hydraulic_key(cm930_decode::Key(key))||
        cm930_modern::Policy::xtr_activity_key(cm930_decode::Key(key))||
        cm930_modern::Policy::xtr_counter_key(cm930_decode::Key(key)));
     // A selected common XTR route must not fall through to unowned observations
@@ -250,7 +255,15 @@ public:
     const auto key=onboarding_candidate(now,saved,legacy,modern,atec,provider);
     return LifecycleCoordinator::save_cold_installation(install,saved,key,provider)?key:0u;
   }
-  std::string onboarding_status(uint32_t now,uint32_t saved,bool legacy,bool modern,bool atec,bool provider)const{
+  // Fresh install uses the same unqualified preference as Activate.
+  // Persisted RX-only (install=2, saved=0) cannot enter this path.
+  template<class Install,class Saved>
+  uint32_t automatic_onboarding(uint32_t now,Install& install,Saved& saved,
+                                bool legacy,bool modern,bool atec,bool provider)const{
+    if(!LifecycleCoordinator::pristine_automatic_installation(install,saved))return 0u;
+    return activate_onboarding(now,install,saved,legacy,modern,atec,provider);
+  }
+  std::string onboarding_status(uint32_t now,uint32_t saved,bool legacy,bool modern,bool atec,bool provider,uint8_t install=0u)const{
     const auto& u=rt_.universal;const auto& s=rt_.session;const auto& p=policy_;
     if(s.w2r36_abort_latched)return "Disabled / ABORT";
     if(legacy||modern||atec)return "Existing manual native route selected";
@@ -269,12 +282,13 @@ public:
     if(saved||u.cm930u_pending_start)return "Connecting / listening for controller";
     if(p.used)return "Connection stopped / "+std::string(p.reason);
     const auto key=onboarding_detected(now);
-    if(!key)return "Detecting heat pump / select model manually if not detected";
+    if(install==2u)return key?"RX ONLY / "+::thermia_clean::model_build::label(key):"RX ONLY / detecting heat pump";
+    if(!key)return "Automatic (DCM) / detecting heat pump";
     if(!LifecycleCoordinator::saved_cold_candidate(2u,key,provider))
-      return ::thermia_clean::model_build::label(key)+" / manual installation required";
+      return ::thermia_clean::model_build::label(key)+" / detected / existing DCM provider not available for this model";
     if(!onboarding_candidate(now,saved,legacy,modern,atec,provider))
       return ::thermia_clean::model_build::label(key)+" / waiting for native admission readiness";
-    return ::thermia_clean::model_build::label(key)+" / ready to activate";
+    return ::thermia_clean::model_build::label(key)+" / automatic DCM selection pending";
   }
   // Existing HA diagnostics consume the selected route's actual live policy.
   // Read only: no transition, refresh request, authority copy or TX grant.
@@ -292,17 +306,19 @@ public:
     const char* alarm=p.alarm_request_ms?"PENDING":p.alarm_failed_ms?"FAILED":"IDLE";
     if(!cache_status){
       char b[220];
-      std::snprintf(b,sizeof(b),"UNIVERSAL / %s / %s / recovery=%s / TX=%u / mailbox=%u / alarm=%s",
+      std::snprintf(b,sizeof(b),"UNIVERSAL / %s / %s / recovery=%s / alarm=%s",
         ready?"OPERATION_LOCAL":phase,p.rejoined?"retained": "cold",
-        p.recovery_used?"used":"not used",unsigned(p.tx),unsigned(p.mailboxes),alarm);
+        p.recovery_used?"used":"not used",alarm);
       return b;
     }
     const auto coverage=p.current_config_coverage(now);
     using R=::thermia_clean::read_lifecycle::UniversalReadPolicy;
     const auto demand=p.oem_config_demand(now);
     const auto absent=coverage.required&~coverage.fresh;
+    const auto verifying=absent&p.pending_semantic_readback_mask(now);
     const auto refreshing=absent&~p.failed_refresh_pages&(p.maintenance_refresh?p.refresh_scope:0u);
     const char* config=!ready?"SESSION_UNQUALIFIED":coverage.required&&!absent?"REQUESTABLE_FRESH":
+      verifying&&absent==(refreshing|verifying)?"VERIFYING_WRITE":
       absent&&absent==refreshing?"REFRESHING":"PARTIAL_OR_STALE";
     char b[240];
     std::snprintf(b,sizeof(b),"UNIVERSAL / session=%s config=%s cfgFresh=%u/%u OEM=%s calendar=%u/12 refresh=%s alarm=%s",
@@ -313,13 +329,14 @@ public:
   }
   // Read-only projection of the selected model's actual receipt ledger.
   // Never restores receipt authority or calls a scheduler/transaction.
-  std::string selected_service_pages(uint32_t now,bool xtr_selected)const{
+  template<class Emit>
+  auto selected_service_pages_format(uint32_t now,bool xtr_selected,Emit emit)const{
     const auto& u=rt_.universal;const auto& p=policy_;
     if(u.cm930u_pending_start||!selected_session_source(now,xtr_selected)||!p.active()||p.peer)
-      return selected_diagnostic(false,now,xtr_selected);
+      return emit(selected_diagnostic(false,now,xtr_selected));
     const bool ready=selected_transport_current(now,xtr_selected);
     const bool loading=!ready&&p.phase==cm930_modern::exporting;
-    if(!ready&&!loading)return selected_diagnostic(false,now,xtr_selected);
+    if(!ready&&!loading)return emit(selected_diagnostic(false,now,xtr_selected));
     using R=::thermia_clean::read_lifecycle::UniversalReadPolicy;
     auto coverage=p.current_config_coverage(now);
     // During export, count only current physically acknowledged page images.
@@ -331,10 +348,15 @@ public:
         coverage.fresh|=bit;
     }
     const auto absent=coverage.required&~coverage.fresh;
-    const auto failed=absent&p.failed_refresh_pages;
-    const auto refreshing=absent&~failed&(p.maintenance_refresh?p.refresh_scope:0u);
-    const auto missing=absent&~(failed|refreshing);
-    std::string out=std::to_string(R::count(coverage.fresh,32))+"/"+std::to_string(R::count(coverage.required,32))+(ready?" FRESH":" RECEIVED / synchronising");
+    const auto verifying=absent&p.pending_semantic_readback_mask(now);
+    const auto failed=absent&p.failed_refresh_pages&~verifying;
+    const auto refreshing=absent&~(failed|verifying)&(p.maintenance_refresh?p.refresh_scope:0u);
+    const auto missing=absent&~(failed|refreshing|verifying);
+    char summary[64];
+    std::snprintf(summary,sizeof(summary),"%u/%u%s",unsigned(R::count(coverage.fresh,32)),
+      unsigned(R::count(coverage.required,32)),ready?" FRESH":" RECEIVED / synchronising");
+    // 32 addresses * 5 chars plus all labels and header fit in 320 bytes.
+    ::thermia_clean::publication::SummaryBuffer<320> out;out+=summary;
     if(ready&&coverage.required&&!absent)out+=" | ALL PAGES LOADED";
     auto append=[&](const char* label,uint64_t mask){
       if(!mask)return;
@@ -343,8 +365,17 @@ public:
         char b[7];std::snprintf(b,sizeof(b)," %04X",unsigned(::thermia_clean::universal::ObservedGeometry::data[i].address));out+=b;
       }
     };
-    append("Loaded",coverage.fresh);append("Refreshing",refreshing);append("Failed",failed);append("Missing",missing);
-    return out;
+    append("Loaded",coverage.fresh);append("Refreshing",refreshing);append("Awaiting controller readback",verifying);append("Failed",failed);append("Missing",missing);
+    return emit(out.view());
+  }
+  std::string selected_service_pages(uint32_t now,bool xtr_selected)const{
+    return selected_service_pages_format(now,xtr_selected,[](std::string_view v){return std::string(v);});
+  }
+  template<class Entity>
+  std::optional<std::string> selected_service_pages_if_changed(uint32_t now,bool xtr_selected,Entity& entity)const{
+    return selected_service_pages_format(now,xtr_selected,[&](std::string_view v){
+      return ::thermia_clean::publication::text_if_changed(v,entity);
+    });
   }
   std::string selected_service_write_status(uint32_t now,bool xtr_selected)const{
     if(!::thermia_clean::native_build_policy::service_parameter_control)
@@ -354,17 +385,21 @@ public:
     const auto& p=policy_;
     if(p.user.state==cm930_modern::RuntimePolicy::user_idle||
        !(p.oem_service_test_key(p.user.key)||::thermia_clean::universal_user_controls::xtr_service_test(p.user.key))){
-      if(p.service_queue_count)return std::string(p.service_queue_reason)+" | pending "+std::to_string(p.service_queue_count)+"/18";
-      if(std::strncmp(p.service_queue_reason,"CANCELLED",9u)==0||
-         std::strncmp(p.service_queue_reason,"ALREADY SET",11u)==0)return p.service_queue_reason;
-      return "IDLE / no Service transaction";
+      std::string out=p.scalar_lane_status(true,now);
+      if(p.service_queue_count)out+=" | pending "+std::to_string(p.service_queue_count)+"/18 | "+p.queue_display_reason();
+      else if(std::strncmp(p.service_queue_reason,"CANCELLED",9u)==0||
+         std::strncmp(p.service_queue_reason,"ALREADY SET",11u)==0)out+=" | "+std::string(p.queue_display_reason());
+      if(out.size()>255u)out.resize(255u);
+      return out;
     }
-    std::string out=p.user_status(now);
-    return out; // shared queue status is included once by user_status
+    return p.scalar_lane_status(true,now); // presentation only
   }
+  // Selection is not qualification. Shared read-only HA diagnostics must
+  // select the Universal source even while its receipts are unavailable.
+  bool universal_selected()const{return rt_.universal.cm930u_trial_route!=0u;}
   bool common_xtr_selected()const{
     const auto& u=rt_.universal;const uint32_t target=u.cm930u_trial_target;
-    return u.cm930u_trial_route==1u && ::thermia_clean::model_build::foreign_allowed(uint16_t(target>>16),uint16_t(target)) && ::thermia_clean::universal::Registry::itec_outdoor(uint16_t(target>>16),uint16_t(target));
+    return u.cm930u_trial_route==1u&&::thermia_clean::universal::Registry::xtr_model(uint16_t(target>>16),uint16_t(target));
   }
   // Selection is not admission. Match the exact compiled iTec target and
   // retain the historical XTR opt-in; non-XTR scalar-only mode is build-off.
@@ -376,6 +411,95 @@ public:
     const auto v=uint16_t(target>>16),m=uint16_t(target);
     return u.cm930u_trial_route==1u&&::thermia_clean::model_build::foreign_allowed(v,m)&&
       ::thermia_clean::universal::Registry::itec_outdoor(v,m);
+  }
+  // Existing selected-source clock and maintenance lanes, not a second cache.
+  bool selected_clock_seconds(uint32_t now,int64_t& seconds)const{
+    const auto& p=policy_;
+    if(!universal_selected()||!selected_transport_current(now,false))return false;
+    const auto page=p.user_rule(6u).page;
+    if(page>=universal_rc3::cm930_transport::config_n||!p.owned_config_image_fresh(int(page),7u,now,p.config_ttl))return false;
+    const auto& im=p.config_images[page];
+    const auto civil=p.rtc_seconds(im.words);
+    if(civil<0)return false;
+    seconds=civil+uint32_t(now-im.stamp)/1000u;return true;
+  }
+  bool xtr_clock_seconds(uint32_t now,int64_t& seconds)const{
+    return common_xtr_selected()&&selected_clock_seconds(now,seconds);
+  }
+  std::string selected_refresh_status(uint32_t now)const{
+    if(!selected_transport_current(now,false))return selected_diagnostic(false,now,false);
+    const auto& p=policy_;const auto c=p.current_config_coverage(now);
+    using R=::thermia_clean::read_lifecycle::UniversalReadPolicy;
+    const auto missing=c.required&~c.fresh;
+    const auto verifying=missing&p.pending_semantic_readback_mask(now);
+    const auto failed=missing&p.failed_refresh_pages&~verifying;
+    char b[192];std::snprintf(b,sizeof(b),"AUTO / %u/%u FRESH / %s / awaiting write receipt=%u / failed=%u",
+      R::count(c.fresh,32),R::count(c.required,32),p.maintenance_refresh?"PENDING":p.refresh_result,
+      R::count(verifying,32),R::count(failed,32));
+    return b;
+  }
+  bool xtr_maintenance_request(uint32_t now,unsigned kind,bool sync_after_read=false){
+    if(!common_xtr_selected()||!selected_transport_current(now,false))return false;
+    auto& p=policy_;
+    if(kind==2u)return p.request_alarm(now);
+    // The existing CURRENT button covers the original four setting pages.
+    uint64_t mask=0;
+    if(kind==1u)mask=uint64_t(1)<<p.user_rule(6u).page;
+    else if(kind==0u)for(const uint16_t reg:{uint16_t(0x03e8),uint16_t(0x042e),uint16_t(0x0442),uint16_t(0x0546)}){
+      const int page=p.config_display_index(reg);if(page>=0)mask|=uint64_t(1)<<page;
+    }
+    else return false;
+    const auto allowed=mask&p.refresh_allowed_mask(now)&p.requestable_config;
+    if(!allowed||allowed!=mask||(kind==1u&&clock_read_.began)||!p.begin_refresh(now,allowed,false))return false;
+    if(kind==1u)clock_read_={now?now:1u,p.started,p.source_floor,sync_after_read};
+    return true;
+  }
+  bool xtr_clock_read_pending()const{return clock_read_.began!=0u;}
+  // -1 expired/retired, 0 no intent, 1 awaiting receipt, 2 read complete,
+  // 3 explicit Sync Now may continue through its existing command button.
+  int xtr_clock_read_progress(uint32_t now){
+    if(!clock_read_.began)return 0;
+    auto& p=policy_;
+    if(!common_xtr_selected()||!selected_transport_current(now,false)||
+       clock_read_.session!=p.started||clock_read_.floor!=p.source_floor||
+       uint32_t(now-clock_read_.began)>120000u||
+       (clock_read_.sync&&!routine_user_enabled(now))){
+      clock_read_={};return -1;
+    }
+    const auto page=p.user_rule(6u).page;
+    if(page>=universal_rc3::cm930_transport::config_n){clock_read_={};return -1;}
+    const auto& im=p.config_images[page];int64_t seconds=0;
+    if(!xtr_clock_seconds(now,seconds)||!im.stamp||int32_t(im.stamp-clock_read_.began)<0)return 1;
+    if(clock_read_.sync&&(!p.user_context(6u,now)||p.service_queue_count||p.oem_service_test_locked()))return 1;
+    const bool sync=clock_read_.sync;clock_read_={};return sync?3:2;
+  }
+  std::string selected_raw_config_page(uint16_t start,uint32_t now)const{
+    const auto& p=policy_;
+    if(!universal_selected()||!selected_transport_current(now,false))return "UNAVAILABLE / native source not current";
+    const int page=p.config_display_index(start);
+    if(page<0||universal_rc3::cm930_transport::pages()[page].address!=start)return "UNAVAILABLE / unknown page";
+    const auto& im=p.config_images[page];
+    if(!p.owned_config_image_fresh(page,im.qty,now,600000u))return "UNAVAILABLE / no fresh same-session page";
+    char b[24];std::snprintf(b,sizeof(b),"%04X/%u raw:",unsigned(start),unsigned(im.qty));std::string out=b;
+    for(unsigned j=0;j<im.qty;++j){std::snprintf(b,sizeof(b)," %04X",unsigned(im.words[j]));out+=b;}
+    return out;
+  }
+  std::string xtr_raw_config_page(uint16_t start,uint32_t now)const{
+    return common_xtr_selected()?selected_raw_config_page(start,now):"UNAVAILABLE / XTR source not selected";
+  }
+  std::string selected_command_status(uint32_t now,bool clock)const{
+    const auto& p=policy_;const auto& r=clock?p.clock_receipt:p.boost_receipt;
+    if(!r.began)return "NOT RUN / no command since current engine start";
+    if(!selected_transport_current(now,false)||!p.command_receipt_current(r))
+      return "HISTORICAL / command source retired; inspect panel";
+    if(r.state==p.user_confirmed)return clock?
+      "COMPLETE / POSITIVE / controller RTC readback confirmed":
+      "COMPLETE / POSITIVE / controller top-up active observed; heat delivery not inferred";
+    if(r.state==p.user_failed)return "COMPLETE / INCONCLUSIVE / inspect controller; no automatic retry";
+    return p.user_status(now);
+  }
+  std::string xtr_command_status(uint32_t now,bool clock)const{
+    return selected_command_status(now,clock);
   }
   bool read_xtr_runtime_word(uint16_t reg,uint32_t now,uint16_t& out,uint32_t ttl=90000u)const{
     const auto& u=rt_.universal;const auto& t=rt_.transport;
@@ -468,6 +592,7 @@ public:
     return true;
   }
   void routine_user_disable(){
+    if(clock_read_.sync)clock_read_={}; // revoke pending manual clock continuation immediately
     auto& t=rt_.transactions;
     t.w2r25_heating_session_active=false;t.w2r25_heating_session_epoch=0u;
     policy_.routine_queue_cancel_scope(false,"CANCELLED / Write User disabled");
@@ -679,12 +804,19 @@ public:
   void periodic_foreign(Install& install,Saved& saved,uint32_t tick,
                         bool modern,bool atec,Label&& label,Start&& start,bool automatic_cold=false) {
     auto& u=rt_.universal;auto& s=rt_.session;auto& t=rt_.transport;
+    // Existing lifecycle tick remains the sole scheduler. Save a pristine
+    // installation preference before ordinary admission; no direct start/TX.
+    if(automatic_cold&&LifecycleCoordinator::pristine_automatic_installation(install,saved)){
+      if(s.w2r36_abort_latched)install=2u;
+      else automatic_onboarding(tick,install,saved,false,modern,atec,automatic_cold);
+    }
     ::thermia_clean::native_engine::foreign_recovery(policy_,
       foreign_recoveryState{s.c5bo_peer_native_reply_seen,install,u.cm930u_native_conflict,
         u.cm930u_pending_start,saved,u.cm930u_trial_route,u.cm930u_trial_target,
         t.s92_v5_ambiguous_count,t.s92_v5_crc_shadow_disagreements,s.svc32_peer_latched,
         t.thermia_parser_resync_count,t.thermia_rx_buffer_drop_count,s.w2r36_abort_latched,s.write_active},
       foreign_recoveryActions{label,start},tick,modern,atec,cm930_modern::transport,cm930_modern::stopped,automatic_cold);
+    if(!u.cm930u_trial_route&&!u.cm930u_trial_target&&!saved)u.cm930u_trial_label.clear();
   }
   // Reference watchdog retains its 250ms scheduling and synchronous stop
   // fence: recovery consumes the tick before any deadline action can run.
@@ -704,26 +836,15 @@ public:
     if(cm930u_source_reset)
       policy.on_source_boundary(s.cm930u_words,s.cm930u_stamps,bytes.data(),bytes.size(),now_ms,
         rt_.transport.thermia_last_s02_ms);
-    policy.observe(bytes.data(),bytes.size(),now_ms);
+    policy.observe(bytes.data(),bytes.size(),now_ms,false);
     if(policy.active() && (s.cm930u_native_conflict || s.svc32_peer_latched || s.write_active))
       policy.stop("native owner or XTR identity lock");
     policy.tick(now_ms,s.w2r36_abort_latched,s.thermia_parser_resync_count,
       s.thermia_rx_buffer_drop_count,s.s92_v5_ambiguous_count,s.s92_v5_crc_shadow_disagreements);
     policy.identity(s.cm930u_words,s.cm930u_stamps,now_ms);
     std::array<uint8_t,21> approval{};
-    const bool is_challenge=cm930_modern::challenge(bytes.data(),bytes.size());
-    const bool approved=policy.active() && cfg.private_approval_enabled && is_challenge &&
+    const bool approved=policy.active() && cfg.private_approval_enabled && cm930_modern::challenge(bytes.data(),bytes.size()) &&
       approval_provider(bytes,approval);
-    // Non-sensitive preflight diagnosis. A missing approval is never an TX grant.
-    // In particular, never label the physical TX owner as the approval provider.
-    if(is_challenge && policy.active() && !approved) {
-      const bool ready=policy.approval_ready(now_ms,cm930u_isolated_offer);
-      const char* cause=!cfg.private_approval_enabled ? "provider disabled" :
-        !ready ? "not in approval window / witness / isolated RX" :
-        "approval callback rejected (inspect exact-match and route guards)";
-      ESP_LOGW("cm930u_approval","FC23 / NO TX / %s / RXpending=%u / ownerConflict=%u",
-        cause,unsigned(s.s92_v5_pending_bytes),unsigned(s.cm930u_native_conflict));
-    }
     const auto offer=policy.prepare(bytes.data(),bytes.size(),now_ms,
       cm930u_isolated_offer,approved?approval.data():nullptr);
     if(offer.len) ::thermia_clean::read_transaction::dispatch_owned_response(
@@ -735,6 +856,8 @@ public:
       },
       [&](){if(offer.retained_alarm!=cm930_modern::AlarmAction::none)
         policy.stop("XTR retained entry owner refused");}); // no retry or grant
+    // Metadata-only event trace follows the original synchronous owner path.
+    policy.trace_cold_challenge(bytes.data(),bytes.size(),now_ms);
     // U028: native reply timing remains ahead of observational publication.
     // Run even when policy is stopped, recovering or ABORT is latched.
     passive_publish(true);

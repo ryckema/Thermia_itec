@@ -298,7 +298,6 @@
   icon: mdi:heat-pump
   options:
   - "Disabled (RX only)"
-  - "XTR M 3N 2.4.2 (automatic)"
   - "iTec XTR L 1N / 2.4.2 (DCM automatic beta)"
   - "iTec XTR L 1N / 2.4.3 (DCM automatic beta)"
   - "iTec XTR L 3N / 2.4.2 (DCM automatic beta)"
@@ -317,17 +316,13 @@
   lambda: |-
     const std::string saved=::thermia_clean::migration_helpers::cm930u_profile_label(id(cm930u_saved_profile));
     const std::string selected = ::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched ? "Disabled (RX only)" :
-      ::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}) ? "XTR M 3N 2.4.2 (automatic)" :
       !saved.empty() ? saved : "Disabled (RX only)";
     if (id(cm930u_native_installation_select).has_state() &&
         id(cm930u_native_installation_select).current_option() == selected) return {};
     return {selected};
   set_action:
   - lambda: |-
-      if (x=="XTR M 3N 2.4.2 (automatic)") {
-        if (!::thermia_clean::model_build::xtr) return;
-        if (id(cm930u_install_profile)!=1u) id(cm930u_confirm_xtr_installation).press();
-      } else if (x=="Disabled (RX only)") {
+      if (x=="Disabled (RX only)") {
         if (id(cm930u_install_profile)!=2u || id(cm930u_saved_profile)!=0u || (::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route!=0u && !::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched)) id(cm930u_disable_xtr_installation).press();
       } else if (::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_route==0u && !${cm930_modern_trial_enabled} && !${cm930_atec_trial_enabled} &&
                  !::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}) && !::thermia_clean::migration_runtime::runtime().universal.cm930u_native_conflict && !::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched) {
@@ -351,7 +346,6 @@
       }
       const std::string saved=::thermia_clean::migration_helpers::cm930u_profile_label(id(cm930u_saved_profile));
       id(cm930u_native_installation_select).publish_state(::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched?"Disabled (RX only)":
-        ::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled}) ? "XTR M 3N 2.4.2 (automatic)" :
         !saved.empty()?saved:"Disabled (RX only)");
 - platform: template
   id: cal26_mode_select

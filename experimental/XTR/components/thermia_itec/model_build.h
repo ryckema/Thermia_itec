@@ -72,6 +72,11 @@ inline bool manual_resume_selection(uint32_t saved, uint8_t install_profile,
          saved!=0u && !(saved&0x80000000u) &&
          foreign_allowed(uint16_t(saved>>16),uint16_t(saved));
 }
+// HA preference projection only. The existing installation selector and
+// lifecycle remain the sole action/admission paths; this is not connection status.
+inline constexpr const char* installation_preference(uint8_t install,uint32_t saved,bool aborted) {
+  return !aborted&&(install==0u||install==1u||saved!=0u)?"Automatic (DCM)":"Disabled (RX only)";
+}
 inline std::string label(uint32_t key) {
   key &= 0x7fffffffu;
   const auto* t=find(uint16_t(key>>16),uint16_t(key));

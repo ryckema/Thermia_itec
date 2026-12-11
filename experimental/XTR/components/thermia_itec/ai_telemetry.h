@@ -22,9 +22,11 @@ inline Sample sample(bool bus,bool model,bool valid,float value,uint32_t stamp,u
   if(!std::isfinite(value)||value<lo||value>hi) return {NAN,0,invalid_value};
   return {value,age,ok};
 }
-inline std::string render(const char* group,uint64_t boot,uint64_t sequence,uint32_t now,uint32_t session,std::initializer_list<Sample> samples) {
+// Caller-owned bounded buffer; publish_state copies the bytes synchronously.
+// On failure return the same immutable error string as the legacy wrapper.
+inline const char* render_into(char (&out)[256],const char* group,uint64_t boot,uint64_t sequence,uint32_t now,uint32_t session,std::initializer_list<Sample> samples) {
   // HA state limit: 255 bytes. Fail closed, never truncate JSON.
-  char out[256], sid[16];
+  char sid[16];
   if(session) std::snprintf(sid,sizeof(sid),"%lu",static_cast<unsigned long>(session));
   else std::snprintf(sid,sizeof(sid),"null");
   int n=std::snprintf(out,sizeof(out),"{\"g\":\"%s\",\"b\":\"%016llx\",\"s\":%llu,\"t\":%lu,\"sid\":%s,\"v\":[",group,
@@ -43,7 +45,11 @@ inline std::string render(const char* group,uint64_t boot,uint64_t sequence,uint
   }
   n=std::snprintf(out+used,sizeof(out)-used,"]}");
   if(n<0||size_t(n)>=sizeof(out)-used)return "{\"error\":\"overflow\"}";
-  return std::string(out);
+  return out;
+}
+inline std::string render(const char* group,uint64_t boot,uint64_t sequence,uint32_t now,uint32_t session,std::initializer_list<Sample> samples) {
+  char out[256];
+  return render_into(out,group,boot,sequence,now,session,samples);
 }
 #ifdef USE_ESP32
 inline uint64_t boot_id() {

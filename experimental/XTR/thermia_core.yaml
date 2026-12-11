@@ -1,36 +1,23 @@
-# Core 2.0 XT/XTR — experimental public ESPHome firmware
-# Derived from locally verified private gpt01; 4 proprietary key words NOT distributed.
-# Supported build families: XT and XTR. Only XTR M 3N 2.4.2 is locally live qualified.
+# Thermia Universal C++ Core — public XT/XTR 1.9.35
+# Experimental SOURCE candidate; ESPHome 2026.9.0. Native profiles use locally supplied DCM credentials.
 # Retain your existing device identity, secrets, GPIO wiring and NVS.
 substitutions:
   # Repository-owned build metadata. Do not override in device YAML.
   # Update source ID with python verify_build_metadata.py --write after staging firmware source changes.
-  thermia_core_version: "2.0.0-xtxtr-beta01"
-  thermia_source_id: "ab375a5b960c5fc2eeb6"
+  thermia_core_version: "1.9.35"
+  thermia_source_id: "3017ab0da99eb246036f"
 
   device_name: "thermia-itec-xtr"
-  friendly_name: "Thermia iTec XT/XTR"
+  friendly_name: "Thermia iTec XTR"
 
   # passive | dcm_read_only | write_user | service
   firmware_profile: "passive"
-  # Active iTec scope: itec | eco | split | xt | xtr
-  # atec is deferred; all retains the historical developer regression scope.
+  # Public package families: xt | xtr.
+  # Exact model and controller revision are detected automatically within the selected family.
   heatpump_model: "xtr"
 
-  # Keep the original gpt01 exact-match XTR reference cold path available.
-  # Other XT/XTR models use the same existing Universal DCM owner/session engine.
-  thermia_xtr_public_cold_test: true
-
-  # FOUR proprietary key words are never present in this repository.
-  # Optional local configuration in the user's ESPHome wrapper via !secret.
-  # When disabled, the Universal provider accepts ONLY the recorded 16-byte challenge data;
-  # different unknown challenges remain RX-only instead of transmitting an invented answer.
-  thermia_native_dcm_keys_enabled: false
-  thermia_native_dcm_key_0: "0u"
-  thermia_native_dcm_key_1: "0u"
-  thermia_native_dcm_key_2: "0u"
-  thermia_native_dcm_key_3: "0u"
-
+  # Explicit bounded non-XTR native provider qualification, DCM Read Only only.
+  # Default OFF; use only on an authorized representative test installation.
   thermia_non_xtr_provider_experiment: false
 
   # Home Assistant presentation (not a TX permission)
@@ -38,6 +25,7 @@ substitutions:
   show_advanced_diagnostics: false
   show_optional_hydraulics: false
   show_energy_advanced: false
+  show_energy_metered: false
   show_test_controls: false  # Show Community Test controls; normal XTR writes follow firmware_profile. Explicit TEST activation still required.
   # Normal XTR User/Calendar and Service scopes follow firmware_profile.
   # The existing explicit HA grants, qualified source and per-edit checks remain required.
@@ -47,6 +35,8 @@ substitutions:
   thermia_non_xtr_scalar_routine_candidate: false
   # Optional short metadata-only comparison of reference vs beta; no TX permission.
   thermia_retained_ab_trace: false
+  # Optional metadata-only event trace (no challenge or response bytes).
+  thermia_cold_challenge_trace: false
 
   # Optional read-only Thermal AI receipt export (not a TX permission).
   thermal_ai_enabled: false
@@ -65,12 +55,16 @@ substitutions:
 # Use existing secrets.yaml. Keep packages/ and components/ together.
 packages:
   thermia: !include packages/profiles/${heatpump_model}/${firmware_profile}.yaml
+  # Only an enabled existing provider needs the owner's local secrets.
+  native_approval_keys: !include packages/shared/native/${'approval_keys' if firmware_profile != 'passive' and (heatpump_model in ['xtr', 'all'] or (firmware_profile == 'dcm_read_only' and heatpump_model in ['itec', 'eco', 'split', 'xt'] and (thermia_non_xtr_provider_experiment | string | lower) == 'true')) else 'approval_keys_disabled'}.yaml
   native_onboarding: !include packages/oem_telemetry/${'disabled' if firmware_profile == 'passive' else 'native_onboarding'}.yaml
   measured_energy: !include packages/${'oem_telemetry/disabled' if firmware_profile == 'passive' else 'energy_metered/active'}.yaml
+  energy_publication: !include packages/${'energy_metered/compact_xtr' if firmware_profile != 'passive' and heatpump_model in ['xtr', 'all'] and (show_energy_advanced | string | lower) != 'true' else 'oem_telemetry/disabled'}.yaml
   telemetry_contract: !include packages/ai_telemetry/${'contract' if thermal_ai_contract_version == '1.0.0' else ('contract_v11' if thermal_ai_contract_version == '1.1.0' else 'invalid_contract_version')}.yaml
   thermal_ai: !include packages/ai_telemetry/${'disabled' if (thermal_ai_enabled | string | lower) != 'true' else ('passive' if firmware_profile == 'passive' else 'native')}.yaml
   oem_alarms: !include packages/oem_telemetry/${'alarms_passive' if firmware_profile == 'passive' else 'alarms_native'}.yaml
   oem_telemetry: !include packages/oem_telemetry/${'native_atec' if firmware_profile != 'passive' and heatpump_model in ['atec', 'all'] else 'disabled'}.yaml
+  xtr_hydraulic_visibility: !include packages/oem_telemetry/${('xtr_hydraulics_hidden_passive' if firmware_profile == 'passive' else 'xtr_hydraulics_hidden_native') if heatpump_model == 'xtr' else 'disabled'}.yaml
   oem_hydraulics: !include packages/oem_telemetry/${('hydraulics_passive' if firmware_profile == 'passive' else 'hydraulics_native') if ((show_optional_hydraulics | string | lower) == 'true' and heatpump_model != 'atec') else 'disabled'}.yaml
   oem_hydraulics_atec: !include packages/oem_telemetry/${('hydraulics_atec_passive' if firmware_profile == 'passive' else 'hydraulics_atec_native') if ((show_optional_hydraulics | string | lower) == 'true' and heatpump_model in ['atec', 'all']) else 'disabled'}.yaml
   oem_hydraulics_settings: !include packages/oem_telemetry/${('hydraulics_settings_passive' if firmware_profile == 'passive' else 'hydraulics_settings_native') if ((show_optional_hydraulics | string | lower) == 'true' and (firmware_profile == 'passive' or heatpump_model != 'xtr')) else 'disabled'}.yaml
@@ -85,6 +79,7 @@ packages:
   oem_refresh_test: !include packages/oem_telemetry/${'refresh_test_native' if firmware_profile != 'passive' and heatpump_model in ['itec', 'eco', 'split', 'xt', 'xtr', 'all'] else 'disabled'}.yaml
   oem_extended_itec: !include packages/oem_telemetry/${('extended_itec_passive' if firmware_profile == 'passive' else 'extended_itec_native') if (heatpump_model in ['itec', 'eco', 'split', 'xt', 'all'] or (heatpump_model == 'xtr' and firmware_profile == 'passive')) else 'disabled'}.yaml
   oem_extended_xtr_native: !include packages/oem_telemetry/${'extended_xtr_native' if heatpump_model == 'xtr' and firmware_profile != 'passive' else 'disabled'}.yaml
+  runtime_parity: !include packages/oem_telemetry/${'runtime_parity_xtr' if firmware_profile != 'passive' and heatpump_model in ['xtr', 'all'] else 'disabled'}.yaml
   oem_service_xtr: !include packages/oem_telemetry/${'service_xtr_passive' if firmware_profile == 'passive' and heatpump_model in ['xtr', 'all'] else 'disabled'}.yaml
   eco5_optimum: !include packages/oem_telemetry/${('eco5_optimum_passive' if firmware_profile == 'passive' else 'eco5_optimum_native') if heatpump_model in ['eco', 'all'] else 'disabled'}.yaml
   oem_cooling_odu: !include packages/oem_telemetry/${'cooling_odu_passive' if firmware_profile == 'passive' else ('cooling_odu_native' if heatpump_model != 'xtr' else 'disabled')}.yaml
@@ -97,6 +92,9 @@ packages:
 # and passive paths, even when a historical profile did not list them itself.
 esphome:
   build_flags:
+    # Preserve the existing provider scope.
+    - "-DTHERMIA_COLD_CHALLENGE_TRACE=${1 if (thermia_cold_challenge_trace | string | lower) == 'true' else 0}"
+    - "-DTHERMIA_AUTO_XTR_PROVIDER_SCOPE=${1 if heatpump_model == 'all' and firmware_profile != 'passive' else 0}"
     - "-DTHERMIA_EXPERIMENT_NON_XTR_SCALAR_ROUTINE=${1 if (thermia_non_xtr_scalar_routine_candidate | string | lower) == 'true' and (show_test_controls | string | lower) != 'true' and firmware_profile in ['write_user', 'service'] else 0}"
   includes:
     - components/thermia_itec/oem_alarm_registry.h

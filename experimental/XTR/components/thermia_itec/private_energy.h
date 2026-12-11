@@ -688,7 +688,7 @@ inline void e853_submit_on_press_0(Bindings& bindings) {
 
 // Service-dev085.6 PRIVATE source line 38798: interval / 23 / then / 0
 template <class Bindings>
-inline void interval_23_then_0(Bindings& bindings) {
+inline void interval_23_then_0(Bindings& bindings, bool publish_detail=true) {
   Bindings& thermia_ctx = bindings;
   // DEV085.1 independent read-only observer; no bus or controller actions.
   const uint32_t now=millis();
@@ -752,7 +752,7 @@ inline void interval_23_then_0(Bindings& bindings) {
   if((mode==1u||mode==2u)&&temp)reference=::thermia_clean::universal::xtr_energy::heating(thermia_ctx.runtime.energy_version,thermia_ctx.runtime.energy_product,ambient,water);
   if(thermia_ctx.runtime.alternate_energy&&mode==3u&&temp)reference=::thermia_clean::universal::xtr_energy::cooling(thermia_ctx.runtime.energy_version,thermia_ctx.runtime.energy_product,ambient,water);
   const float rq=reference.heat,rp=reference.electric;
-  pub(thermia_ctx.e851_ref_thermal,rq);pub(thermia_ctx.e851_ref_electric,rp);pub(thermia_ctx.e851_ref_cop,std::isfinite(rp)&&rp>0?rq/rp:NAN);
+  if(publish_detail){pub(thermia_ctx.e851_ref_thermal,rq);pub(thermia_ctx.e851_ref_electric,rp);pub(thermia_ctx.e851_ref_cop,std::isfinite(rp)&&rp>0?rq/rp:NAN);}
   const std::array<float,4> config=thermia_ctx.runtime.alternate_energy?
     thermia_ctx.runtime.alternate_assumptions.hydraulic(thermia_ctx.runtime.energy_product):
     std::array<float,4>{thermia_ctx.e851_q0->state,thermia_ctx.e851_q1->state,thermia_ctx.e851_q2->state,thermia_ctx.e851_q3->state};
@@ -840,17 +840,17 @@ inline void interval_23_then_0(Bindings& bindings) {
   thermia_ctx.runtime.private_energy.core11_prev_cooling_ttl=cooling_ttl;
   thermia_ctx.runtime.private_energy.e856_mask=emask;thermia_ctx.runtime.private_energy.e856_prev[0]=estimated_w;thermia_ctx.runtime.private_energy.e856_prev[1]=heat;
   pub(thermia_ctx.e856_power_sensor,estimated_w);
-  pub(thermia_ctx.e856_total_sensor,ec[0]?float(et[0]):NAN);
-  pub(thermia_ctx.e856_day_sensor,edc[0]?float(ed[0]):NAN);
-  pub(thermia_ctx.e856_cov_sensor,float(double(ec[0])/3600000.0));
-  pub(thermia_ctx.e856_day_cov_sensor,day?float(double(edc[0])/3600000.0):NAN);
+  if(publish_detail){pub(thermia_ctx.e856_total_sensor,ec[0]?float(et[0]):NAN);}
+  if(publish_detail){pub(thermia_ctx.e856_day_sensor,edc[0]?float(ed[0]):NAN);}
+  if(publish_detail){pub(thermia_ctx.e856_cov_sensor,float(double(ec[0])/3600000.0));}
+  if(publish_detail){pub(thermia_ctx.e856_day_cov_sensor,day?float(double(edc[0])/3600000.0):NAN);}
   pub(thermia_ctx.e856_cop_sensor,paired&&(mode==1u||mode==2u)&&estimated_w>0&&heat>0?heat/estimated_w:NAN);
-  pub(thermia_ctx.e856_cop_total_sensor,et[1]>0&&et[2]>0?float(et[2]/et[1]):NAN);
+  if(publish_detail){pub(thermia_ctx.e856_cop_total_sensor,et[1]>0&&et[2]>0?float(et[2]/et[1]):NAN);}
   pub(thermia_ctx.e856_cop_day_sensor,ed[1]>0&&ed[2]>0?float(ed[2]/ed[1]):NAN);
-  pub(thermia_ctx.e856_paired_e_day_sensor,edc[1]?float(ed[1]):NAN);
-  pub(thermia_ctx.e856_paired_q_day_sensor,edc[1]?float(ed[2]):NAN);
-  pub(thermia_ctx.e856_paired_cov_day_sensor,day?float(double(edc[1])/3600000.0):NAN);
-  pub(thermia_ctx.e856_paired_cov_sensor,float(double(ec[1])/3600000.0));
+  if(publish_detail){pub(thermia_ctx.e856_paired_e_day_sensor,edc[1]?float(ed[1]):NAN);}
+  if(publish_detail){pub(thermia_ctx.e856_paired_q_day_sensor,edc[1]?float(ed[2]):NAN);}
+  if(publish_detail){pub(thermia_ctx.e856_paired_cov_day_sensor,day?float(double(edc[1])/3600000.0):NAN);}
+  if(publish_detail){pub(thermia_ctx.e856_paired_cov_sensor,float(double(ec[1])/3600000.0));}
   char eq[320];snprintf(eq,sizeof(eq),"ESTIMATED / not measured | Current: %s | Flow: assumed | Aux power not included | Net COP: paired heat/DHW/defrost only | Cooling flow: %s | Mode ledger: %s | Day: %s",electrical_ok?"fresh":"missing/disabled",std::isfinite(config[2])&&config[2]>0?"assumed":"unset",modes.invalid_record?"invalid checkpoint retained":"observed since upgrade",day?"partial":"unknown");
   text(thermia_ctx.e856_quality,eq);
   thermia_ctx.runtime.private_energy.e851_prev_valid=valid;thermia_ctx.runtime.private_energy.e851_prev_mode=mode;thermia_ctx.runtime.private_energy.e851_prev_ms=now;thermia_ctx.runtime.private_energy.e851_prev_heat=heat;
@@ -861,19 +861,19 @@ inline void interval_23_then_0(Bindings& bindings) {
   review.model_stamp=now;review.model_lifetime=mt;review.model_power=estimated_w;
   review.model_valid=energy_review::nonnegative(estimated_w)&&mt>0;
   char quality[240];snprintf(quality,sizeof(quality),"Scenario / UNCALIBRATED | Pump: %s | Mode: %u | Flow anchor: %s | Delta T: %s | Integration: %s | OEM ref: %s",pump_ok?"fresh":"missing",mode, std::isfinite(anchor)&&anchor>0?"assumed":"unset",temp?"fresh":"missing",valid?"qualified sign":"excluded",std::isfinite(rq)?"in table":"unavailable");
-  text(thermia_ctx.e851_quality,quality);
-  pub(thermia_ctx.e851_energy_0_total,thermia_ctx.runtime.private_energy.e851_coverage[0]?float(thermia_ctx.runtime.private_energy.e851_total[0]):NAN);
-  pub(thermia_ctx.e851_energy_0_day,thermia_ctx.runtime.private_energy.e851_day_coverage[0]?float(thermia_ctx.runtime.private_energy.e851_daily[0]):NAN);
-  pub(thermia_ctx.e851_coverage_0,thermia_ctx.runtime.private_energy.e851_coverage[0]?float(double(thermia_ctx.runtime.private_energy.e851_coverage[0])/3600000.0):NAN);
-  pub(thermia_ctx.e851_energy_1_total,thermia_ctx.runtime.private_energy.e851_coverage[1]?float(thermia_ctx.runtime.private_energy.e851_total[1]):NAN);
-  pub(thermia_ctx.e851_energy_1_day,thermia_ctx.runtime.private_energy.e851_day_coverage[1]?float(thermia_ctx.runtime.private_energy.e851_daily[1]):NAN);
-  pub(thermia_ctx.e851_coverage_1,thermia_ctx.runtime.private_energy.e851_coverage[1]?float(double(thermia_ctx.runtime.private_energy.e851_coverage[1])/3600000.0):NAN);
-  pub(thermia_ctx.e851_energy_2_total,thermia_ctx.runtime.private_energy.e851_coverage[2]?float(thermia_ctx.runtime.private_energy.e851_total[2]):NAN);
-  pub(thermia_ctx.e851_energy_2_day,thermia_ctx.runtime.private_energy.e851_day_coverage[2]?float(thermia_ctx.runtime.private_energy.e851_daily[2]):NAN);
-  pub(thermia_ctx.e851_coverage_2,thermia_ctx.runtime.private_energy.e851_coverage[2]?float(double(thermia_ctx.runtime.private_energy.e851_coverage[2])/3600000.0):NAN);
-  pub(thermia_ctx.e851_energy_3_total,thermia_ctx.runtime.private_energy.e851_coverage[3]?float(thermia_ctx.runtime.private_energy.e851_total[3]):NAN);
-  pub(thermia_ctx.e851_energy_3_day,thermia_ctx.runtime.private_energy.e851_day_coverage[3]?float(thermia_ctx.runtime.private_energy.e851_daily[3]):NAN);
-  pub(thermia_ctx.e851_coverage_3,thermia_ctx.runtime.private_energy.e851_coverage[3]?float(double(thermia_ctx.runtime.private_energy.e851_coverage[3])/3600000.0):NAN);
+  if(publish_detail)text(thermia_ctx.e851_quality,quality);
+  if(publish_detail){pub(thermia_ctx.e851_energy_0_total,thermia_ctx.runtime.private_energy.e851_coverage[0]?float(thermia_ctx.runtime.private_energy.e851_total[0]):NAN);}
+  if(publish_detail){pub(thermia_ctx.e851_energy_0_day,thermia_ctx.runtime.private_energy.e851_day_coverage[0]?float(thermia_ctx.runtime.private_energy.e851_daily[0]):NAN);}
+  if(publish_detail){pub(thermia_ctx.e851_coverage_0,thermia_ctx.runtime.private_energy.e851_coverage[0]?float(double(thermia_ctx.runtime.private_energy.e851_coverage[0])/3600000.0):NAN);}
+  if(publish_detail){pub(thermia_ctx.e851_energy_1_total,thermia_ctx.runtime.private_energy.e851_coverage[1]?float(thermia_ctx.runtime.private_energy.e851_total[1]):NAN);}
+  if(publish_detail){pub(thermia_ctx.e851_energy_1_day,thermia_ctx.runtime.private_energy.e851_day_coverage[1]?float(thermia_ctx.runtime.private_energy.e851_daily[1]):NAN);}
+  if(publish_detail){pub(thermia_ctx.e851_coverage_1,thermia_ctx.runtime.private_energy.e851_coverage[1]?float(double(thermia_ctx.runtime.private_energy.e851_coverage[1])/3600000.0):NAN);}
+  if(publish_detail){pub(thermia_ctx.e851_energy_2_total,thermia_ctx.runtime.private_energy.e851_coverage[2]?float(thermia_ctx.runtime.private_energy.e851_total[2]):NAN);}
+  if(publish_detail){pub(thermia_ctx.e851_energy_2_day,thermia_ctx.runtime.private_energy.e851_day_coverage[2]?float(thermia_ctx.runtime.private_energy.e851_daily[2]):NAN);}
+  if(publish_detail){pub(thermia_ctx.e851_coverage_2,thermia_ctx.runtime.private_energy.e851_coverage[2]?float(double(thermia_ctx.runtime.private_energy.e851_coverage[2])/3600000.0):NAN);}
+  if(publish_detail){pub(thermia_ctx.e851_energy_3_total,thermia_ctx.runtime.private_energy.e851_coverage[3]?float(thermia_ctx.runtime.private_energy.e851_total[3]):NAN);}
+  if(publish_detail){pub(thermia_ctx.e851_energy_3_day,thermia_ctx.runtime.private_energy.e851_day_coverage[3]?float(thermia_ctx.runtime.private_energy.e851_daily[3]):NAN);}
+  if(publish_detail){pub(thermia_ctx.e851_coverage_3,thermia_ctx.runtime.private_energy.e851_coverage[3]?float(double(thermia_ctx.runtime.private_energy.e851_coverage[3])/3600000.0):NAN);}
 }
 
 // Service-dev085.6 PRIVATE source line 38956: interval / 24 / then / 0

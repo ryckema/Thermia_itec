@@ -2,6 +2,14 @@
   then:
   - delay: 1s
   - lambda: |-
+      ESP_LOGW("cm930u_cold","Cold challenge trace: %s / Thermal AI export: %s",
+        THERMIA_COLD_CHALLENGE_TRACE?"ENABLED":"DISABLED",
+        ${'true' if (thermal_ai_enabled | string | lower) == 'true' else 'false'}?"ENABLED":"DISABLED");
+      // New Universal clock route is a physical command candidate. Existing
+      // switch is the explicit opt-in, not inherited legacy activation.
+      if(${'true' if heatpump_model in ['xtr', 'all'] else 'false'}&&!id(cm930u_clock_parity_initialized)){
+        id(svcclk_auto_sync_enable).turn_off();id(cm930u_clock_parity_initialized)=true;
+      }
       // WU11: first installation or migration starts with automatic clock correction OFF.
       // Subsequent reboots preserve only the user's explicit opt-in.
       if(!id(wu11_clock_opt_in_initialized)) {
@@ -51,6 +59,17 @@
       // total bus outage AFTER this ESP has observed controller 0x02.
       // Recovery will reuse the proven C5AR R1/FC16 UART-owner path.
       id(waveshare_rs485_direction).turn_off();
+      // Retire the duplicate XTR reference installation selection.
+      // Migrate only the installation preference, never session acceptance.
+      if (::thermia_clean::migration_helpers::cm930u_xtr_selected(id(cm930u_install_profile),${cm930_xtr_native_enabled})) {
+        const uint32_t key=(uint32_t(242u)<<16)|23u;
+        id(cm930u_install_profile)=2u;
+        if(!id(cm930u_saved_profile) || id(cm930u_saved_profile)==key)
+          id(cm930u_saved_profile)=key;
+        else
+          id(cm930u_saved_profile)=0u; // conflicting stored preferences: require explicit selection
+        ESP_LOGI("cm930u","Retired XTR reference selection / fresh Universal qualification required / NO TX");
+      }
       ::thermia_clean::migration_runtime::runtime().session.write_active=false;
       ::thermia_clean::migration_runtime::runtime().session.write_stage=99;
       ::thermia_clean::migration_runtime::runtime().session.c5_oem_internal_acceptance=0u;

@@ -22,7 +22,6 @@
 #include <cmath>
 #include <string>
 #include <vector>
-#include <type_traits>
 #include "universal_user_controls.h"
 namespace thermia_clean::universal_rc3 {
 // The RC3 reference enabled this bounded INFO continuation; the XTR production
@@ -382,9 +381,9 @@ struct PolicyImpl : ::thermia_clean::read_transaction::MaskedSessionReceipts {
  }
  bool xt_profile()const{return !is_atec&&ReadPolicy::xt_model(version,model);}
  unsigned runtime_required()const{return ReadPolicy::runtime_count_for(runtime_required_mask());}
- // Qualification, cold requests and runtime freshness use the same contract.
- // M 3N 2.4.2 is locally verified; the other exact XTR identities are
- // candidates only in an explicitly opted-in experiment build.
+ // Qualification, cold requests and runtime freshness use the same exact
+ // family contract. The M 3N 2.4.2 is the locally verified reference;
+ // the other identities require their own actual controller receipts.
  uint64_t runtime_required_mask()const{
   return ReadPolicy::runtime_mask_for(version,model,is_atec,
       Lifecycle::xtr_native_contract(version,model));
@@ -751,6 +750,52 @@ struct PolicyImpl : ::thermia_clean::read_transaction::MaskedSessionReceipts {
   uint16_t experiment_version=0,experiment_model=0;
   std::array<uint16_t,33> baseline{},desired{};
  } user{};
+ // Presentation-only summaries of replaced terminal scalar transactions.
+ // These strings never enter admission, readback, retries or wire encoding.
+ std::string last_user_scalar_result{},last_service_scalar_result{};
+ bool scalar_service_lane(unsigned k)const{
+  return oem_service_test_key(k)||::thermia_clean::universal_user_controls::xtr_service_test(k);
+ }
+ void remember_scalar_result(){
+  if(user.state!=user_confirmed&&user.state!=user_restored&&user.state!=user_failed)return;
+  if(user.key==5u||user.key==6u)return;
+  char b[112];
+  std::snprintf(b,sizeof(b),"%s | %s | original %d target %d",
+    user.state==user_confirmed?"CONFIRMED":user.state==user_restored?"RESTORED":"INCONCLUSIVE / HELD",
+    user_rule(user.key).name,user_value(user.key,user.original),user_value(user.key,user.target));
+  (scalar_service_lane(user.key)?last_service_scalar_result:last_user_scalar_result)=b;
+ }
+ const char* queue_display_reason()const{
+  if(!service_queue_count&&!user_pending()&&!edit_pending()&&
+     std::strncmp(service_queue_reason,"DISPATCHED",10u)==0)return "IDLE";
+  return service_queue_reason;
+ }
+ std::string scalar_lane_status(bool service,uint32_t now)const{
+  const auto& last=service?last_service_scalar_result:last_user_scalar_result;
+  const bool same=user.state!=user_idle&&scalar_service_lane(user.key)==service;
+  std::string status=same?user_status(now):(service?"IDLE / no Service transaction":"IDLE / no User transaction");
+  if(!last.empty()&&(!same||user_pending()||user.state==user_staged)){
+   if(status.size()>135u)status.resize(135u);
+   status+=" | last: ";status+=last;
+  }
+  if(status.size()>255u)status.resize(255u);
+  return status;
+ }
+ // Presentation receipt only: preserve the last command outcome when a
+ // subsequent scalar transaction reuses UserEdit. Never grants authority.
+ struct CommandReceipt {
+  UserPhase state=user_idle;uint32_t began=0,session=0,floor=0;
+ };
+ CommandReceipt clock_receipt{},boost_receipt{};
+ void record_command_result(UserPhase state){
+  if(user.key!=5u&&user.key!=6u)return;
+  auto& r=user.key==6u?clock_receipt:boost_receipt;
+  if(state==user_queued)r={state,user.began,started,source_floor};
+  else if(r.began==user.began)r.state=state;
+ }
+ bool command_receipt_current(const CommandReceipt& r)const{
+  return r.began&&r.session==started&&r.floor==source_floor&&source_floor;
+ }
  // Pending HA intents only: one scalar transaction, one native owner.
  // Reference Service capacity and intent lifetime; retries belong only to
  // the active ordinary XTR scalar transaction, never to the queue.
@@ -1147,7 +1192,7 @@ struct PolicyImpl : ::thermia_clean::read_transaction::MaskedSessionReceipts {
   cancel_deferred_calendar("CANCELLED / preceding scalar transaction failed; inspect panel");
   if(service_queue_count)service_queue_cancel(r);
   if(user.state==user_staged||user_pending()){
-   user_clear_verify();user.state=user_failed;user.why=r;
+   user_clear_verify();user.state=user_failed;user.why=r;record_command_result(user_failed);
   }else if(user.state==user_confirmed&&user_bound_source_key(user.key)&&(retire||!user_same_session())){
    // Source retirement revokes the old rollback authority, not the fact
    // that the previous controller confirmed it. Retain the recorded values
@@ -1240,6 +1285,7 @@ struct PolicyImpl : ::thermia_clean::read_transaction::MaskedSessionReceipts {
    else request_alarm(now);
    user.why="load held: awaiting fresh setting and clear alarm export; load again";return false;
   }
+  remember_scalar_result();
   user=UserEdit{};user.state=user_staged;user.key=k;user.page=r.page;user.qty=config_images[r.page].qty;user.baseline=config_images[r.page].words.template snapshot<max_config_words>();
   user.original=user.baseline[r.offset];user.target=user.original;user.began=now;
   // Record the existing source witness for presentation on every scalar.
@@ -1594,8 +1640,10 @@ struct PolicyImpl : ::thermia_clean::read_transaction::MaskedSessionReceipts {
    auto expected=desired;if(expected_local)std::copy(expected_local->begin(),expected_local->end(),expected.begin());
    rtc_expected=rtc_seconds(expected);if(rtc_expected<0){user.why="invalid expected local HA time";return false;}
   }
+  remember_scalar_result();
   user=UserEdit{};user.state=user_queued;user.key=k;user.page=r.page;user.qty=im.qty;user.stamp=im.stamp;user.began=now;
   user.baseline=im.words.template snapshot<max_config_words>();user.desired=desired;user.original=im.words[r.offset];user.target=desired[r.offset];user.rtc_expected=rtc_expected;
+  record_command_result(user_queued);
   user.why=k==5u?(is_atec?"one-shot boost; await exact pull and controller boost-state readback":"one-shot boost; await exact pull and active runtime status"):(expected_local?"UTC payload; await controller LOCAL RTC readback":"local RTC payload; await controller LOCAL RTC readback");return true;
  }
  bool user_live(uint32_t now)const{
@@ -1675,7 +1723,7 @@ struct PolicyImpl : ::thermia_clean::read_transaction::MaskedSessionReceipts {
    user_clear_verify(); // Controller-origin, ACKed export, not our own transmitted image.
    if(user.key==5u){
     if(is_atec){
-     if(o.config.words==user.desired){user.state=user_confirmed;user.why="controller FC16 reports Atec boost active; verify panel";}
+     if(o.config.words==user.desired){user.state=user_confirmed;record_command_result(user_confirmed);user.why="controller FC16 reports Atec boost active; verify panel";}
      else if(o.config.words==user.baseline)user.why="boost delivered; controller not yet reporting active; no repeat";
      else user_fail("Atec boost readback differs from authorized image; inspect panel");
     }else {
@@ -1685,7 +1733,7 @@ struct PolicyImpl : ::thermia_clean::read_transaction::MaskedSessionReceipts {
     return;}
    if(user.key==6u){const int64_t got=rtc_seconds(o.config.words),sent=user.rtc_expected;
     const int64_t elapsed=uint32_t(now-user.delivered_ms)/1000u;
-    if(got>=0&&sent>=0&&got>=sent-2&&got<=sent+elapsed+2){user.state=user_confirmed;user.why="controller RTC matches sent local time; verify panel";}
+    if(got>=0&&sent>=0&&got>=sent-2&&got<=sent+elapsed+2){user.state=user_confirmed;record_command_result(user_confirmed);user.why="controller RTC matches sent local time; verify panel";}
     else {user_fail("controller RTC mismatch; restore time on panel; no retry");}return;}
    if(o.config.words==user.desired){user.state=user.restoring?user_restored:user_confirmed;user.why="controller FC16 matches full page; verify panel";}
    else if(const auto* t=::thermia_clean::universal_user_controls::xtr_service_test(user.key)){
@@ -2066,6 +2114,7 @@ struct PolicyImpl : ::thermia_clean::read_transaction::MaskedSessionReceipts {
  }
  std::string edit_status()const{
   if(calendar_deferred.reason)return calendar_deferred.reason;
+  if(user_pending()&&ongoing&&!write_mode)return "BUSY / shared User or Service transaction; calendar staging preserved";
   if(!edit_profile())return "Unavailable - use XTR editor or unsupported profile / discovery";
   if(edit.state!=edit_idle&&(!active()||!edit_same_session()))return "Historical calendar edit / session ended or source retired; inspect panel; reload required";
   const char *states[]={"IDLE","STAGED","QUEUED","SIGNALLED","DELIVERED / not confirmed","CONFIRMED","INCONCLUSIVE / HELD","RESTORED","VERIFY BITMAP","ATEC GAP"};
@@ -2356,6 +2405,18 @@ struct PolicyImpl : ::thermia_clean::read_transaction::MaskedSessionReceipts {
   }
   return c;
  }
+ // Diagnostic projection only: a delivered edit withdraws its own page
+ // until authoritative controller export. Keep the actual failed/receipt
+ // ledger unchanged; an unrelated failure must never become "pending".
+ uint64_t pending_semantic_readback_mask(uint32_t now)const{
+  if(!transport_session(now))return 0;
+  uint64_t pending=0;
+  if((user.state==user_delivered||user.state==user_gap)&&user_same_session()&&user.page<cm930_transport::config_n)
+   pending|=ReadPolicy::bit(user.page);
+  if((edit.state==edit_delivered||edit.state==edit_gap||edit.state==edit_verify)&&edit_same_session()&&edit.page<cm930_transport::config_n)
+   pending|=ReadPolicy::bit(edit.page);
+  return pending&failed_refresh_pages&~page_mask;
+ }
  bool read_owned_config(uint16_t reg,uint32_t now,uint16_t& out,uint32_t age=0,bool primary=false,bool display=false)const{
   const int i=config_display_index(reg);
   if(i<0)return false;
@@ -2431,10 +2492,12 @@ struct PolicyImpl : ::thermia_clean::read_transaction::MaskedSessionReceipts {
   if(!ttl||!xtr_read_identity(w,s,now,bus,panel_hint))return false;
   uint16_t start=0,count=0;
   if(reg>=2000u&&reg<2019u){start=2000u;count=19u;}
+  else if(reg>=2020u&&reg<2037u){start=2020u;count=17u;}
   else if(reg>=2060u&&reg<2078u){start=2060u;count=18u;}
   else if(reg>=2080u&&reg<2098u){start=2080u;count=18u;}
   else if(reg>=2120u&&reg<2143u){start=2120u;count=23u;}
   else if(reg>=2148u&&reg<2152u){start=2148u;count=4u;}
+  else if(reg>=2160u&&reg<2177u){start=2160u;count=17u;}
   else return false;
   if(start==2080u&&cm930_universal::observed_no_outdoor(w,s,now,bus))return false;
   return xtr_runtime_page_current(observed,start,count,now,ttl)&&observed.get(reg,now,out);
@@ -2444,6 +2507,9 @@ struct PolicyImpl : ::thermia_clean::read_transaction::MaskedSessionReceipts {
                       uint32_t now,uint32_t bus,uint16_t panel_hint,bool display=false)const{
   return age&&xtr_read_identity(w,s,now,bus,panel_hint)&&calendar_session(now)&&
     read_owned_config(reg,now,out,age,true,display);
+ }
+ static bool xtr_hydraulic_key(cm930_decode::Key key){
+  return key==cm930_decode::return_temp||key==cm930_decode::sys_supply;
  }
  static bool xtr_activity_key(cm930_decode::Key key){
   using D=cm930_decode;
@@ -2491,10 +2557,10 @@ struct PolicyImpl : ::thermia_clean::read_transaction::MaskedSessionReceipts {
   const bool xtr_odu_key=key==cm930_decode::itec_odu_setpoint||key==cm930_decode::itec_odu_limit_ratio||
     key==cm930_decode::itec_odu_flow_detected||key==cm930_decode::itec_odu_fourway_status||
     key==cm930_decode::itec_odu_refrigerant_code||key==cm930_decode::itec_odu_split_code;
-  const bool xtr_activity=xtr_activity_key(key),xtr_counter=xtr_counter_key(key);
-  if((xtr_relay_key||xtr_odu_key||xtr_activity||xtr_counter)&&::thermia_clean::universal::Registry::xtr_model(version,model)){
-   const uint16_t start=xtr_relay_key?2000u:xtr_odu_key?2080u:xtr_activity?2148u:2160u;
-   const uint16_t count=xtr_relay_key?19u:xtr_odu_key?18u:xtr_activity?4u:17u;
+  const bool xtr_activity=xtr_activity_key(key),xtr_counter=xtr_counter_key(key),xtr_hydraulic=xtr_hydraulic_key(key);
+  if((xtr_relay_key||xtr_odu_key||xtr_activity||xtr_counter||xtr_hydraulic)&&::thermia_clean::universal::Registry::xtr_model(version,model)){
+   const uint16_t start=(xtr_relay_key||xtr_hydraulic)?2000u:xtr_odu_key?2080u:xtr_activity?2148u:2160u;
+   const uint16_t count=(xtr_relay_key||xtr_hydraulic)?19u:xtr_odu_key?18u:xtr_activity?4u:17u;
    // Preserve the relay's 60s bound; use the existing 90s observed-runtime TTL otherwise.
    const uint32_t ttl=xtr_relay_key?60000u:90000u;
    if(!xtr_read_identity(w,s,now,bus,hint)||
@@ -2526,13 +2592,10 @@ struct PolicyImpl : ::thermia_clean::read_transaction::MaskedSessionReceipts {
  bool approval_ready(uint32_t now,bool isolated)const{
   return phase==waiting&&!peer&&isolated&&witness&&uint32_t(now-witness)<=10000u;
  }
- template<class Provider>
  bool build_private_approval(const uint8_t* req,size_t n,uint32_t now,bool isolated,
-                             bool enabled,Provider&& provider,std::array<uint8_t,21>&out)const{
+                             bool enabled,ApprovalProvider provider,std::array<uint8_t,21>&out)const{
   out.fill(0);
-  if(!enabled||!approval_ready(now,isolated)||!req||!challenge(req,n)||!crc_ok(req,n))return false;
-  // Callback is synchronous and never retained; keep null function-pointer denial.
-  if constexpr(std::is_pointer_v<std::decay_t<Provider>>)if(!provider)return false;
+  if(!enabled||!provider||!Lifecycle::private_provider_model_supported(version,model)||!approval_ready(now,isolated)||!req||!challenge(req,n)||!crc_ok(req,n))return false;
   std::array<uint8_t,16> response{};
   if(!provider(req+11,response.data()))return false;
   out[0]=15;out[1]=23;out[2]=16;
@@ -2578,8 +2641,24 @@ struct PolicyImpl : ::thermia_clean::read_transaction::MaskedSessionReceipts {
     stop(alarm_entry.in_progress()?"XTR retained entry expired":"XTR retained evidence timeout");
  }
  // Peer latch is maintained even while unarmed. One exact prompt self-echo is consumed at most once.
- void observe(const uint8_t*b,size_t n,uint32_t now){
+ // Optional metadata-only event trace. The active engine defers
+ // logging until after the synchronous response path. No provider
+ // internals or keys are logged.
+ static uint32_t& cold_challenge_count(){static uint32_t count=0u;return count;}
+ void trace_cold_challenge(const uint8_t*b,size_t n,uint32_t now)const{
+#if defined(THERMIA_COLD_CHALLENGE_TRACE) && THERMIA_COLD_CHALLENGE_TRACE
+  if(!crc_ok(b,n)||!challenge(b,n))return;
+  // Preserve the existing metadata counter and recognition criteria.
+  auto& count=cold_challenge_count();if(count!=0xffffffffu)++count;
+  ESP_LOGW("cm930u_cold","COLD CHALLENGE RX / count=%u / t=%u / phase=%u / bytes=%u / CRC=OK",
+    unsigned(count),unsigned(now),unsigned(phase),unsigned(n));
+#else
+  (void)b;(void)n;(void)now;
+#endif
+ }
+ void observe(const uint8_t*b,size_t n,uint32_t now,bool trace=true){
   if(!crc_ok(b,n))return;
+  if(trace)trace_cold_challenge(b,n,now);
   if((phase==off||(phase==waiting&&alarm_entry.enabled&&!alarm_entry.in_progress()))&&
      (!rx_seen||uint32_t(now-rx_seen)>=2000u))
     alarm_entry.reset(now,phase==waiting&&alarm_entry.enabled);
@@ -2984,7 +3063,7 @@ struct PolicyImpl : ::thermia_clean::read_transaction::MaskedSessionReceipts {
    edit_readback(o,now);user_readback(o,now);
    if(o.boost_status_seen){boost_status_stamp=now?now:1u;boost_status_active=o.boost_status_active;
     if(boost_status_active&&user.key==5u&&user_pending()){
-     if(user.state==user_delivered){user.state=user_confirmed;user.why="new controller top-up status active; verify boost on panel; no automatic stop";}
+     if(user.state==user_delivered){user.state=user_confirmed;record_command_result(user_confirmed);user.why="new controller top-up status active; verify boost on panel; no automatic stop";}
      else user_fail("boost already active before delivery; no retry");
     }
    }

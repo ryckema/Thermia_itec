@@ -63,3 +63,6 @@
   type: "std::array<uint64_t, 78>"
   restore_value: yes
   initial_value: "std::array<uint64_t, 78>{}"
+
+- {id: cm930u_routine_user_preference, type: uint32_t, restore_value: yes, initial_value: '0'}
+- {id: cm930u_clock_parity_initialized, type: bool, restore_value: yes, initial_value: 'false'}

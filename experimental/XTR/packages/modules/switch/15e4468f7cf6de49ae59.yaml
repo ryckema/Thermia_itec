@@ -114,7 +114,7 @@
       id(svc55_freeze).publish_state(false);
 - platform: template
   id: svc28_refresh_enable
-  internal: ${cm930_hide_legacy_controls}
+  internal: ${(heatpump_model in ['xtr', 'all']) or ((cm930_hide_legacy_controls | string | lower) == 'true')}
   name: "Configuration | Enable Extended Automatic Parameter Refresh"
   entity_category: config
   icon: mdi:database-sync

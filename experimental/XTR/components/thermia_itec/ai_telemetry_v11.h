@@ -3,8 +3,8 @@
 // v1.0 renderer and existing eight entity IDs stay unchanged.
 #include "ai_telemetry.h"
 namespace thermia_clean::ai_telemetry {
-inline std::string render_v11(const char* group,uint64_t boot,uint64_t sequence,uint64_t now,uint32_t session,bool qualified_xtr,std::initializer_list<Sample> samples) {
-  char out[256], sid[16];
+inline const char* render_v11_into(char (&out)[256],const char* group,uint64_t boot,uint64_t sequence,uint64_t now,uint32_t session,bool qualified_xtr,std::initializer_list<Sample> samples) {
+  char sid[16];
   if(!qualified_xtr && session)return "{\"error\":\"identity\"}";
   if(session) std::snprintf(sid,sizeof(sid),"%lu",static_cast<unsigned long>(session));
   else std::snprintf(sid,sizeof(sid),"null");
@@ -33,6 +33,10 @@ inline std::string render_v11(const char* group,uint64_t boot,uint64_t sequence,
   }
   n=std::snprintf(out+used,sizeof(out)-used,"]}");
   if(n<0||size_t(n)>=sizeof(out)-used)return "{\"error\":\"overflow\"}";
-  return std::string(out);
+  return out;
+}
+inline std::string render_v11(const char* group,uint64_t boot,uint64_t sequence,uint64_t now,uint32_t session,bool qualified_xtr,std::initializer_list<Sample> samples) {
+  char out[256];
+  return render_v11_into(out,group,boot,sequence,now,session,qualified_xtr,samples);
 }
 } // namespace

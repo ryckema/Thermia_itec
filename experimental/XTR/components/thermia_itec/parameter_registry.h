@@ -238,7 +238,9 @@ constexpr const ServiceParameter* service_write_key(unsigned key) noexcept {
   return nullptr;
 }
 constexpr const ServiceParameter* service_parameter(unsigned descriptor) noexcept {
-  if(const auto* d=service_writable_parameter(descriptor))return d;
+  // Same lookup order as service_writable_parameter() then read-only; no
+  // null test on a constexpr element pointer (rejected by host GCC 13).
+  for(const auto& d:itec_service_writable)if(d.descriptor==descriptor)return &d;
   for(const auto& d:itec_service_read_only)if(d.descriptor==descriptor)return &d;
   return nullptr;
 }

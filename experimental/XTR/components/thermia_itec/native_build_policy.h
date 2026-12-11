@@ -25,9 +25,9 @@ inline constexpr bool experimental_oem_cold_completion = THERMIA_EXPERIMENT_OEM_
 // observed new approval request. Default off pending explicit bounded test.
 // Does not enable or supply the private legitimate approval provider.
 inline constexpr bool experimental_retained_cold_fallback = false;
-// Cross-model XTR retained + runtime contract candidate. An explicit local
-// experiment build opts into the shared contract; normal installations retain
-// their current behavior. No bypass of native session or physical owner guards.
+// Historical build flag retained for old test/build command compatibility.
+// The exact compiled XTR family now shares the model contract; this flag
+// no longer determines model eligibility. Native session/owner guards remain.
 #ifndef THERMIA_EXPERIMENT_XTR_FAMILY_NATIVE
 #define THERMIA_EXPERIMENT_XTR_FAMILY_NATIVE 0
 #endif
@@ -49,6 +49,16 @@ inline constexpr bool experimental_xtr_family_native = THERMIA_EXPERIMENT_XTR_FA
 #error "Thermia: invalid non-XTR scalar routine candidate flag."
 #endif
 inline constexpr bool experimental_non_xtr_scalar_routine = THERMIA_EXPERIMENT_NON_XTR_SCALAR_ROUTINE == 1;
+// The all-family build includes the existing XTR provider without extending
+// its model scope to unqualified non-XTR controllers. Family-specific builds
+// keep their previously configured provider eligibility.
+#ifndef THERMIA_AUTO_XTR_PROVIDER_SCOPE
+#define THERMIA_AUTO_XTR_PROVIDER_SCOPE 0
+#endif
+#if THERMIA_AUTO_XTR_PROVIDER_SCOPE != 0 && THERMIA_AUTO_XTR_PROVIDER_SCOPE != 1
+#error "Thermia: invalid universal provider scope."
+#endif
+inline constexpr bool auto_xtr_provider_scope = THERMIA_AUTO_XTR_PROVIDER_SCOPE == 1;
 // Existing validated User scope; all per-transaction guards apply.
 #ifndef THERMIA_FIRMWARE_PROFILE
 #error "Thermia: use a composed Core 0.6 profile (0=Passive,1=Read Only,2=Write User,3=Service)."

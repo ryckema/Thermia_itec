@@ -30,7 +30,7 @@
           else if(session&&status=="IDLE / no Service transaction")status="OFF / enable Service writes for current source / NO TX";
           if(status.size()>255u)status.resize(255u);
           const auto& policy=::thermia_clean::native_engine::native_engine_instance().policy();
-          const std::string pending=std::to_string(policy.service_queue_count)+"/18 | "+policy.service_queue_reason;
+          const std::string pending=std::to_string(policy.service_queue_count)+"/18 | "+policy.queue_display_reason();
           if(!id(svc46_queue_status).has_state()||id(svc46_queue_status).state!=pending)id(svc46_queue_status).publish_state(pending);
           if(!id(svc13_trial_status).has_state()||id(svc13_trial_status).state!=status)id(svc13_trial_status).publish_state(status);
         }
@@ -473,6 +473,38 @@
 - interval: 5s
   then:
   - lambda: |-
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.common_xtr_selected()||engine.xtr_clock_read_pending()){
+        auto& p=engine.policy();auto& c=::thermia_clean::migration_runtime::runtime().clock;
+        const uint32_t now=millis();
+        // Only publish receipt transitions, so a later manual read/check
+        // is not overwritten by an earlier terminal command outcome.
+        static uint32_t previous=0;static std::string previous_status;
+        if(p.clock_receipt.began){
+          const auto status=engine.xtr_command_status(now,true);
+          if(previous!=p.clock_receipt.began||previous_status!=status){
+            previous=p.clock_receipt.began;previous_status=status;
+            if(id(service_clock_sync_status)->state!=status)id(service_clock_sync_status)->publish_state(status);
+          }
+        }
+        const int clock_read=engine.xtr_clock_read_progress(now);
+        if(clock_read<0)id(service_clock_sync_status)->publish_state("CLOCK READ INCONCLUSIVE / source retired or timeout; no setting write");
+        else if(clock_read==2)id(service_clock_sync_status)->publish_state("CLOCK READ COMPLETE / current controller RTC received");
+        else if(clock_read==3)id(svcclk_sync_once).press();
+        if(c.svcclk_daily_pending){
+          const auto& receipt=p.clock_receipt;
+          const bool same=engine.selected_transport_current(now,false)&&p.command_receipt_current(receipt)&&
+            receipt.began==c.svcclk_daily_started_ms&&receipt.floor==c.svcclk_auto_epoch;
+          if(same&&receipt.state==p.user_queued&&uint32_t(now-receipt.began)<240000u)return;
+          const bool confirmed=same&&receipt.state==p.user_confirmed;
+          c.svcclk_daily_pending=false;
+          if(!confirmed)id(svcclk_auto_sync_enable).turn_off();
+          id(service_clock_auto_sync_status)->publish_state(confirmed?
+            "COMPLETE / POSITIVE / controller RTC readback matches HA / next check after 24h":
+            "COMPLETE / INCONCLUSIVE / AUTOMATIC SYNC DISABLED / inspect panel; no retry");
+        }
+        return;
+      }
       // Service-dev004: fail closed without UART/DE on any lost/expired
       // manual clock experiment. NO retries. Never report transport as success.
       const uint32_t t=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
@@ -498,6 +530,35 @@
 - interval: 30s
   then:
   - lambda: |-
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.common_xtr_selected()){
+        auto& rt=::thermia_clean::migration_runtime::runtime();auto& c=rt.clock;auto& p=engine.policy();
+        const uint32_t now=millis();const auto ha=id(service_ha_time).now();
+        if(c.svcclk_daily_pending||engine.xtr_clock_read_pending()||!id(svcclk_auto_sync_enable).state||!engine.routine_user_enabled(now)||
+           !c.service_ha_time_synced||!c.service_ha_time_synced_ms||uint32_t(now-c.service_ha_time_synced_ms)<60000u||
+           now<300000u||!ha.is_valid()||ha.year<2000||ha.year>2099||ha.day_of_week<1||ha.day_of_week>7)return;
+        const uint32_t utc=uint32_t(ha.timestamp),last=id(svcclk_daily_last_write_epoch),check=id(svcclk_daily_last_check_epoch);
+        if((last&&(utc<=last||utc-last<86400u))||(check&&(utc<=check||utc-check<86400u)))return;
+        if(!p.user_context(6u,now)||p.service_queue_count||p.oem_service_test_locked())return;
+        int64_t rtc=0;if(!engine.xtr_clock_seconds(now,rtc))return; // normal existing RTC refresh supplies it
+        const std::array<uint16_t,7> local={{uint16_t(ha.second),uint16_t(ha.minute),uint16_t(ha.hour),uint16_t(ha.day_of_month),uint16_t(ha.month),uint16_t(ha.year-2000),uint16_t((ha.day_of_week+5u)%7u)}};
+        const int64_t civil=p.rtc_seconds(local);if(civil<0)return;
+        if(llabs(civil-rtc)<=60LL){
+          id(svcclk_daily_last_check_epoch)=utc;
+          id(service_clock_auto_sync_status)->publish_state("CHECK OK / native RTC within 60 s of HA / next check after 24h");return;
+        }
+        if(!rt.universal.cm930u_command_action||!p.edit_alarm_ok(now)||!p.user_image_ok(6u,now))return;
+        const auto before=p.clock_receipt.began;
+        const time_t epoch=ha.timestamp;struct tm utc_fields{};
+        if(gmtime_r(&epoch,&utc_fields)==nullptr||utc_fields.tm_year<100||utc_fields.tm_year>199||utc_fields.tm_sec<0||utc_fields.tm_sec>59||utc_fields.tm_min<0||utc_fields.tm_min>59||utc_fields.tm_hour<0||utc_fields.tm_hour>23||utc_fields.tm_mday<1||utc_fields.tm_mday>31||utc_fields.tm_mon<0||utc_fields.tm_mon>11||utc_fields.tm_wday<0||utc_fields.tm_wday>6)return;
+        const std::array<uint16_t,7> payload={{uint16_t(utc_fields.tm_sec),uint16_t(utc_fields.tm_min),uint16_t(utc_fields.tm_hour),uint16_t(utc_fields.tm_mday),uint16_t(utc_fields.tm_mon+1),uint16_t(utc_fields.tm_year-100),uint16_t((utc_fields.tm_wday+6)%7)}};
+        rt.universal.cm930u_command_action(7u,payload,local);
+        if(p.clock_receipt.began==before||p.clock_receipt.state!=p.user_queued||!p.command_receipt_current(p.clock_receipt))return;
+        id(svcclk_daily_last_check_epoch)=utc;id(svcclk_daily_last_write_epoch)=utc;
+        c.svcclk_daily_pending=true;c.svcclk_daily_started_ms=p.clock_receipt.began;c.svcclk_auto_epoch=p.clock_receipt.floor;
+        id(service_clock_auto_sync_status)->publish_state("RUNNING / drift >60s / one native clock command / awaiting controller readback");
+        return;
+      }
       if (::thermia_clean::migration_runtime::runtime().clock.svcclk_daily_pending) {
         const uint8_t st=::thermia_clean::migration_runtime::runtime().clock.svcclk_state;
         const uint32_t age=uint32_t(millis()-::thermia_clean::migration_runtime::runtime().clock.svcclk_daily_started_ms);
@@ -1002,6 +1063,18 @@
       // controller CURRENT freshness, bus integrity and idle state.
       // Never auto-regrant after Disable or S92 ABORT in this boot.
       const uint32_t now=millis();
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.common_xtr_selected()){
+        // Persisted intent is target-specific; qualify a new live source normally.
+        const auto target=::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_target;
+        if(id(cm930u_routine_user_preference)&&id(cm930u_routine_user_preference)!=target)id(cm930u_routine_user_preference)=0u;
+        if(${'true' if firmware_profile in ['write_user', 'service'] else 'false'}&&
+           id(cm930u_routine_user_preference)==target&&target&&
+           !::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched&&
+           !engine.routine_user_enabled(now)&&engine.routine_user_session(now))
+          id(w2r25_start_heating_acceptance).press();
+        return;
+      }
       if (!::thermia_clean::migration_runtime::runtime().transactions.w2r79f_write_user_manual_lockout && !::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched &&
           (!::thermia_clean::migration_runtime::runtime().transactions.w2r25_heating_session_active ||
            ::thermia_clean::migration_runtime::runtime().transactions.w2r25_heating_session_epoch!=::thermia_clean::migration_runtime::runtime().session.write_arm_ms) &&
@@ -2242,18 +2315,28 @@
       const unsigned direct_modes=production_known ?
         (id(thermia_heating_active).state?1u:0u)|(id(thermia_dhw_active).state?2u:0u)|(id(thermia_cooling_active).state?4u:0u) : 0u;
       // OEM operating mode is controller-reported, not proof of compressor production.
-      const bool mode_known=page_fresh(::thermia_clean::migration_runtime::runtime().telemetry.w2r65_0864_ms,30000u) && ::thermia_clean::migration_runtime::runtime().telemetry.w2r65_0864_words[1u]!=0xFFFFu;
-      const uint16_t mode_word=mode_known?::thermia_clean::migration_runtime::runtime().telemetry.w2r65_0864_words[1u]:0u;
+      const auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      const bool common_xtr=engine.common_xtr_selected();
+      uint16_t mode_word=0xffffu;
+      const bool mode_known=common_xtr?
+        (engine.read_xtr_runtime_word(2149u,now,mode_word,30000u)&&mode_word!=0xffffu):
+        (page_fresh(::thermia_clean::migration_runtime::runtime().telemetry.w2r65_0864_ms,30000u)&&
+         (mode_word=::thermia_clean::migration_runtime::runtime().telemetry.w2r65_0864_words[1u])!=0xffffu);
+      if(!mode_known)mode_word=0u;
       const unsigned oem_modes=(mode_word&1u?1u:0u)|(mode_word&2u?2u:0u)|(mode_word&0x80u?4u:0u);
       // DEV085.1: direct 0015 bit 2 preferred after XTR history-34 corroboration; qualified OEM fallback.
       const bool odu_qualified=::thermia_clean::migration_runtime::runtime().telemetry.native_odu_comp_down_epoch==epoch &&
         page_fresh(::thermia_clean::migration_runtime::runtime().telemetry.w2r65_0820_ms,300000u) && ::thermia_clean::migration_runtime::runtime().telemetry.w2r65_0820_words[15u]!=0xFFFFu;
-      const bool oem_defrost_known=odu_qualified && uint32_t(now-::thermia_clean::migration_runtime::runtime().telemetry.w2r65_0820_ms)<=30000u;
+      uint16_t oem_defrost_word=0xffffu;
+      const bool oem_defrost_known=common_xtr?
+        (engine.read_xtr_runtime_word(2095u,now,oem_defrost_word,30000u)&&oem_defrost_word!=0xffffu):
+        (odu_qualified&&uint32_t(now-::thermia_clean::migration_runtime::runtime().telemetry.w2r65_0820_ms)<=30000u&&
+         (oem_defrost_word=::thermia_clean::migration_runtime::runtime().telemetry.w2r65_0820_words[15u])!=0xffffu);
       const bool direct_defrost_known=bus && (fresh&(1u<<15)) && id(dev081_defrost_direct).has_state() &&
         uint32_t(now-::thermia_clean::migration_runtime::runtime().telemetry.native_direct_odu_sample_ms[15])<=10000u;
       const bool defrost_known=direct_defrost_known || oem_defrost_known;
       const bool defrost=direct_defrost_known?id(dev081_defrost_direct).state:
-        (oem_defrost_known && (::thermia_clean::migration_runtime::runtime().telemetry.w2r65_0820_words[15u]&0x0004u));
+        (oem_defrost_known && (oem_defrost_word&0x0004u));
       const bool passive_profile=::thermia_clean::core_helpers::passive_alarm_profile(::thermia_clean::migration_runtime::runtime().alarms_and_optional.passive_alarm_identity);
       const bool passive_odu=passive_profile && ::thermia_clean::core_helpers::passive_alarm_fresh(::thermia_clean::migration_runtime::runtime().alarms_and_optional.passive_alarm_ms[2],now,bus_ms,::thermia_clean::migration_runtime::runtime().transport.thermia_last_s02_ms,300000u) && ::thermia_clean::migration_runtime::runtime().alarms_and_optional.passive_alarm_odu!=0xFFFFu;
       const bool compressor_alarm=passive_odu && (::thermia_clean::migration_runtime::runtime().alarms_and_optional.passive_alarm_odu&0x0400u);
@@ -2299,10 +2382,26 @@
       const char *state=fault?"Alarm":activity;
       // The labels remain compact; freshness and source disagreement are separate.
       const bool mode_diff=running && production_known && mode_known && direct_modes!=oem_modes;
-      char quality[240];
-      snprintf(quality,sizeof(quality),"Bus: %s | Compressor: %s | Direct production: %s | OEM mode: %s | Defrost: %s | Fault coverage: %s | Aux: unknown%s",
+      // Report actual source availability, not inferred heat delivery.
+      uint16_t configured_mode=0xffffu,hub_b=0xffffu,hub_c=0xffffu;
+      const bool configured_mode_known=common_xtr&&engine.read_xtr_display_config_word(1363u,now,configured_mode)&&configured_mode<=4u;
+      const bool hub_b_known=common_xtr&&engine.read_xtr_runtime_word(2013u,now,hub_b,60000u);
+      const bool hub_c_known=common_xtr&&engine.read_xtr_runtime_word(2014u,now,hub_c,60000u);
+      const auto aux=::thermia_clean::publication::aux_output_image(common_xtr,hub_b_known?hub_b:0xffffu,hub_c_known?hub_c:0xffffu);
+      bool aux_known=true,aux_on=false;
+      for(unsigned j=0;j<4u;++j){aux_known&=aux[j]>=0;aux_on|=aux[j]==1;}
+      const char* aux_status=aux_on?"relay ON":aux_known?"relays OFF":"unknown";
+      auto hydraulic_source=[&](uint16_t reg)->const char* {
+        uint16_t raw=0;
+        if(!common_xtr||!engine.read_xtr_runtime_word(reg,now,raw))return "unknown";
+        const int16_t v=int16_t(raw);
+        return v==-100?"OEM missing":v>=-80&&v<=160?"fresh":"invalid";
+      };
+      char quality[256];
+      snprintf(quality,sizeof(quality),"Bus: %s | Compressor: %s | Direct production: %s | OEM activity: %s | OEM mode: %s | Defrost: %s | Fault coverage: %s | Aux: %s | Return: %s | System supply: %s%s",
         bus?"live":"stale",compressor_known?"fresh":"unknown",production_known?"fresh":"unknown",mode_known?"fresh":"unknown",
-        defrost_known?"fresh":"unknown",(alarm_page && passive_odu)?"mapped sources":"partial / unknown",mode_diff?" | Mode discrepancy":"");
+        configured_mode_known?"fresh":"unknown",defrost_known?"fresh":"unknown",(alarm_page && passive_odu)?"mapped sources":"partial / unknown",
+        aux_status,common_xtr?"N/A (XT only)":hydraulic_source(2002u),common_xtr?"N/A (XT only)":hydraulic_source(2007u),mode_diff?" | Mode discrepancy":"");
       auto publish=[](auto *sensor,const char *value) {
         if (!sensor->has_state() || sensor->state!=value) sensor->publish_state(value);
       };
@@ -2403,7 +2502,7 @@
         id(e851_coverage_0), id(e851_energy_1_total), id(e851_energy_1_day), id(e851_coverage_1), id(e851_energy_2_total),
         id(e851_energy_2_day), id(e851_coverage_2), id(e851_energy_3_total), id(e851_energy_3_day), id(e851_coverage_3)
       };
-      thermia_clean::interval_23_then_0(bindings);
+      thermia_clean::interval_23_then_0(bindings,${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'});
       }
       {
         const auto& rt=::thermia_clean::migration_runtime::runtime();
@@ -2430,17 +2529,17 @@
       ::thermia_clean::migration_energy::disconnect();
       auto invalidate=[](auto *v){if(!v->has_state()||std::isfinite(v->state))v->publish_state(NAN);};
       invalidate(id(e856_power_sensor));
-      invalidate(id(e856_total_sensor));
-      invalidate(id(e856_day_sensor));
-      invalidate(id(e856_cov_sensor));
-      invalidate(id(e856_day_cov_sensor));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e856_total_sensor));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e856_day_sensor));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e856_cov_sensor));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e856_day_cov_sensor));
       invalidate(id(e856_cop_sensor));
-      invalidate(id(e856_cop_total_sensor));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e856_cop_total_sensor));
       invalidate(id(e856_cop_day_sensor));
-      invalidate(id(e856_paired_e_day_sensor));
-      invalidate(id(e856_paired_q_day_sensor));
-      invalidate(id(e856_paired_cov_day_sensor));
-      invalidate(id(e856_paired_cov_sensor));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e856_paired_e_day_sensor));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e856_paired_q_day_sensor));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e856_paired_cov_day_sensor));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e856_paired_cov_sensor));
       invalidate(id(e852_sat_abs));
       invalidate(id(e852_sat_gauge));
       invalidate(id(e852_approach_abs));
@@ -2452,27 +2551,27 @@
       invalidate(id(e852_carnot));
       invalidate(id(e852_current_index));
       invalidate(id(e852_gas_water));
-      invalidate(id(e851_ref_thermal));
-      invalidate(id(e851_ref_electric));
-      invalidate(id(e851_ref_cop));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e851_ref_thermal));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e851_ref_electric));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e851_ref_cop));
       invalidate(id(e851_lift));
       invalidate(id(e851_flow));
       invalidate(id(e851_heat));
-      invalidate(id(e851_energy_0_total));
-      invalidate(id(e851_energy_0_day));
-      invalidate(id(e851_coverage_0));
-      invalidate(id(e851_energy_1_total));
-      invalidate(id(e851_energy_1_day));
-      invalidate(id(e851_coverage_1));
-      invalidate(id(e851_energy_2_total));
-      invalidate(id(e851_energy_2_day));
-      invalidate(id(e851_coverage_2));
-      invalidate(id(e851_energy_3_total));
-      invalidate(id(e851_energy_3_day));
-      invalidate(id(e851_coverage_3));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e851_energy_0_total));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e851_energy_0_day));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e851_coverage_0));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e851_energy_1_total));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e851_energy_1_day));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e851_coverage_1));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e851_energy_2_total));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e851_energy_2_day));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e851_coverage_2));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e851_energy_3_total));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e851_energy_3_day));
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'})invalidate(id(e851_coverage_3));
       if(!id(e856_quality).has_state()||id(e856_quality).state!="Unknown / XTR energy identity not qualified")id(e856_quality).publish_state("Unknown / XTR energy identity not qualified");
       if(!id(e852_quality).has_state()||id(e852_quality).state!="Unknown / XTR energy identity not qualified")id(e852_quality).publish_state("Unknown / XTR energy identity not qualified");
-      if(!id(e851_quality).has_state()||id(e851_quality).state!="Unknown / XTR energy identity not qualified")id(e851_quality).publish_state("Unknown / XTR energy identity not qualified");
+      if(${'true' if show_xtr and (show_energy_advanced | string | lower) == 'true' else 'false'}&&(!id(e851_quality).has_state()||id(e851_quality).state!="Unknown / XTR energy identity not qualified"))id(e851_quality).publish_state("Unknown / XTR energy identity not qualified");
       // RC01 independent read-only observer; no bus or controller actions.
       const uint32_t now=millis();
       const uint32_t bus_ms=::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms;

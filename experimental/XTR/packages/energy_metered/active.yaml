@@ -36,632 +36,791 @@ sensor:
   - platform: template
     id: core17_meter_power
     name: "Energy | Measured Electrical Power"
-    disabled_by_default: true
+    internal: ${not ((show_energy_metered | string | lower) == 'true')}
+    disabled_by_default: ${not ((show_energy_metered | string | lower) == 'true')}
     unit_of_measurement: "W"
     device_class: power
     state_class: measurement
     accuracy_decimals: 0
-    update_interval: 5s
+    update_interval: ${"5s" if ((show_energy_metered | string | lower) == 'true') else "never"}
     lambda: |-
-      return ::thermia_clean::universal::energy().electric.at(millis());
+      const float value=::thermia_clean::universal::energy().electric.at(millis());
+      if(!std::isfinite(value)&&!id(core17_meter_power).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_power));
   - platform: template
     id: core17_meter_flow
     name: "Energy | Measured Flow"
-    disabled_by_default: true
+    internal: ${not ((show_energy_metered | string | lower) == 'true')}
+    disabled_by_default: ${not ((show_energy_metered | string | lower) == 'true')}
     unit_of_measurement: "L/min"
     state_class: measurement
     accuracy_decimals: 1
-    update_interval: 5s
+    update_interval: ${"5s" if ((show_energy_metered | string | lower) == 'true') else "never"}
     lambda: |-
-      return ::thermia_clean::universal::energy().flow.at(millis());
+      const float value=::thermia_clean::universal::energy().flow.at(millis());
+      if(!std::isfinite(value)&&!id(core17_meter_flow).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_flow));
   - platform: template
     id: core17_meter_e_total
     name: "Energy | Measured Electrical Energy Total"
-    disabled_by_default: true
+    internal: ${not ((show_energy_metered | string | lower) == 'true')}
+    disabled_by_default: ${not ((show_energy_metered | string | lower) == 'true')}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if ((show_energy_metered | string | lower) == 'true') else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::lifetime().value(0,0);
+      const float value=::thermia_clean::energy_periods::lifetime().value(0,0);
+      if(!std::isfinite(value)&&!id(core17_meter_e_total).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_e_total));
   - platform: template
     id: core17_meter_e_0
     name: "Energy | Measured Electrical Energy Today"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(0,0,0);
+      const float value=::thermia_clean::energy_periods::ledger().value(0,0,0);
+      if(!std::isfinite(value)&&!id(core17_meter_e_0).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_e_0));
   - platform: template
     id: core17_meter_cost_0
     name: "Energy | Measured Electrical Cost Today"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "EUR"
     device_class: monetary
     state_class: total
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(0,10,0);
+      const float value=::thermia_clean::energy_periods::ledger().value(0,10,0);
+      if(!std::isfinite(value)&&!id(core17_meter_cost_0).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_cost_0));
   - platform: template
     id: core17_meter_e_1
     name: "Energy | Measured Electrical Energy This Month"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(1,0,0);
+      const float value=::thermia_clean::energy_periods::ledger().value(1,0,0);
+      if(!std::isfinite(value)&&!id(core17_meter_e_1).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_e_1));
   - platform: template
     id: core17_meter_cost_1
     name: "Energy | Measured Electrical Cost This Month"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "EUR"
     device_class: monetary
     state_class: total
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(1,10,0);
+      const float value=::thermia_clean::energy_periods::ledger().value(1,10,0);
+      if(!std::isfinite(value)&&!id(core17_meter_cost_1).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_cost_1));
   - platform: template
     id: core17_meter_e_2
     name: "Energy | Measured Electrical Energy This Year"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(2,0,0);
+      const float value=::thermia_clean::energy_periods::ledger().value(2,0,0);
+      if(!std::isfinite(value)&&!id(core17_meter_e_2).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_e_2));
   - platform: template
     id: core17_meter_cost_2
     name: "Energy | Measured Electrical Cost This Year"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "EUR"
     device_class: monetary
     state_class: total
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(2,10,0);
+      const float value=::thermia_clean::energy_periods::ledger().value(2,10,0);
+      if(!std::isfinite(value)&&!id(core17_meter_cost_2).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_cost_2));
   - platform: template
     id: core17_meter_q_1
     name: "Energy | Measured Heating Thermal Energy Total"
-    disabled_by_default: true
+    internal: ${not ((show_energy_metered | string | lower) == 'true')}
+    disabled_by_default: ${not ((show_energy_metered | string | lower) == 'true')}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if ((show_energy_metered | string | lower) == 'true') else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::lifetime().value(1,1);
+      const float value=::thermia_clean::energy_periods::lifetime().value(1,1);
+      if(!std::isfinite(value)&&!id(core17_meter_q_1).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_q_1));
   - platform: template
     id: core17_meter_paired_e_1
     name: "Energy | Measured Heating Paired Electrical Energy Total"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::lifetime().value(1,0);
+      const float value=::thermia_clean::energy_periods::lifetime().value(1,0);
+      if(!std::isfinite(value)&&!id(core17_meter_paired_e_1).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_paired_e_1));
   - platform: template
     id: core17_meter_q_1_0
     name: "Energy | Measured Heating Thermal Energy Today"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(0,1,1);
+      const float value=::thermia_clean::energy_periods::ledger().value(0,1,1);
+      if(!std::isfinite(value)&&!id(core17_meter_q_1_0).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_q_1_0));
   - platform: template
     id: core17_meter_cov_1_0
     name: "Energy | Measured Heating Paired Coverage Today"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "h"
     device_class: duration
     state_class: total
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(0,1,2);
+      const float value=::thermia_clean::energy_periods::ledger().value(0,1,2);
+      if(!std::isfinite(value)&&!id(core17_meter_cov_1_0).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_cov_1_0));
   - platform: template
     id: core17_meter_ratio_1_0
     name: "Energy | Measured Heating COP Today"
-    disabled_by_default: true
+    internal: ${not ((show_energy_metered | string | lower) == 'true')}
+    disabled_by_default: ${not ((show_energy_metered | string | lower) == 'true')}
     state_class: measurement
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if ((show_energy_metered | string | lower) == 'true') else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(0,1,3);
+      const float value=::thermia_clean::energy_periods::ledger().value(0,1,3);
+      if(!std::isfinite(value)&&!id(core17_meter_ratio_1_0).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_ratio_1_0));
   - platform: template
     id: core17_meter_q_1_1
     name: "Energy | Measured Heating Thermal Energy This Month"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(1,1,1);
+      const float value=::thermia_clean::energy_periods::ledger().value(1,1,1);
+      if(!std::isfinite(value)&&!id(core17_meter_q_1_1).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_q_1_1));
   - platform: template
     id: core17_meter_cov_1_1
     name: "Energy | Measured Heating Paired Coverage This Month"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "h"
     device_class: duration
     state_class: total
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(1,1,2);
+      const float value=::thermia_clean::energy_periods::ledger().value(1,1,2);
+      if(!std::isfinite(value)&&!id(core17_meter_cov_1_1).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_cov_1_1));
   - platform: template
     id: core17_meter_ratio_1_1
     name: "Energy | Measured Heating COP This Month"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     state_class: measurement
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(1,1,3);
+      const float value=::thermia_clean::energy_periods::ledger().value(1,1,3);
+      if(!std::isfinite(value)&&!id(core17_meter_ratio_1_1).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_ratio_1_1));
   - platform: template
     id: core17_meter_q_1_2
     name: "Energy | Measured Heating Thermal Energy This Year"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(2,1,1);
+      const float value=::thermia_clean::energy_periods::ledger().value(2,1,1);
+      if(!std::isfinite(value)&&!id(core17_meter_q_1_2).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_q_1_2));
   - platform: template
     id: core17_meter_cov_1_2
     name: "Energy | Measured Heating Paired Coverage This Year"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "h"
     device_class: duration
     state_class: total
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(2,1,2);
+      const float value=::thermia_clean::energy_periods::ledger().value(2,1,2);
+      if(!std::isfinite(value)&&!id(core17_meter_cov_1_2).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_cov_1_2));
   - platform: template
     id: core17_meter_ratio_1_2
     name: "Energy | Measured Heating COP This Year"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     state_class: measurement
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(2,1,3);
+      const float value=::thermia_clean::energy_periods::ledger().value(2,1,3);
+      if(!std::isfinite(value)&&!id(core17_meter_ratio_1_2).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_ratio_1_2));
   - platform: template
     id: core17_meter_ratio_1_total
     name: "Energy | Measured Heating COP Total"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     state_class: measurement
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ([&](){const float w=::thermia_clean::energy_periods::lifetime().value(1,0),q=::thermia_clean::energy_periods::lifetime().value(1,1);return w>0&&std::isfinite(q)?q/w:NAN;}());
+      const float value=([&](){const float w=::thermia_clean::energy_periods::lifetime().value(1,0),q=::thermia_clean::energy_periods::lifetime().value(1,1);return w>0&&std::isfinite(q)?q/w:NAN;}());
+      if(!std::isfinite(value)&&!id(core17_meter_ratio_1_total).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_ratio_1_total));
   - platform: template
     id: core17_meter_q_2
     name: "Energy | Measured Hot Water Thermal Energy Total"
-    disabled_by_default: true
+    internal: ${not ((show_energy_metered | string | lower) == 'true')}
+    disabled_by_default: ${not ((show_energy_metered | string | lower) == 'true')}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if ((show_energy_metered | string | lower) == 'true') else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::lifetime().value(2,1);
+      const float value=::thermia_clean::energy_periods::lifetime().value(2,1);
+      if(!std::isfinite(value)&&!id(core17_meter_q_2).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_q_2));
   - platform: template
     id: core17_meter_paired_e_2
     name: "Energy | Measured Hot Water Paired Electrical Energy Total"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::lifetime().value(2,0);
+      const float value=::thermia_clean::energy_periods::lifetime().value(2,0);
+      if(!std::isfinite(value)&&!id(core17_meter_paired_e_2).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_paired_e_2));
   - platform: template
     id: core17_meter_q_2_0
     name: "Energy | Measured Hot Water Thermal Energy Today"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(0,2,1);
+      const float value=::thermia_clean::energy_periods::ledger().value(0,2,1);
+      if(!std::isfinite(value)&&!id(core17_meter_q_2_0).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_q_2_0));
   - platform: template
     id: core17_meter_cov_2_0
     name: "Energy | Measured Hot Water Paired Coverage Today"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "h"
     device_class: duration
     state_class: total
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(0,2,2);
+      const float value=::thermia_clean::energy_periods::ledger().value(0,2,2);
+      if(!std::isfinite(value)&&!id(core17_meter_cov_2_0).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_cov_2_0));
   - platform: template
     id: core17_meter_ratio_2_0
     name: "Energy | Measured Hot Water COP Today"
-    disabled_by_default: true
+    internal: ${not ((show_energy_metered | string | lower) == 'true')}
+    disabled_by_default: ${not ((show_energy_metered | string | lower) == 'true')}
     state_class: measurement
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if ((show_energy_metered | string | lower) == 'true') else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(0,2,3);
+      const float value=::thermia_clean::energy_periods::ledger().value(0,2,3);
+      if(!std::isfinite(value)&&!id(core17_meter_ratio_2_0).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_ratio_2_0));
   - platform: template
     id: core17_meter_q_2_1
     name: "Energy | Measured Hot Water Thermal Energy This Month"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(1,2,1);
+      const float value=::thermia_clean::energy_periods::ledger().value(1,2,1);
+      if(!std::isfinite(value)&&!id(core17_meter_q_2_1).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_q_2_1));
   - platform: template
     id: core17_meter_cov_2_1
     name: "Energy | Measured Hot Water Paired Coverage This Month"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "h"
     device_class: duration
     state_class: total
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(1,2,2);
+      const float value=::thermia_clean::energy_periods::ledger().value(1,2,2);
+      if(!std::isfinite(value)&&!id(core17_meter_cov_2_1).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_cov_2_1));
   - platform: template
     id: core17_meter_ratio_2_1
     name: "Energy | Measured Hot Water COP This Month"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     state_class: measurement
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(1,2,3);
+      const float value=::thermia_clean::energy_periods::ledger().value(1,2,3);
+      if(!std::isfinite(value)&&!id(core17_meter_ratio_2_1).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_ratio_2_1));
   - platform: template
     id: core17_meter_q_2_2
     name: "Energy | Measured Hot Water Thermal Energy This Year"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(2,2,1);
+      const float value=::thermia_clean::energy_periods::ledger().value(2,2,1);
+      if(!std::isfinite(value)&&!id(core17_meter_q_2_2).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_q_2_2));
   - platform: template
     id: core17_meter_cov_2_2
     name: "Energy | Measured Hot Water Paired Coverage This Year"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "h"
     device_class: duration
     state_class: total
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(2,2,2);
+      const float value=::thermia_clean::energy_periods::ledger().value(2,2,2);
+      if(!std::isfinite(value)&&!id(core17_meter_cov_2_2).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_cov_2_2));
   - platform: template
     id: core17_meter_ratio_2_2
     name: "Energy | Measured Hot Water COP This Year"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     state_class: measurement
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(2,2,3);
+      const float value=::thermia_clean::energy_periods::ledger().value(2,2,3);
+      if(!std::isfinite(value)&&!id(core17_meter_ratio_2_2).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_ratio_2_2));
   - platform: template
     id: core17_meter_ratio_2_total
     name: "Energy | Measured Hot Water COP Total"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     state_class: measurement
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ([&](){const float w=::thermia_clean::energy_periods::lifetime().value(2,0),q=::thermia_clean::energy_periods::lifetime().value(2,1);return w>0&&std::isfinite(q)?q/w:NAN;}());
+      const float value=([&](){const float w=::thermia_clean::energy_periods::lifetime().value(2,0),q=::thermia_clean::energy_periods::lifetime().value(2,1);return w>0&&std::isfinite(q)?q/w:NAN;}());
+      if(!std::isfinite(value)&&!id(core17_meter_ratio_2_total).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_ratio_2_total));
   - platform: template
     id: core17_meter_q_3
     name: "Energy | Measured Cooling Extracted Thermal Energy Total"
-    disabled_by_default: true
+    internal: ${not ((show_energy_metered | string | lower) == 'true')}
+    disabled_by_default: ${not ((show_energy_metered | string | lower) == 'true')}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if ((show_energy_metered | string | lower) == 'true') else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::lifetime().value(3,1);
+      const float value=::thermia_clean::energy_periods::lifetime().value(3,1);
+      if(!std::isfinite(value)&&!id(core17_meter_q_3).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_q_3));
   - platform: template
     id: core17_meter_paired_e_3
     name: "Energy | Measured Cooling Extracted Paired Electrical Energy Total"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::lifetime().value(3,0);
+      const float value=::thermia_clean::energy_periods::lifetime().value(3,0);
+      if(!std::isfinite(value)&&!id(core17_meter_paired_e_3).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_paired_e_3));
   - platform: template
     id: core17_meter_q_3_0
     name: "Energy | Measured Cooling Extracted Thermal Energy Today"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(0,3,1);
+      const float value=::thermia_clean::energy_periods::ledger().value(0,3,1);
+      if(!std::isfinite(value)&&!id(core17_meter_q_3_0).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_q_3_0));
   - platform: template
     id: core17_meter_cov_3_0
     name: "Energy | Measured Cooling Extracted Paired Coverage Today"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "h"
     device_class: duration
     state_class: total
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(0,3,2);
+      const float value=::thermia_clean::energy_periods::ledger().value(0,3,2);
+      if(!std::isfinite(value)&&!id(core17_meter_cov_3_0).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_cov_3_0));
   - platform: template
     id: core17_meter_ratio_3_0
     name: "Energy | Measured Cooling Extracted EER Today"
-    disabled_by_default: true
+    internal: ${not ((show_energy_metered | string | lower) == 'true')}
+    disabled_by_default: ${not ((show_energy_metered | string | lower) == 'true')}
     state_class: measurement
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if ((show_energy_metered | string | lower) == 'true') else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(0,3,3);
+      const float value=::thermia_clean::energy_periods::ledger().value(0,3,3);
+      if(!std::isfinite(value)&&!id(core17_meter_ratio_3_0).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_ratio_3_0));
   - platform: template
     id: core17_meter_q_3_1
     name: "Energy | Measured Cooling Extracted Thermal Energy This Month"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(1,3,1);
+      const float value=::thermia_clean::energy_periods::ledger().value(1,3,1);
+      if(!std::isfinite(value)&&!id(core17_meter_q_3_1).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_q_3_1));
   - platform: template
     id: core17_meter_cov_3_1
     name: "Energy | Measured Cooling Extracted Paired Coverage This Month"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "h"
     device_class: duration
     state_class: total
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(1,3,2);
+      const float value=::thermia_clean::energy_periods::ledger().value(1,3,2);
+      if(!std::isfinite(value)&&!id(core17_meter_cov_3_1).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_cov_3_1));
   - platform: template
     id: core17_meter_ratio_3_1
     name: "Energy | Measured Cooling Extracted EER This Month"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     state_class: measurement
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(1,3,3);
+      const float value=::thermia_clean::energy_periods::ledger().value(1,3,3);
+      if(!std::isfinite(value)&&!id(core17_meter_ratio_3_1).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_ratio_3_1));
   - platform: template
     id: core17_meter_q_3_2
     name: "Energy | Measured Cooling Extracted Thermal Energy This Year"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(2,3,1);
+      const float value=::thermia_clean::energy_periods::ledger().value(2,3,1);
+      if(!std::isfinite(value)&&!id(core17_meter_q_3_2).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_q_3_2));
   - platform: template
     id: core17_meter_cov_3_2
     name: "Energy | Measured Cooling Extracted Paired Coverage This Year"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "h"
     device_class: duration
     state_class: total
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(2,3,2);
+      const float value=::thermia_clean::energy_periods::ledger().value(2,3,2);
+      if(!std::isfinite(value)&&!id(core17_meter_cov_3_2).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_cov_3_2));
   - platform: template
     id: core17_meter_ratio_3_2
     name: "Energy | Measured Cooling Extracted EER This Year"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     state_class: measurement
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(2,3,3);
+      const float value=::thermia_clean::energy_periods::ledger().value(2,3,3);
+      if(!std::isfinite(value)&&!id(core17_meter_ratio_3_2).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_ratio_3_2));
   - platform: template
     id: core17_meter_ratio_3_total
     name: "Energy | Measured Cooling Extracted EER Total"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     state_class: measurement
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ([&](){const float w=::thermia_clean::energy_periods::lifetime().value(3,0),q=::thermia_clean::energy_periods::lifetime().value(3,1);return w>0&&std::isfinite(q)?q/w:NAN;}());
+      const float value=([&](){const float w=::thermia_clean::energy_periods::lifetime().value(3,0),q=::thermia_clean::energy_periods::lifetime().value(3,1);return w>0&&std::isfinite(q)?q/w:NAN;}());
+      if(!std::isfinite(value)&&!id(core17_meter_ratio_3_total).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_ratio_3_total));
   - platform: template
     id: core17_meter_q_4
     name: "Energy | Measured Defrost Extracted Thermal Energy Total"
-    disabled_by_default: true
+    internal: ${not ((show_energy_metered | string | lower) == 'true')}
+    disabled_by_default: ${not ((show_energy_metered | string | lower) == 'true')}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if ((show_energy_metered | string | lower) == 'true') else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::lifetime().value(4,1);
+      const float value=::thermia_clean::energy_periods::lifetime().value(4,1);
+      if(!std::isfinite(value)&&!id(core17_meter_q_4).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_q_4));
   - platform: template
     id: core17_meter_paired_e_4
     name: "Energy | Measured Defrost Extracted Paired Electrical Energy Total"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::lifetime().value(4,0);
+      const float value=::thermia_clean::energy_periods::lifetime().value(4,0);
+      if(!std::isfinite(value)&&!id(core17_meter_paired_e_4).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_paired_e_4));
   - platform: template
     id: core17_meter_q_4_0
     name: "Energy | Measured Defrost Extracted Thermal Energy Today"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(0,4,1);
+      const float value=::thermia_clean::energy_periods::ledger().value(0,4,1);
+      if(!std::isfinite(value)&&!id(core17_meter_q_4_0).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_q_4_0));
   - platform: template
     id: core17_meter_cov_4_0
     name: "Energy | Measured Defrost Extracted Paired Coverage Today"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "h"
     device_class: duration
     state_class: total
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(0,4,2);
+      const float value=::thermia_clean::energy_periods::ledger().value(0,4,2);
+      if(!std::isfinite(value)&&!id(core17_meter_cov_4_0).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_cov_4_0));
   - platform: template
     id: core17_meter_q_4_1
     name: "Energy | Measured Defrost Extracted Thermal Energy This Month"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(1,4,1);
+      const float value=::thermia_clean::energy_periods::ledger().value(1,4,1);
+      if(!std::isfinite(value)&&!id(core17_meter_q_4_1).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_q_4_1));
   - platform: template
     id: core17_meter_cov_4_1
     name: "Energy | Measured Defrost Extracted Paired Coverage This Month"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "h"
     device_class: duration
     state_class: total
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(1,4,2);
+      const float value=::thermia_clean::energy_periods::ledger().value(1,4,2);
+      if(!std::isfinite(value)&&!id(core17_meter_cov_4_1).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_cov_4_1));
   - platform: template
     id: core17_meter_q_4_2
     name: "Energy | Measured Defrost Extracted Thermal Energy This Year"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "kWh"
     device_class: energy
     state_class: total
     accuracy_decimals: 3
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(2,4,1);
+      const float value=::thermia_clean::energy_periods::ledger().value(2,4,1);
+      if(!std::isfinite(value)&&!id(core17_meter_q_4_2).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_q_4_2));
   - platform: template
     id: core17_meter_cov_4_2
     name: "Energy | Measured Defrost Extracted Paired Coverage This Year"
-    disabled_by_default: true
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    disabled_by_default: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
     unit_of_measurement: "h"
     device_class: duration
     state_class: total
     accuracy_decimals: 2
-    update_interval: 30s
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::energy_periods::ledger().value(2,4,2);
+      const float value=::thermia_clean::energy_periods::ledger().value(2,4,2);
+      if(!std::isfinite(value)&&!id(core17_meter_cov_4_2).has_state())return {};
+      return ::thermia_clean::publication::number_if_changed(value,*id(core17_meter_cov_4_2));
 text_sensor:
   - platform: template
     id: core17_meter_map_1_0
     name: "Energy | Measured Heating Performance Map Outdoor"
-    internal: ${not show_energy_advanced}
-    update_interval: ${"30s" if show_energy_advanced else "never"}
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::universal::energy().paired.maps.json(1,0);
+      return ::thermia_clean::publication::text_if_changed(::thermia_clean::universal::energy().paired.maps.json(1,0),*id(core17_meter_map_1_0));
   - platform: template
     id: core17_meter_map_1_1
     name: "Energy | Measured Heating Performance Map Condenser Outlet"
-    internal: ${not show_energy_advanced}
-    update_interval: ${"30s" if show_energy_advanced else "never"}
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::universal::energy().paired.maps.json(1,1);
+      return ::thermia_clean::publication::text_if_changed(::thermia_clean::universal::energy().paired.maps.json(1,1),*id(core17_meter_map_1_1));
   - platform: template
     id: core17_meter_map_1_2
     name: "Energy | Measured Heating Performance Map Frequency"
-    internal: ${not show_energy_advanced}
-    update_interval: ${"30s" if show_energy_advanced else "never"}
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::universal::energy().paired.maps.json(1,2);
+      return ::thermia_clean::publication::text_if_changed(::thermia_clean::universal::energy().paired.maps.json(1,2),*id(core17_meter_map_1_2));
   - platform: template
     id: core17_meter_map_1_3
     name: "Energy | Measured Heating Performance Map System Supply"
-    internal: ${not show_energy_advanced}
-    update_interval: ${"30s" if show_energy_advanced else "never"}
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::universal::energy().paired.maps.json(1,3);
+      return ::thermia_clean::publication::text_if_changed(::thermia_clean::universal::energy().paired.maps.json(1,3),*id(core17_meter_map_1_3));
   - platform: template
     id: core17_meter_map_2_0
     name: "Energy | Measured Hot Water Performance Map Outdoor"
-    internal: ${not show_energy_advanced}
-    update_interval: ${"30s" if show_energy_advanced else "never"}
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::universal::energy().paired.maps.json(2,0);
+      return ::thermia_clean::publication::text_if_changed(::thermia_clean::universal::energy().paired.maps.json(2,0),*id(core17_meter_map_2_0));
   - platform: template
     id: core17_meter_map_2_1
     name: "Energy | Measured Hot Water Performance Map Condenser Outlet"
-    internal: ${not show_energy_advanced}
-    update_interval: ${"30s" if show_energy_advanced else "never"}
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::universal::energy().paired.maps.json(2,1);
+      return ::thermia_clean::publication::text_if_changed(::thermia_clean::universal::energy().paired.maps.json(2,1),*id(core17_meter_map_2_1));
   - platform: template
     id: core17_meter_map_2_2
     name: "Energy | Measured Hot Water Performance Map Frequency"
-    internal: ${not show_energy_advanced}
-    update_interval: ${"30s" if show_energy_advanced else "never"}
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::universal::energy().paired.maps.json(2,2);
+      return ::thermia_clean::publication::text_if_changed(::thermia_clean::universal::energy().paired.maps.json(2,2),*id(core17_meter_map_2_2));
   - platform: template
     id: core17_meter_map_3_0
     name: "Energy | Measured Cooling Performance Map Outdoor"
-    internal: ${not show_energy_advanced}
-    update_interval: ${"30s" if show_energy_advanced else "never"}
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::universal::energy().paired.maps.json(3,0);
+      return ::thermia_clean::publication::text_if_changed(::thermia_clean::universal::energy().paired.maps.json(3,0),*id(core17_meter_map_3_0));
   - platform: template
     id: core17_meter_map_3_1
     name: "Energy | Measured Cooling Performance Map Condenser Outlet"
-    internal: ${not show_energy_advanced}
-    update_interval: ${"30s" if show_energy_advanced else "never"}
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::universal::energy().paired.maps.json(3,1);
+      return ::thermia_clean::publication::text_if_changed(::thermia_clean::universal::energy().paired.maps.json(3,1),*id(core17_meter_map_3_1));
   - platform: template
     id: core17_meter_map_3_2
     name: "Energy | Measured Cooling Performance Map Frequency"
-    internal: ${not show_energy_advanced}
-    update_interval: ${"30s" if show_energy_advanced else "never"}
+    internal: ${not (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true'))}
+    update_interval: ${"30s" if (((show_energy_metered | string | lower) == 'true') and ((show_energy_advanced | string | lower) == 'true')) else "never"}
     lambda: |-
-      return ::thermia_clean::universal::energy().paired.maps.json(3,2);
+      return ::thermia_clean::publication::text_if_changed(::thermia_clean::universal::energy().paired.maps.json(3,2),*id(core17_meter_map_3_2));
 
 # Alternative XTR calibration is installation-specific; zero leaves that lane unset.
 number:

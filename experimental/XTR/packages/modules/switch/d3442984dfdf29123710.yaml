@@ -114,7 +114,7 @@
       id(svc55_freeze).publish_state(false);
 - platform: template
   id: svc28_refresh_enable
-  internal: ${cm930_hide_legacy_controls}
+  internal: ${(heatpump_model in ['xtr', 'all']) or ((cm930_hide_legacy_controls | string | lower) == 'true')}
   name: "Configuration | Enable Extended Automatic Parameter Refresh"
   entity_category: config
   icon: mdi:database-sync
@@ -149,6 +149,13 @@
       ESP_LOGW("service_clock", "[Service-dev009] AUTO_CLOCK_SYNC_ENABLED next=after native read; 24h cooldown; single S92 owner");
   turn_off_action:
   - lambda: |-
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.common_xtr_selected()){
+        auto& p=engine.policy();auto& c=::thermia_clean::migration_runtime::runtime().clock;
+        if(c.svcclk_daily_pending&&p.command_receipt_current(p.clock_receipt)&&p.clock_receipt.began==c.svcclk_daily_started_ms&&p.user.key==6u&&p.user_pending()&&!p.user.pulls)
+          p.user_fail("automatic clock sync disabled before delivery");
+        id(service_clock_auto_sync_status)->publish_state("DISABLED / no new automatic clock write; delivered data may complete");return;
+      }
       if(::thermia_clean::migration_runtime::runtime().clock.svcclk_daily_pending && (::thermia_clean::migration_runtime::runtime().clock.svcclk_state==1u || ::thermia_clean::migration_runtime::runtime().clock.svcclk_state==2u || ::thermia_clean::migration_runtime::runtime().clock.svcclk_state==7u)) {
         ::thermia_clean::migration_runtime::runtime().clock.svcclk_state=5u; // revoke unsent clock data; existing read lease expires normally
         id(service_clock_sync_status)->publish_state("COMPLETE / INCONCLUSIVE / automatic clock write cancelled before data TX");

@@ -52,6 +52,8 @@ interval:
   - lambda: |-
       namespace ai = ::thermia_clean::ai_telemetry;
       using D=::thermia_clean::universal::DirectPassive;
+      // Defensive effective-config check even if a wrapper includes this package.
+      if(!${'true' if (thermal_ai_enabled | string | lower) == 'true' else 'false'})return;
       constexpr bool v11=${'true' if thermal_ai_contract_version == '1.1.0' else 'false'};
       const uint64_t full_now=v11?::esphome::millis_64():uint64_t(millis());
       const uint32_t now=uint32_t(full_now);
@@ -93,49 +95,51 @@ interval:
       };
       static uint32_t ai_tick=0;
       const uint32_t tick=ai_tick++;
-      id(thermia_ai_drive)->publish_state(clock.snapshot("drive",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
+      // Reuse one bounded buffer for this synchronous export; no temporary JSON string.
+      char ai_json[256];
+      id(thermia_ai_drive)->publish_state(clock.snapshot_into(ai_json,"drive",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
         direct(D::frequency,10000u,0.0f,199.0f),
         direct(D::current_raw,10000u,0.0f,99.9f,0.1f),
         direct(D::fan,10000u,0.0f,4999.0f),
         direct(D::valve,10000u,0.0f,9999.0f),
         direct(D::high_pressure,10000u,0.0f,99.9f)
       }));
-      id(thermia_ai_water)->publish_state(clock.snapshot("water",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
+      id(thermia_ai_water)->publish_state(clock.snapshot_into(ai_json,"water",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
         direct(D::condenser_in,10000u,-49.9f,149.9f),
         direct(D::condenser_out,10000u,-49.9f,149.9f),
         direct(D::odu_target,10000u,-49.9f,149.9f),
         word(hydraulic,2u,30000u,-80.0f,160.0f,true),
         word(hydraulic,7u,30000u,-80.0f,160.0f,true)
       }));
-      id(thermia_ai_refrigerant)->publish_state(clock.snapshot("refrigerant",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
+      id(thermia_ai_refrigerant)->publish_state(clock.snapshot_into(ai_json,"refrigerant",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
         direct(D::refrigerant1,10000u,-79.9f,199.9f),
         direct(D::discharge,10000u,-79.9f,249.9f),
         direct(D::refrigerant2,10000u,-79.9f,199.9f),
         direct(D::ambient,10000u,-79.9f,99.9f),
         direct(D::compressor_temp,10000u,-79.9f,199.9f)
       }));
-      id(thermia_ai_building)->publish_state(clock.snapshot("building",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
+      id(thermia_ai_building)->publish_state(clock.snapshot_into(ai_json,"building",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
         direct(D::supply,30000u,-49.0f,149.0f),
         direct(D::outdoor,30000u,-49.0f,69.0f),
         direct(D::room,30000u,-19.9f,59.9f),
         direct(D::dhw_top,30000u,1.0f,99.0f),
         direct(D::dhw_mid,30000u,1.0f,99.0f)
       }));
-      id(thermia_ai_context)->publish_state(clock.snapshot("context",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
+      id(thermia_ai_context)->publish_state(clock.snapshot_into(ai_json,"context",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
         direct(D::odu_flags,10000u,0.0f,65534.0f),
         direct(D::odu_state,10000u,0.0f,65534.0f),
         observation(24u,m.cycle_request,10000u,0.0f,1.0f,1.0f,true),
         observation(25u,m.run_enable,10000u,0.0f,1.0f,1.0f,true),
         observation(26u,m.pump_a80f,10000u,0.0f,100.0f,1.0f,true)
       }));
-      id(thermia_ai_controller)->publish_state(clock.snapshot("controller",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
+      id(thermia_ai_controller)->publish_state(clock.snapshot_into(ai_json,"controller",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
         word(mode,1u,30000u,0.0f,65534.0f,false),
         word(outdoor,15u,30000u,0.0f,65534.0f,false),
         word(hydraulic,16u,30000u,0.0f,100.0f,false),
         clock.qualify(unsigned(D::odu_flags),m.direct.samples[D::odu_flags].stamp,10000u,ai::sample(bus,model,m.direct.samples[D::odu_flags].valid,1.0f,m.direct.samples[D::odu_flags].stamp,now,10000u,0.0f,1.0f),true)
       }));
       if(tick%2u==0u){
-        id(thermia_ai_alarms)->publish_state(clock.snapshot("alarms",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
+        id(thermia_ai_alarms)->publish_state(clock.snapshot_into(ai_json,"alarms",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
           word(alarm,0u,300000u,0.0f,65534.0f,false),
           word(alarm,1u,300000u,0.0f,65534.0f,false),
           word(alarm,2u,300000u,0.0f,65534.0f,false),
@@ -143,7 +147,7 @@ interval:
         }));
       }
       if(tick%3u==0u){
-        id(thermia_ai_counters)->publish_state(clock.snapshot("counters",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
+        id(thermia_ai_counters)->publish_state(clock.snapshot_into(ai_json,"counters",ai::boot_id(),ai::next_sequence(),full_now,0u,model,{
           word(counters,0u,90000u,0.0f,65534.0f,false),
           word(counters,2u,90000u,0.0f,65534.0f,false),
           word(counters,6u,90000u,0.0f,65534.0f,false),

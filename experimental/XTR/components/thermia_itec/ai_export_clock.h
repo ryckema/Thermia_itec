@@ -10,8 +10,11 @@ template<size_t N> struct ExportClock<false,N> {
   void observe(size_t,uint32_t) {}
   bool fresh(size_t,uint32_t,uint32_t) {return true;}
   Sample qualify(size_t,uint32_t,uint32_t,Sample x,bool=false) {return x;}
-  std::string snapshot(const char* g,uint64_t b,uint64_t s,uint64_t t,uint32_t sid,bool,std::initializer_list<Sample> v) {
-    return render(g,b,s,uint32_t(t),sid,v);
+  const char* snapshot_into(char (&out)[256],const char* g,uint64_t b,uint64_t s,uint64_t t,uint32_t sid,bool,std::initializer_list<Sample> v) {
+    return render_into(out,g,b,s,uint32_t(t),sid,v);
+  }
+  std::string snapshot(const char* g,uint64_t b,uint64_t s,uint64_t t,uint32_t sid,bool model,std::initializer_list<Sample> v) {
+    char out[256];return snapshot_into(out,g,b,s,t,sid,model,v);
   }
 };
 template<size_t N> struct ExportClock<true,N> {
@@ -34,8 +37,11 @@ template<size_t N> struct ExportClock<true,N> {
     if(discrete && std::trunc(x.value)!=x.value)return {NAN,0,invalid_value};
     return {x.value,age,ok};
   }
+  const char* snapshot_into(char (&out)[256],const char* g,uint64_t b,uint64_t s,uint64_t t,uint32_t sid,bool model,std::initializer_list<Sample> v) {
+    return render_v11_into(out,g,b,s,t,sid,model,v);
+  }
   std::string snapshot(const char* g,uint64_t b,uint64_t s,uint64_t t,uint32_t sid,bool model,std::initializer_list<Sample> v) {
-    return render_v11(g,b,s,t,sid,model,v);
+    char out[256];return snapshot_into(out,g,b,s,t,sid,model,v);
   }
 };
 } // namespace

@@ -1,0 +1,7 @@
+# Local device YAML supplies its own !secret substitutions.
+# Missing owner keys fail compilation only when the existing provider is enabled.
+substitutions:
+  thermia_native_dcm_key_0: "THERMIA_NATIVE_DCM_KEY_0_REQUIRED"
+  thermia_native_dcm_key_1: "THERMIA_NATIVE_DCM_KEY_1_REQUIRED"
+  thermia_native_dcm_key_2: "THERMIA_NATIVE_DCM_KEY_2_REQUIRED"
+  thermia_native_dcm_key_3: "THERMIA_NATIVE_DCM_KEY_3_REQUIRED"

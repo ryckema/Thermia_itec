@@ -7,8 +7,8 @@ substitutions:
   show_xtr: false
   show_atec: false
   # Explicit non-XTR Read Only provider qualification; default disabled.
-  cm930_private_approval_enabled: 'true'
-  cm930_private_approval_body: !include ../../shared/native/xtr_public_cold_body.yaml
+  cm930_private_approval_enabled: "${'true' if (thermia_non_xtr_provider_experiment | string | lower) == 'true' else 'false'}"
+  cm930_private_approval_body: !include ../../shared/native/xtr_approval_body.yaml
   cm930_hide_legacy_controls: 'false'
   cm930_view_hide_atec: ${not show_atec}
   cm930_view_hide_itec: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
@@ -43,7 +43,7 @@ logger: !include ../../modules/logger/640f2d82957cc17058f8.yaml
 time: !include ../../modules/time/bef2ddb154709f8d7aa2.yaml
 switch: !include ../../modules/switch/15e4468f7cf6de49ae59.yaml
 globals: !include ../../modules/globals/84d6b3378ae22dce3707.yaml
-uart: !include {file: ../../modules/uart/89ae0a39a6bacaff69cd.yaml, vars: {thermia_uart_scoped_atec_write: '0', thermia_uart_scoped_command_guard: "return; // Read-only build: load only, never stage a semantic edit.\n    ", thermia_uart_scoped_edit_guard: "if(action!=0u)return; // Read-only build: load only, never stage a semantic edit.\n    "}}
+uart: !include {file: ../../modules/uart/89ae0a39a6bacaff69cd.yaml, vars: {thermia_uart_scoped_atec_write: 'false', thermia_uart_scoped_command_guard: "return; // Read-only build: load only, never stage a semantic edit.\n    ", thermia_uart_scoped_edit_guard: "if(action!=0u)return; // Read-only build: load only, never stage a semantic edit.\n    "}}
 sensor: !include ../../modules/sensor/75374d34eb22c9c0bfab.yaml
 binary_sensor: !include ../../modules/binary_sensor/a4798aae29d9c288fd2b.yaml
 text_sensor: !include ../../modules/text_sensor/1518cfe2f9db2a72f077.yaml

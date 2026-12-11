@@ -231,12 +231,25 @@
   on_press:
   - lambda: |-
       if((${'true' if firmware_profile in ['write_user', 'service'] else 'false'}&&::thermia_clean::native_engine::native_engine_instance().common_xtr_selected())){
-        if(::thermia_clean::migration_runtime::runtime().clock.svcclk_daily_pending)return;
-        if(!::thermia_clean::native_engine::native_engine_instance().routine_user_enabled(millis())||!::thermia_clean::migration_runtime::runtime().clock.service_ha_time_synced||!::thermia_clean::migration_runtime::runtime().universal.cm930u_command_action){id(service_clock_sync_status)->publish_state("DENIED / Enable Write User and valid HA time required");return;}
-        const auto ha=id(service_ha_time).now();
-        if(!ha.is_valid()||ha.year<2000||ha.year>2099||ha.day_of_week<1||ha.day_of_week>7)return;
-        ::thermia_clean::migration_runtime::runtime().universal.cm930u_command_action(6u,{{uint16_t(ha.second),uint16_t(ha.minute),uint16_t(ha.hour),uint16_t(ha.day_of_month),uint16_t(ha.month),uint16_t(ha.year-2000),uint16_t((ha.day_of_week+5u)%7u)}},{});
-        id(service_clock_sync_status)->publish_state(::thermia_clean::native_engine::native_engine_instance().policy().user_status(millis()));return;
+        auto& engine=::thermia_clean::native_engine::native_engine_instance();auto& rt=::thermia_clean::migration_runtime::runtime();auto& p=engine.policy();
+        const uint32_t now=millis();const auto ha=id(service_ha_time).now();
+        if(rt.clock.svcclk_daily_pending||p.user_pending()){id(service_clock_sync_status)->publish_state("BUSY / controller transaction pending");return;}
+        if(!engine.routine_user_enabled(now)||!rt.clock.service_ha_time_synced||!rt.universal.cm930u_command_action||
+           !ha.is_valid()||ha.year<2000||ha.year>2099||ha.day_of_week<1||ha.day_of_week>7){id(service_clock_sync_status)->publish_state("DENIED / Enable Write User and valid HA time required");return;}
+        const std::array<uint16_t,7> local={{uint16_t(ha.second),uint16_t(ha.minute),uint16_t(ha.hour),uint16_t(ha.day_of_month),uint16_t(ha.month),uint16_t(ha.year-2000),uint16_t((ha.day_of_week+5u)%7u)}};
+        int64_t rtc=0;const int64_t civil=p.rtc_seconds(local);
+        if(civil<0)return;
+        if(!engine.xtr_clock_seconds(now,rtc)){
+          const bool ok=engine.xtr_maintenance_request(now,1u,true);
+          id(service_clock_sync_status)->publish_state(ok?"CLOCK READ PENDING / then check and sync if needed":"WAIT / current clock receipt or idle lane required");return;
+        }
+        if(llabs(civil-rtc)<=60LL){id(service_clock_sync_status)->publish_state("ALREADY SYNCED / difference <=60 s / NO TX");return;}
+        const time_t epoch=ha.timestamp;struct tm utc_fields{};
+        if(gmtime_r(&epoch,&utc_fields)==nullptr||utc_fields.tm_year<100||utc_fields.tm_year>199||utc_fields.tm_sec<0||utc_fields.tm_sec>59||utc_fields.tm_min<0||utc_fields.tm_min>59||utc_fields.tm_hour<0||utc_fields.tm_hour>23||utc_fields.tm_mday<1||utc_fields.tm_mday>31||utc_fields.tm_mon<0||utc_fields.tm_mon>11||utc_fields.tm_wday<0||utc_fields.tm_wday>6)return;
+        const std::array<uint16_t,7> payload={{uint16_t(utc_fields.tm_sec),uint16_t(utc_fields.tm_min),uint16_t(utc_fields.tm_hour),uint16_t(utc_fields.tm_mday),uint16_t(utc_fields.tm_mon+1),uint16_t(utc_fields.tm_year-100),uint16_t((utc_fields.tm_wday+6)%7)}};
+        const auto before=p.clock_receipt.began;rt.universal.cm930u_command_action(7u,payload,local);
+        const bool armed=p.clock_receipt.began!=before&&p.command_receipt_current(p.clock_receipt)&&p.clock_receipt.state==p.user_queued;
+        id(service_clock_sync_status)->publish_state(armed?engine.xtr_command_status(now,true):"HELD / idle lane, valid clock and clear alarm receipt required / NO SETTING TX");return;
       }
       if (::thermia_clean::migration_service::busy()) return; // Do not admit new work during a Service transaction.
       // This is the sole clock one-shot entry point for manual presses
@@ -349,6 +362,11 @@
   icon: mdi:clock-check-outline
   on_press:
   - lambda: |-
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.common_xtr_selected()){
+        const bool ok=engine.xtr_maintenance_request(millis(),1u);
+        id(service_clock_sync_status)->publish_state(ok?"CLOCK READ PENDING / selected native RTC / NO SETTING TX":"CLOCK READ HELD / current source, idle lane or backoff");return;
+      }
       // No desired page. Exact OEM read map: 06EA/7 -> W2 bit13.
       const uint32_t t=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool ok=epoch!=0u && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
@@ -391,6 +409,11 @@
   disabled_by_default: false
   on_press:
   - lambda: |-
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.common_xtr_selected()){
+        const bool ok=engine.xtr_maintenance_request(millis(),2u);
+        id(w2r97_alarm_read_status)->publish_state(ok?"PENDING / selected native alarm read / NO SETTING TX":"HELD / current source, idle lane or backoff");return;
+      }
       // Shared manual/automatic bounded ALARM read intent; no TX until owned 0708.
       // OEM 930 2.4.2 modbus-flags: address 1804 (W4) bit7 requests 2143..2147 (0x085F/5).
       // Only the existing S92 UART/DE owner may service a FUTURE real controller 0708 poll.
@@ -673,6 +696,7 @@
       const uint32_t now=millis();
       if(::thermia_clean::native_engine::native_engine_instance().routine_scalar_route_selected(${'true' if firmware_profile in ['write_user', 'service'] else 'false'})){
         const bool ok=::thermia_clean::native_engine::native_engine_instance().routine_user_enable(now,true);
+        if(ok&&::thermia_clean::native_engine::native_engine_instance().common_xtr_selected())id(cm930u_routine_user_preference)=::thermia_clean::migration_runtime::runtime().universal.cm930u_trial_target;
         id(oemw_descriptor_preview_status)->publish_state(ok?"WRITE USER ENABLED / Universal current source / no TX until explicit edit":"ENABLE DENIED / qualified Universal iTec session required");
         return;
       }
@@ -728,6 +752,7 @@
   icon: mdi:lock-outline
   on_press:
   - lambda: |-
+      id(cm930u_routine_user_preference)=0u;
       if(::thermia_clean::native_engine::native_engine_instance().routine_scalar_route_selected(${'true' if firmware_profile in ['write_user', 'service'] else 'false'})){
         ::thermia_clean::native_engine::native_engine_instance().routine_user_disable();
         id(oemw_descriptor_preview_status)->publish_state("WRITE USER DISABLED / unsent User edits cancelled; inspect panel after any delivered page");return;
@@ -775,6 +800,11 @@
   entity_category: config
   on_press:
   - lambda: |-
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.common_xtr_selected()){
+        const bool ok=engine.xtr_maintenance_request(millis(),0u);
+        id(svc28_refresh_status)->publish_state(ok?"PENDING / selected native CURRENT read / NO SETTING TX":"HELD / current source, idle lane or backoff");return;
+      }
       // Mapping check: use existing guarded CURRENT request, never a setting write.
       // MAIN04-D standalone: same pure C++ predicates, local to this ESPHome lambda.
       const auto m04_inline_main04a_clean_bus = [](unsigned drops, unsigned drop_base, unsigned resync, unsigned resync_base, unsigned peer_fc17, unsigned peer_fc16, unsigned unknown_fc16, unsigned unknown_fc03) -> bool {
@@ -1362,6 +1392,7 @@
   entity_category: config
   on_press:
   - lambda: |-
+      id(cm930u_routine_user_preference)=0u;id(svcclk_auto_sync_enable).turn_off();
       const auto native_transition = [&](unsigned event, uint32_t arg=0u, bool selector_desired=false) {
         ::thermia_clean::initializers::native_transaction_transition(event, arg, selector_desired,
           ::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state, ::thermia_clean::migration_runtime::runtime().transactions.native_semantic_phase_ms, ::thermia_clean::migration_runtime::runtime().transactions.native_semantic_cache_ms,

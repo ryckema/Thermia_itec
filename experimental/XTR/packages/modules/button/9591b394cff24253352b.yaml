@@ -197,6 +197,11 @@
   icon: mdi:clock-check-outline
   on_press:
   - lambda: |-
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.common_xtr_selected()){
+        const bool ok=engine.xtr_maintenance_request(millis(),1u);
+        id(service_clock_sync_status)->publish_state(ok?"CLOCK READ PENDING / selected native RTC / NO SETTING TX":"CLOCK READ HELD / current source, idle lane or backoff");return;
+      }
       // No desired page. Exact OEM read map: 06EA/7 -> W2 bit13.
       const uint32_t t=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
       const bool ok=epoch!=0u && ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
@@ -239,6 +244,11 @@
   disabled_by_default: false
   on_press:
   - lambda: |-
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.common_xtr_selected()){
+        const bool ok=engine.xtr_maintenance_request(millis(),2u);
+        id(w2r97_alarm_read_status)->publish_state(ok?"PENDING / selected native alarm read / NO SETTING TX":"HELD / current source, idle lane or backoff");return;
+      }
       // Shared manual/automatic bounded ALARM read intent; no TX until owned 0708.
       // OEM 930 2.4.2 modbus-flags: address 1804 (W4) bit7 requests 2143..2147 (0x085F/5).
       // Only the existing S92 UART/DE owner may service a FUTURE real controller 0708 poll.
@@ -462,6 +472,7 @@
   icon: mdi:lock-outline
   on_press:
   - lambda: |-
+      id(cm930u_routine_user_preference)=0u;
       const bool busy=::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[1]!=0u || ::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state[0]!=0u ||
         ::thermia_clean::migration_runtime::runtime().transactions.oemw_alert_pending || ::thermia_clean::migration_runtime::runtime().transactions.oemw_read_pending ||
         ::thermia_clean::migration_runtime::runtime().transactions.w1_curve_armed || ::thermia_clean::migration_runtime::runtime().transactions.w2_curve_desired_pending ||
@@ -500,6 +511,11 @@
   entity_category: config
   on_press:
   - lambda: |-
+      auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      if(engine.common_xtr_selected()){
+        const bool ok=engine.xtr_maintenance_request(millis(),0u);
+        id(svc28_refresh_status)->publish_state(ok?"PENDING / selected native CURRENT read / NO SETTING TX":"HELD / current source, idle lane or backoff");return;
+      }
       // Mapping check: use existing guarded CURRENT request, never a setting write.
       // MAIN04-D standalone: same pure C++ predicates, local to this ESPHome lambda.
       const auto m04_inline_main04a_clean_bus = [](unsigned drops, unsigned drop_base, unsigned resync, unsigned resync_base, unsigned peer_fc17, unsigned peer_fc16, unsigned unknown_fc16, unsigned unknown_fc03) -> bool {
@@ -1087,6 +1103,7 @@
   entity_category: config
   on_press:
   - lambda: |-
+      id(cm930u_routine_user_preference)=0u;id(svcclk_auto_sync_enable).turn_off();
       const auto native_transition = [&](unsigned event, uint32_t arg=0u, bool selector_desired=false) {
         ::thermia_clean::initializers::native_transaction_transition(event, arg, selector_desired,
           ::thermia_clean::migration_runtime::runtime().transactions.native_transaction_state, ::thermia_clean::migration_runtime::runtime().transactions.native_semantic_phase_ms, ::thermia_clean::migration_runtime::runtime().transactions.native_semantic_cache_ms,

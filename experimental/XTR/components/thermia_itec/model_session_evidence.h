@@ -15,11 +15,10 @@ struct ModelSessionEvidence {
  }
  static bool atec(uint16_t v){const auto*p=Registry::profile_for(v);return p&&p->product_register==1340;}
  static bool xt(uint16_t v,uint16_t m){return read_lifecycle::UniversalReadPolicy::xt_model(v,m);}
- // The observed reference now uses the same proven runtime geometry as the
- // native contract. Other XTR identities retain the historical RC3 coverage
- // definition until representative evidence exists. No build flag is a receipt.
+ // Match the common exact XTR native runtime geometry.
+ // Actual owned receipts, not family membership, establish coverage.
  static uint64_t runtime_mask(uint16_t v,uint16_t m){
-  return read_lifecycle::UniversalReadPolicy::runtime_mask_for(v,m,atec(v),Registry::xtr_reference_model(v,m));
+  return read_lifecycle::UniversalReadPolicy::runtime_mask_for(v,m,atec(v),Registry::xtr_model(v,m));
  }
  static unsigned runtime_required(uint16_t v,uint16_t m){return read_lifecycle::UniversalReadPolicy::runtime_count_for(runtime_mask(v,m));}
  static constexpr unsigned count(uint64_t mask,unsigned start,unsigned n){unsigned c=0;for(unsigned i=start;i<start+n;++i)c+=unsigned((mask>>i)&1u);return c;}
