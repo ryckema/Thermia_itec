@@ -460,7 +460,7 @@ select:
       - lambda: |-
           // Do not optimistically publish a requested mode. The periodic
           // projection reflects the actual persisted preference and ABORT.
-          id(cm930u_native_installation_select).make_call().set_option(x.data(),x.size()).perform();
+          id(cm930u_native_installation_select).make_call().set_option(x.c_str(),x.size()).perform();
 
 binary_sensor:
   # M6 callbacks own these old publications. Do not add a competing publisher.
