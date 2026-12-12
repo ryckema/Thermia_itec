@@ -2256,7 +2256,7 @@
       ::thermia_clean::initializers::native_runtime_evaluate(observation_fresh,::thermia_clean::migration_runtime::runtime().telemetry.native_direct_active_context_complete,
         {id(thermia_compressor_running),id(thermia_heating_context),id(thermia_dhw_context),id(thermia_cooling_context),
         id(thermia_outdoor_unit_command_0007),id(thermia_outdoor_unit_command_0008),
-        id(thermia_heating_active),id(thermia_dhw_active),id(thermia_cooling_active)});
+        id(thermia_heating_active),id(thermia_dhw_active),id(thermia_cooling_active)}, ::thermia_clean::initializers::xtr_s_243_observe(::thermia_clean::migration_runtime::runtime(),observation_now,${xtr_s_243_heating_fallback | string | lower},id(dev081_defrost_direct).has_state(),id(dev081_defrost_direct).state,id(thermia_fan_speed).has_state()?id(thermia_fan_speed).state:NAN,id(thermia_condenser_delta_t).has_state()?id(thermia_condenser_delta_t).state:NAN));
       // Independent OEM 0820/18 source; retain the existing five-minute page TTL.
       const uint32_t alarm_epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms, alarm_ms=::thermia_clean::migration_runtime::runtime().telemetry.w2r65_0820_ms;
       const bool alarm_valid=alarm_epoch && ::thermia_clean::migration_runtime::runtime().telemetry.native_odu_comp_down_epoch==alarm_epoch &&

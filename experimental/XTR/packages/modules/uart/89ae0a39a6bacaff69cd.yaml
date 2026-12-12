@@ -227,7 +227,7 @@ debug:
       && !isnan(sensor->state)) sensor->publish_state(NAN);\n    };\n    auto direct_unknown_binary=[](auto *sensor) {\n      if
       (sensor->has_state()) sensor->invalidate_state();\n    };\n    auto direct_evaluate=[&](uint32_t now) {\n      ::thermia_clean::initializers::native_runtime_evaluate(::thermia_clean::core_helpers::native_runtime_fresh_mask(now,::thermia_clean::migration_runtime::runtime().telemetry.native_direct_odu_sample_ms,::thermia_clean::migration_runtime::runtime().telemetry.native_direct_odu_sample_valid),\n
       \       ::thermia_clean::migration_runtime::runtime().telemetry.native_direct_active_context_complete,\n        {id(thermia_compressor_running),id(thermia_heating_context),id(thermia_dhw_context),id(thermia_cooling_context),\n
-      \         id(thermia_outdoor_unit_command_0007),id(thermia_outdoor_unit_command_0008),\n          id(thermia_heating_active),id(thermia_dhw_active),id(thermia_cooling_active)});\n
+      \         id(thermia_outdoor_unit_command_0007),id(thermia_outdoor_unit_command_0008),\n          id(thermia_heating_active),id(thermia_dhw_active),id(thermia_cooling_active)}, ::thermia_clean::initializers::xtr_s_243_observe(::thermia_clean::migration_runtime::runtime(),now,${xtr_s_243_heating_fallback | string | lower},id(dev081_defrost_direct).has_state(),id(dev081_defrost_direct).state,id(thermia_fan_speed).has_state()?id(thermia_fan_speed).state:NAN,id(thermia_condenser_delta_t).has_state()?id(thermia_condenser_delta_t).state:NAN));\n
       \   };\n    auto direct_observe=[&](size_t slot, auto *sensor, float value, bool valid, float epsilon, uint32_t now)
       {\n      direct_mark(slot,valid,now);\n      if (valid) publish_float_if_changed(sensor,value,epsilon);\n      else
       direct_unknown_number(sensor);\n    };\n\n    // U037: Universal authorization callback and historical XTR compatibility
@@ -730,7 +730,7 @@ debug:
       / 10.0f;\n\n        const float compressor_temperature =\n          float(reg_s(0x0006)) / 10.0f;\n\n        const float
       high_pressure =\n          float(reg_u(0x0008)) / 10.0f;\n\n        const float target_temperature =\n          float(reg_s(0x000A))
       / 10.0f;\n\n        const float compressor_frequency =\n          float(reg_u(0x000B));\n\n        const float compressor_current
-      =\n          float(reg_u(0x000D)) / 10.0f;\n\n        const float fan_speed =\n          float(reg_u(0x000E));\n\n        const
+      =\n          ::thermia_clean::initializers::xtr_s_243_current(::thermia_clean::migration_runtime::runtime(),millis(),reg_u(0x000D),float(${xtr_s_243_current_multiplier}));\n\n        const float fan_speed =\n          float(reg_u(0x000E));\n\n        const
       float valve_steps =\n          float(reg_u(0x0010));\n\n\n        const uint32_t direct_odu_now=millis();\n        const
       bool condenser_in_valid=condenser_in > -50.0f && condenser_in < 150.0f;\n        const bool condenser_out_valid=condenser_out
       > -50.0f && condenser_out < 150.0f;\n        const bool frequency_valid=compressor_frequency >= 0.0f && compressor_frequency

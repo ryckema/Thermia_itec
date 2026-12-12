@@ -851,7 +851,7 @@ inline void interval_23_then_0(Bindings& bindings, bool publish_detail=true) {
   if(publish_detail){pub(thermia_ctx.e856_paired_q_day_sensor,edc[1]?float(ed[2]):NAN);}
   if(publish_detail){pub(thermia_ctx.e856_paired_cov_day_sensor,day?float(double(edc[1])/3600000.0):NAN);}
   if(publish_detail){pub(thermia_ctx.e856_paired_cov_sensor,float(double(ec[1])/3600000.0));}
-  char eq[320];snprintf(eq,sizeof(eq),"ESTIMATED / not measured | Current: %s | Flow: assumed | Aux power not included | Net COP: paired heat/DHW/defrost only | Cooling flow: %s | Mode ledger: %s | Day: %s",electrical_ok?"fresh":"missing/disabled",std::isfinite(config[2])&&config[2]>0?"assumed":"unset",modes.invalid_record?"invalid checkpoint retained":"observed since upgrade",day?"partial":"unknown");
+  char eq[320];snprintf(eq,sizeof(eq),"ESTIMATED / not measured | Current: %s | Flow: assumed | Aux power not included | Net COP: paired heat/DHW/defrost only | Cooling flow: %s | Mode ledger: %s | Day: %s",electrical_ok?"fresh":thermia_ctx.runtime.alternate_energy&&!thermia_ctx.runtime.alternate_assumptions.matches(thermia_ctx.runtime.energy_product)?"set Alternate XTR Product ID":!cfg_ok?"set Current Coefficient / Base Power":"missing/stale",std::isfinite(config[2])&&config[2]>0?"assumed":"unset",modes.invalid_record?"invalid checkpoint retained":"observed since upgrade",day?"partial":"unknown");
   text(thermia_ctx.e856_quality,eq);
   thermia_ctx.runtime.private_energy.e851_prev_valid=valid;thermia_ctx.runtime.private_energy.e851_prev_mode=mode;thermia_ctx.runtime.private_energy.e851_prev_ms=now;thermia_ctx.runtime.private_energy.e851_prev_heat=heat;
   // Keep the tariff-only estimated power freshness contract. No meter pairing.

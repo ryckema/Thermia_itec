@@ -577,7 +577,7 @@ inline std::optional<std::string> user_oem_alarm_source_read(Bindings& bindings)
   auto fresh=[&](unsigned i,uint32_t ttl=300000u){return ::thermia_clean::initializers::passive_alarm_fresh(thermia_ctx.runtime.alarms_and_optional.passive_alarm_ms[i],now,thermia_ctx.runtime.transport.thermia_last_valid_frame_ms,thermia_ctx.runtime.transport.thermia_last_s02_ms,ttl);};
   if (!thermia_ctx.runtime.alarms_and_optional.passive_alarm_ms[0]) return {"Waiting / no passive 085F/5 received"};
   if (!fresh(0u)) return {"Stale / 085F or controller bus not recent"};
-  if (!profile) return {"Fresh raw 085F / XTR 2.4.2 M 3N identity not observed"};
+  if (!profile) return {"Fresh raw 085F / alarm map not qualified for detected model (reference: XTR M 3N 2.4.2)"};
   for(auto w:thermia_ctx.runtime.alarms_and_optional.passive_alarm_flags) if(w==0xFFFFu) return {"Invalid / 085F sentinel"};
   char buf[100];
   snprintf(buf,sizeof(buf),"Fresh | passive 085F/5, age %lus; XTR profile observed",static_cast<unsigned long>((now-thermia_ctx.runtime.alarms_and_optional.passive_alarm_ms[0])/1000u));
