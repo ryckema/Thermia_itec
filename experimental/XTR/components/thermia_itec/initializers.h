@@ -13,10 +13,18 @@ template<class Runtime> inline bool xtr_s_243_identity(const Runtime& rt,uint32_
     t[0] && uint32_t(now-t[0])<300000u && t[1] && uint32_t(now-t[1])<3600000u &&
     u.cm930u_words[0]==243u && u.cm930u_words[1]==21u;
 }
-template<class Runtime> inline float xtr_s_243_current(const Runtime& rt,uint32_t now,uint16_t raw,float multiplier) {
-  // 2 is an explicit user-confirmed scale trial, never automatic by product alone.
-  const float scale=(multiplier==2.0f && xtr_s_243_identity(rt,now))?2.0f:1.0f;
-  return float(raw)*0.1f*scale;
+template<class Runtime> inline float observed_compressor_current(const Runtime& rt,uint32_t now,uint16_t raw,bool require_xtr) {
+  if(raw==0xffffu)return NAN;
+  const auto& u=rt.universal;
+  const auto& t=u.cm930u_stamps;
+  const auto bus=rt.transport.thermia_last_valid_frame_ms;
+  const bool fresh=bus && uint32_t(now-bus)<=10000u &&
+    t[0] && uint32_t(now-t[0])<300000u && t[1] && uint32_t(now-t[1])<3600000u;
+  const unsigned multiplier=fresh?::thermia_clean::universal::Registry::xtr_current_multiplier(u.cm930u_words[0],u.cm930u_words[1]):0u;
+  // Do not publish a guessed XTR phase scale before the controller identity is fresh.
+  // Non-XTR builds retain their previous direct conversion.
+  if(require_xtr && !multiplier)return NAN;
+  return (float(raw)/10.0f)*float(multiplier?multiplier:1u);
 }
 template<class Runtime> inline XtrSObservation xtr_s_243_observe(const Runtime& rt,uint32_t now,bool enabled,
     bool defrost_known,bool defrost,float fan,float delta) {

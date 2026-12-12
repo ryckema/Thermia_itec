@@ -730,7 +730,7 @@ debug:
       / 10.0f;\n\n        const float compressor_temperature =\n          float(reg_s(0x0006)) / 10.0f;\n\n        const float
       high_pressure =\n          float(reg_u(0x0008)) / 10.0f;\n\n        const float target_temperature =\n          float(reg_s(0x000A))
       / 10.0f;\n\n        const float compressor_frequency =\n          float(reg_u(0x000B));\n\n        const float compressor_current
-      =\n          ::thermia_clean::initializers::xtr_s_243_current(::thermia_clean::migration_runtime::runtime(),millis(),reg_u(0x000D),float(${xtr_s_243_current_multiplier}));\n\n        const float fan_speed =\n          float(reg_u(0x000E));\n\n        const
+      =\n          ::thermia_clean::initializers::observed_compressor_current(::thermia_clean::migration_runtime::runtime(),millis(),reg_u(0x000D),${'true' if heatpump_model == 'xtr' else 'false'});\n\n        const float fan_speed =\n          float(reg_u(0x000E));\n\n        const
       float valve_steps =\n          float(reg_u(0x0010));\n\n\n        const uint32_t direct_odu_now=millis();\n        const
       bool condenser_in_valid=condenser_in > -50.0f && condenser_in < 150.0f;\n        const bool condenser_out_valid=condenser_out
       > -50.0f && condenser_out < 150.0f;\n        const bool frequency_valid=compressor_frequency >= 0.0f && compressor_frequency

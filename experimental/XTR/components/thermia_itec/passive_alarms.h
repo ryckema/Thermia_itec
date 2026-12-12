@@ -6,8 +6,8 @@
 #include "shared_core_helpers.h"
 #include "oem_alarm_registry.h"
 namespace thermia_clean::universal {
-// Exact XTR reference profile only. Predicates from supplied Passive 1.1
-// (OEM CM930 2.4.2). Do not use the bitmap to decode another model.
+// Common XTR bitmap (S/M/L/XL, CM930 2.4.2/2.4.3).
+// Preserve the original bit positions and installation-condition gates.
 struct PassiveAlarms {
  enum Gate { always, split, circuit2, pool, firmware };
  struct Rule { const char* name; unsigned word,bit; Gate gate; int inhibit_word,inhibit_bit; };

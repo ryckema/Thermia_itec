@@ -132,6 +132,11 @@ static const char *model_for(const Version *m,uint16_t code) {
   }
  }
  static constexpr bool xtr_model(uint16_t v,uint16_t m){return family_for(v,m)==Family::xtr;}
+ // OEM current encoding: XTR 1N product codes are doubled, 3N unchanged.
+ // Zero means no recognized XTR identity. This is observation only.
+ static constexpr unsigned xtr_current_multiplier(uint16_t v,uint16_t m){
+  return !xtr_model(v,m)?0u:(m==21u||m==22u||m==24u||m==26u)?2u:1u;
+ }
  // Reference evidence is not permission; the native build still applies its
  // compiled model selection and experimental family policy.
  static constexpr bool xtr_reference_model(uint16_t v,uint16_t m){return xtr_model(v,m)&&v==242u&&m==23u;}

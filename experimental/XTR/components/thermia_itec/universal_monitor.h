@@ -22,6 +22,10 @@ struct Monitor {
  uint32_t local_day=0;
  void set_day(uint32_t day){local_day=day;performance.set_day(day);}
  bool xtr(uint32_t now) const {return bus_fresh(now)&&Identity::recent(identity.words[0],now,300000u)&&identity.words[0].value==242u&&Identity::recent(identity.words[1],now,3600000u)&&identity.words[1].value==23u;}
+ bool xtr_family(uint32_t now) const {
+  return bus_fresh(now)&&Identity::recent(identity.words[0],now,300000u)&&
+    Identity::recent(identity.words[1],now,3600000u)&&Registry::xtr_model(identity.words[0].value,identity.words[1].value);
+ }
  bool controller_fresh(uint32_t now) const {return bus_fresh(now)&&(!identity.controller_seen||uint32_t(now-identity.last_controller)<=10000u);}
  static uint32_t passive_ttl(uint16_t reg){
   if(reg<1800)return 3600000u;
@@ -47,14 +51,14 @@ struct Monitor {
   cm930_universal::Words w_id;cm930_universal::Stamps s_id;inputs(w_id,s_id);
   a.oem=OemAlarmView::read<cm930_universal>(cache,w_id,s_id,now,identity.last_bus?identity.last_bus:1u,controller_fresh(now));
   a.oem_aggregate=true;
-  if(!xtr(now))return a;
+  if(!xtr_family(now))return a;
   const auto*p=page(0x085f,5,now,300000u),*o=page(0x0820,18,now,300000u),*opt=page(0x0532,18,now,3600000u),*mode=page(0x0546,20,now,3600000u);
   std::array<uint16_t,5>w{};if(p)std::copy_n(p,5,w.begin());
   auto enabled=[](uint16_t v){return v!=0xffffu&&v<=32767u&&v>0;};
   a.decode(w,p!=nullptr,mode&&enabled(mode[3]),opt&&enabled(opt[3]),opt&&enabled(opt[1]),true,o?o[15]:0xffffu,o!=nullptr);return a;
  }
  std::string history(unsigned i,uint32_t now)const{
-  if(!xtr(now))return "Unknown / XTR history profile not qualified";
+  if(!xtr_family(now))return "Unknown / XTR history profile not qualified";
   const auto*p=page(0x0884,60,now,300000u);if(!p)return "Unknown / missing or stale history";
   std::array<uint16_t,60>w{};std::copy_n(p,60,w.begin());return core_helpers::thermia_inline_history_format(w,i,false);
  }
@@ -206,10 +210,10 @@ struct Monitor {
   return direct.value(k,now);
  }
  float direct_xtr_current(uint32_t now) const {
-  // RC14 x0.1 A only on the exact locally qualified identity; no guessed Eco scaling.
-  if(!Identity::recent(identity.words[0],now,300000u)||identity.words[0].value!=242u||
-     !Identity::recent(identity.words[1],now,3600000u)||identity.words[1].value!=23u)return NAN;
-  const float a=direct_value(DirectPassive::current_raw,now)/10.0f;
+  // Same observed XTR phase encoding as the native UART and OEM register decoder.
+  if(!xtr_family(now))return NAN;
+  const auto multiplier=Registry::xtr_current_multiplier(identity.words[0].value,identity.words[1].value);
+  const float a=(direct_value(DirectPassive::current_raw,now)/10.0f)*float(multiplier);
   return a>=0.0f&&a<100.0f?a:NAN;
  }
  void inputs(cm930_universal::Words&w,cm930_universal::Stamps&s)const{

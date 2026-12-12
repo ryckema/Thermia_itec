@@ -10,6 +10,7 @@
 #include <cmath>
 #include "fixed_register_buffers.h"
 #include "read_transaction.h"
+#include "model_registry.h"
 
 namespace thermia_clean::core_helpers {
 // Exact bodies common to all three RC06 C++ profiles; no hardware or permissions added.
@@ -124,7 +125,10 @@ inline constexpr auto passive_alarm_fresh = [](uint32_t stamp,uint32_t now,uint3
     (!controller || uint32_t(now-controller)<=10000u);
 };
 
-inline constexpr auto passive_alarm_profile = [](const std::array<uint16_t,2>& ident) {return ident[0]==242u && ident[1]==23u;};
+// All recognized XTR S/M/L/XL models use the same alarm mapping (CM930 2.4.2/2.4.3).
+inline constexpr auto passive_alarm_profile = [](const std::array<uint16_t,2>& ident) {
+  return ::thermia_clean::universal::Registry::xtr_model(ident[0],ident[1]);
+};
 
 // Civil dates used by controller clock and read-only calendar/history.
 inline constexpr std::array<unsigned,12> civil_month_days{{31,28,31,30,31,30,31,31,30,31,30,31}};

@@ -723,7 +723,9 @@ static float value(Key key,const Source&c,const Words&w,const Stamps&s,uint32_t 
    constexpr uint16_t legacy1[]={0,1,3},legacy2[]={0,1,2,4,6,8,10},modern[]={0,1,2,3,5,7,9,11,13,15,17,19,21,22,24,26};
    if(w[1]==15&&v<240&&v>=230)return missing(); // no outdoor unit
    if(w[1]==254||(v<200&&w[1]==5)||(v>=200&&v<=210&&w[1]==12))return missing();
-   const bool twice=i==0?(v<200?in_codes(w[1],legacy1,3):in_codes(w[1],legacy2,7)):in_codes(w[1],modern,16);
+   const unsigned xtr_multiplier=Registry::xtr_current_multiplier(v,w[1]);
+   const bool twice=xtr_multiplier?xtr_multiplier==2u:
+     i==0?(v<200?in_codes(w[1],legacy1,3):in_codes(w[1],legacy2,7)):in_codes(w[1],modern,16);
    if(twice)x*=2;
  }
  x*=f.scale;
