@@ -1,19 +1,19 @@
-# Thermia Universal C++ Core — XTR scoped 1.9.35 baseline, Universal 1.2.0
+# Thermia Universal C++ Core — shared six-model 1.9.35 baseline, Universal 1.3.0
 # Experimental SOURCE candidate; ESPHome 2026.9.0. Native profiles use locally supplied DCM credentials.
 # Retain your existing device identity, secrets, GPIO wiring and NVS.
 substitutions:
   # Repository-owned build metadata. Do not override in device YAML.
   # Update source ID with python verify_build_metadata.py --write after staging firmware source changes.
-  thermia_core_version: "1.9.35-universal.1"
-  thermia_source_id: "18d43faf715decf94d02"
+  thermia_core_version: "1.9.35-universal.2"
+  thermia_source_id: "5072c28874c41d9b9295"
 
   device_name: "thermia-itec-xtr"
   friendly_name: "Thermia iTec XTR"
 
   # passive | dcm_read_only | write_user | service
   firmware_profile: "passive"
-  # Public package families: xt | xtr.
-  # Exact model and controller revision are detected automatically within the selected family.
+  # Universal families: itec | eco | split | xt | xtr | atec.
+  # Controller identity/geometry remain matched against model-specific qualification; no cross-model write grant.
   heatpump_model: "xtr"
 
   # Explicit bounded non-XTR native provider qualification, DCM Read Only only.

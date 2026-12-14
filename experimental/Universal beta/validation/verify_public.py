@@ -30,10 +30,15 @@ def assemble(model,profile,base=None):
  root=load(ROOT/'thermia.yaml') if base is None else base
  assert set(root)=={'substitutions','packages'}
  assert root['packages']=={
-  'thermia':{'tag':'include','value':"${'xtr_core/thermia_core.yaml' if heatpump_model == 'xtr' else 'packages/profiles/' + heatpump_model + '/' + firmware_profile + '.yaml'}"},
-  'release_info':{'tag':'include','value':'packages/release_info.yaml'},
-  'oem_hours':{'tag':'include','value':"packages/oem_telemetry/${'disabled' if heatpump_model == 'xtr' else ('hours_passive' if firmware_profile == 'passive' else 'hours_native')}.yaml"}
+  'thermia':{'tag':'include','value':'xtr_core/thermia_core.yaml'},
+  'release_info':{'tag':'include','value':'packages/release_info.yaml'}
  }
+ # Historical canonical digest reconstruction only; the active root selects xtr_core.
+ root={**root, 'packages':{
+  'thermia':{'tag':'include','value':'packages/profiles/${heatpump_model}/${firmware_profile}.yaml'},
+  'release_info':{'tag':'include','value':'packages/release_info.yaml'},
+  'oem_hours':{'tag':'include','value':"packages/oem_telemetry/${'hours_passive' if firmware_profile == 'passive' else 'hours_native'}.yaml"}
+ }}
  p=contained(ROOT/'packages/profiles'/model/(profile+'.yaml'));selected=load(p)
  # Reconstruct the frozen 1.0 base digests for comparison only. Live XTR
  # native candidates below use two additional content-addressed modules.
@@ -156,39 +161,65 @@ def main():
   assert '../../../components/thermia_itec/local_approval_provider.h' in deps
   assert (ROOT/'components/thermia_itec/local_approval_provider.h').is_file()
  print('XTR dynamic/static auth candidate SOURCE checks PASS (2 native profiles)')
- # Modern XTR core is a separately resolved source path: this does not
- # overwrite or blend the five older model families at build time.
+ # Active shared core: six model-specific targets on ONE native engine.
  x=ROOT/'xtr_core'
- assert len(list((x/'components/thermia_itec').glob('*.h')))>=70
- assert len(list((x/'packages').rglob('*.yaml')))>=130
- assert load(ROOT/'packages/oem_telemetry/disabled.yaml')=={}
+ models={'itec':1,'eco':2,'split':4,'xt':8,'xtr':16,'atec':32}
+ profs=('passive','dcm_read_only','write_user','service')
  core=load(x/'thermia_core.yaml')
- assert core['substitutions']['thermia_core_version']=='1.9.35-universal.1'
- assert core['substitutions']['thermia_source_id']=='18d43faf715decf94d02'
+ assert core['substitutions']['thermia_core_version']=='1.9.35-universal.2'
+ assert core['substitutions']['thermia_source_id']=='5072c28874c41d9b9295'
  assert all(core['substitutions']['thermia_native_dcm_key_'+str(i)]=='0u' for i in range(4))
- assert 'native_approval_keys' not in core['packages']
  assert core['packages']['thermia']['value']=='packages/profiles/${heatpump_model}/${firmware_profile}.yaml'
- assert (x/'packages/oem_telemetry/alarms_native.yaml').is_file()
- assert (x/'packages/oem_telemetry/native_onboarding.yaml').is_file()
- assert (x/'packages/energy_metered/active.yaml').is_file()
- assert (x/'packages/ai_telemetry/contract.yaml').is_file()
- for profile in ('passive','dcm_read_only','write_user','service'):
-  path=x/'packages/profiles/xtr'/(profile+'.yaml')
-  body=path.read_text()
-  assert body.count('uart: !include')==1
-  for rel in re.findall(r'!include(?:\s+\{file:\s*)?\s*(\.\./\.\./modules/[\w/.-]+\.yaml)',body):
-   assert contained(path.parent/rel).is_file(),(profile,rel)
-  if profile!='passive':
-   assert "cm930_private_approval_enabled:" in body and "if " in body
-   assert "cm930_private_approval_body: !include" in body
-   assert "uart/89ae0a39a6bacaff69cd.yaml" in body
- assert 'if (${' in (x/'packages/modules/uart/89ae0a39a6bacaff69cd.yaml').read_text()
- assert 'known_challenge[29]' in (x/'packages/modules/uart/89ae0a39a6bacaff69cd.yaml').read_text()
- assert 'known_response[21]' in (x/'packages/modules/uart/89ae0a39a6bacaff69cd.yaml').read_text()
- print('Modern XTR 1.9.35 core + Service profile and auth selection SOURCE checks PASS')
+ assert 'native_approval_keys' not in core['packages']
+ assert len(list((x/'components/thermia_itec').glob('*.h')))>=77
+ assert len(list((x/'packages').rglob('*.yaml')))>=200
+ fields={'itec':'show_itec_1stgen','eco':'show_eco','split':'show_split','xt':'show_xt','xtr':'show_xtr','atec':'show_atec'}
+ head={'itec':'model_targets_itec_1stgen.h','eco':'model_targets_eco.h','split':'model_targets_split.h','xt':'model_targets_xt.h','xtr':'model_targets_xtr.h','atec':'model_targets_atec.h'}
+ total_modules=total_headers=0
+ for model,mask in models.items():
+  for profile in profs:
+   name=model+'/'+profile
+   path=x/'packages/profiles'/model/(profile+'.yaml')
+   assert path.is_file(),name
+   body=path.read_text()
+   for k,field in fields.items():
+    expected='true' if k==model else 'false'
+    assert re.search(r'(?m)^  '+field+r': '+expected+r'$',body),(name,field)
+   refs=re.findall(r'!include\s+(?:\{file:\s*)?(\.\./\.\./modules/[\w/.-]+\.yaml)',body)
+   assert len(refs)==(15 if profile=='passive' else 22),(name,len(refs))
+   for rel in refs:
+    assert contained(path.parent/rel).is_file(),(name,rel)
+   assert len([r for r in refs if '/uart/' in r])==1,name
+   assert len([r for r in refs if '/esphome/' in r])==1,name
+   uart=contained(path.parent/next(r for r in refs if '/uart/' in r))
+   assert ('tx_pin:' in uart.read_text()) == (profile!='passive'),name
+   if profile!='passive':
+    assert uart.name=='89ae0a39a6bacaff69cd.yaml',name
+   else:
+    assert uart.name=='3668f2c590f89607edd8.yaml',name
+   esp=contained(path.parent/next(r for r in refs if '/esphome/' in r))
+   cfg=load(esp)
+   assert '-DTHERMIA_COMPOSED_MODEL_MASK='+str(mask) in cfg['build_flags'],name
+   assert '-DTHERMIA_FIRMWARE_PROFILE='+str(profs.index(profile)) in cfg['build_flags'],name
+   assert any(head[model] in h for h in cfg['includes']),name
+   for h in cfg['includes']:
+    assert contained(esp.parent/h).is_file(),(name,h)
+    total_headers+=1
+   total_modules+=len(refs)
+   if profile=='dcm_read_only' and model in ('itec','eco','split','xt'):
+    assert 'thermia_non_xtr_provider_experiment' in body,name
+    assert all(('thermia_native_dcm_key_'+str(i)) in body for i in range(4)),name
+   if profile=='dcm_read_only' and model=='atec':
+    assert "cm930_private_approval_enabled: 'false'" in body,name
+ native=(x/'packages/modules/uart/89ae0a39a6bacaff69cd.yaml').read_text()
+ assert 'known_challenge[29]' in native and 'known_response[21]' in native
+ assert 'Recorded exact response only if no owner key was supplied' in native
+ assert 'std::equal(req.begin(),req.end(),known_challenge)' in native
+ print('Modern shared Core 1.9.35: 24/24 model/profile SOURCE graphs PASS;',total_modules,'modules;',total_headers,'headers')
+
 
  try:assemble('xtr','service')
  except ValueError:pass
  else:raise AssertionError('Service selector accepted')
- print(len(seen),'legacy baseline profiles; modern XTR Service available; release overlays checked')
+ print(len(seen),'historical 1.1.0 profiles; new 24-profile graph checked; TARGET COMPILE NOT RUN')
 if __name__=='__main__':main()

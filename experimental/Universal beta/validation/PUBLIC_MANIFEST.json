@@ -1,7 +1,7 @@
 {
-  "version": "1.2.0-xtr-core",
-  "edition": "PUBLIC",
-  "status": "SOURCE / OFFLINE STATIC CHECKED; CURRENT TARGET COMPILE NOT RUN",
+  "version": "1.3.0-shared-core",
+  "edition": "PUBLIC experimental candidate",
+  "status": "SOURCE / OFFLINE STATIC GRAPH CHECKED; CURRENT TARGET COMPILE AND LIVE NOT RUN",
   "experiment_status": "PREPARED / NOT RUN",
   "baseline": "Internal Core 1.0 FINAL (private source retained)",
   "public_recording_reference": "ryckema/Thermia_itec Write User 1.1, blob 850212bb9a9f4751b83bb9b1986c3c6b546e343b; previously published single exact match, unknown rejected",
@@ -9,7 +9,7 @@
     "passive",
     "dcm_read_only",
     "write_user",
-    "service (XTR only)"
+    "service"
   ],
   "models": [
     "itec",
@@ -381,7 +381,7 @@
     },
     "xtr_modern_core": {
       "base": "Public experimental/XTR Core 1.9.35 (SOURCE candidate)",
-      "source_id": "18d43faf715decf94d02",
+      "source_id": "5072c28874c41d9b9295",
       "qualifier": "XTR only, profile-dependent core selection",
       "included_firmware_blob_count": 214,
       "service_profile_added": true,
@@ -393,12 +393,46 @@
         "xt",
         "atec"
       ],
-      "previous_private_1_10_3": "Reference only; not merged or published",
+      "previous_private_1_10_3": "Reference only; current private 1.9.35 modules for HA entities are transplanted without protected trace or handshake algorithms.",
       "single_uart_owner_per_build": true,
       "current_target_compiled": false,
       "current_live": false,
-      "documentation": "README_AUTH.md"
+      "documentation": "README_AUTH.md",
+      "scope": "All six families via the same modern Core 1.9.35 engine with model-specific profiles and OEM eligibility",
+      "model_profile_count": 24,
+      "active_native_uart_owners_per_build": 1,
+      "authentication": "No-key exact recorded replay only for recognized request; keyed XTR approval with four local DCM words; non-XTR private provider disabled by default, four-key explicit bounded qualification in Read Only for iTec/Eco/Split/XT; ATEC disabled",
+      "historical_18_18": "1.1.0 only, not current 1.3.0"
+    },
+    "universal_shared_core": {
+      "release": "1.3.0",
+      "core_version": "1.9.35-universal.2",
+      "source_id": "5072c28874c41d9b9295",
+      "models": [
+        "itec",
+        "eco",
+        "split",
+        "xt",
+        "xtr",
+        "atec"
+      ],
+      "profiles": [
+        "passive",
+        "dcm_read_only",
+        "write_user",
+        "service"
+      ],
+      "profile_combinations": 24,
+      "changed_from_previous": "Source-only port of 20 model/profile compositions and shared model-specific UI modules to existing public Core 1.9.35. Preserves XTR engine/headers and model-based admission; requires current compiler and live tests.",
+      "non_xtr_native_scope": "Model-qualified; default no native approval provider. No routine semantic-write authority inferred from profile availability.",
+      "static_replay_scope": "Same previously published exact XTR challenge-response route; other models cannot be presumed to use it.",
+      "one_uart_owner_per_build": true,
+      "source_graph_checks": "24/24 module include paths checked from staged Git trees; 486 module references present; target builds NOT RUN",
+      "protected_main_readme_unchanged": true,
+      "protected_write_beta_unchanged": true,
+      "private_material_protection": "No new private challenge-response, firmware secrets or raw 0x0708 emulation source transferred; public core uses prior published exact replay."
     }
   },
-  "prior_validation_scope": "Prior 18/18 compilations belong to 1.1.0, not this 1.2.0 XTR integration. Historical canonical checks preserve prior 18 model/profile digests; modern XTR Service and source requires current target compilation."
+  "prior_validation_scope": "1.1.0 18/18 TARGET COMPILED historical only. 1.2.0 XTR auth and 1.3.0 six-model source candidate have no target compile/live claims. See validation/VALIDATION.md.",
+  "new_active_profile_count": 24
 }
