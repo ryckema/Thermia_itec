@@ -1,0 +1,84 @@
+- platform: template
+  id: cal27_start_date
+  internal: true
+  type: date
+  name: "Calendar | Start Date"
+  entity_category: config
+  icon: mdi:calendar
+  update_interval: 2s
+  lambda: |-
+    if(!(::thermia_clean::migration_runtime::runtime().calendar.cal32_loaded && ::thermia_clean::migration_runtime::runtime().calendar.cal32_source_epoch!=0u && ::thermia_clean::migration_runtime::runtime().calendar.cal32_source_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u) || ::thermia_clean::migration_runtime::runtime().calendar.cal26_stage_mode!=0u)return {};
+    const auto &v=::thermia_clean::migration_runtime::runtime().calendar.cal26_dates;
+    if(::thermia_clean::core_helpers::svc27_wall_seconds(2000u+v[2],v[1],v[0],0,0,0)<0)return {};
+    ESPTime value{};value.year=2000u+v[2];value.month=v[1];value.day_of_month=v[0];
+    if(id(cal27_start_date).has_state()){
+      const auto old=id(cal27_start_date).state_as_esptime();
+      if(old.year==value.year && old.month==value.month && old.day_of_month==value.day_of_month)return {};
+    }
+    return value;
+  set_action:
+  - lambda: |-
+      (void)0; // Profile: disabled control.
+- platform: template
+  id: cal27_end_date
+  internal: true
+  type: date
+  name: "Calendar | End Date"
+  entity_category: config
+  icon: mdi:calendar
+  update_interval: 2s
+  lambda: |-
+    if(!(::thermia_clean::migration_runtime::runtime().calendar.cal32_loaded && ::thermia_clean::migration_runtime::runtime().calendar.cal32_source_epoch!=0u && ::thermia_clean::migration_runtime::runtime().calendar.cal32_source_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u) || ::thermia_clean::migration_runtime::runtime().calendar.cal26_stage_mode!=0u)return {};
+    const auto &v=::thermia_clean::migration_runtime::runtime().calendar.cal26_dates;
+    if(::thermia_clean::core_helpers::svc27_wall_seconds(2000u+v[5],v[4],v[3],0,0,0)<0)return {};
+    ESPTime value{};value.year=2000u+v[5];value.month=v[4];value.day_of_month=v[3];
+    if(id(cal27_end_date).has_state()){
+      const auto old=id(cal27_end_date).state_as_esptime();
+      if(old.year==value.year && old.month==value.month && old.day_of_month==value.day_of_month)return {};
+    }
+    return value;
+  set_action:
+  - lambda: |-
+      (void)0; // Profile: disabled control.
+- platform: template
+  id: cal27_start_time
+  internal: true
+  type: time
+  name: "Calendar | Start Time"
+  entity_category: config
+  icon: mdi:clock-edit-outline
+  update_interval: 2s
+  lambda: |-
+    if(!(::thermia_clean::migration_runtime::runtime().calendar.cal32_loaded && ::thermia_clean::migration_runtime::runtime().calendar.cal32_source_epoch!=0u && ::thermia_clean::migration_runtime::runtime().calendar.cal32_source_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u))return {};
+    const auto &v=::thermia_clean::migration_runtime::runtime().calendar.cal32_stage;
+    if(v[1]>23u || v[0]>59u)return {};
+    ESPTime value{};value.hour=v[1];value.minute=v[0];value.second=0;
+    if(id(cal27_start_time).has_state()){
+      const auto old=id(cal27_start_time).state_as_esptime();
+      if(old.hour==value.hour && old.minute==value.minute && old.second==0)return {};
+    }
+    return value;
+  set_action:
+  - lambda: |-
+      (void)0; // Profile: disabled control.
+- platform: template
+  id: cal27_end_time
+  internal: true
+  type: time
+  name: "Calendar | End Time"
+  entity_category: config
+  icon: mdi:clock-edit-outline
+  update_interval: 2s
+  lambda: |-
+    if(!(::thermia_clean::migration_runtime::runtime().calendar.cal32_loaded && ::thermia_clean::migration_runtime::runtime().calendar.cal32_source_epoch!=0u && ::thermia_clean::migration_runtime::runtime().calendar.cal32_source_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms && ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u))return {};
+    const auto &v=::thermia_clean::migration_runtime::runtime().calendar.cal32_stage;
+    if(v[3]>23u || v[2]>59u)return {};
+    ESPTime value{};value.hour=v[3];value.minute=v[2];value.second=0;
+    if(id(cal27_end_time).has_state()){
+      const auto old=id(cal27_end_time).state_as_esptime();
+      if(old.hour==value.hour && old.minute==value.minute && old.second==0)return {};
+    }
+    return value;
+  set_action:
+  - lambda: |-
+      (void)0; // Profile: disabled control.

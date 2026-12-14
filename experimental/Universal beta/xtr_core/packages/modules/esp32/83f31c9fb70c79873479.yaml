@@ -1,0 +1,6 @@
+variant: esp32s3
+flash_size: 16MB
+framework:
+  type: esp-idf
+  advanced:
+    loop_task_stack_size: 16384

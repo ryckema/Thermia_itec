@@ -1,0 +1,119 @@
+# Eco5 2.3.2 / product 1 candidate; exact capture geometry plus public Eco semantic evidence.
+# Read-only diagnostics; bounds are display envelopes, not commissioning limits.
+sensor:
+  - platform: template
+    id: cm930u_value_eco5_optimum_circ_flow
+    name: "Service | Eco5 Optimum | Circulation Flow (Candidate)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "%"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::eco5_optimum_circ_flow,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_eco5_optimum_circ_flow));
+  - platform: template
+    id: cm930u_value_eco5_optimum_standby_flow
+    name: "Service | Eco5 Optimum | Standby Flow (Candidate)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "%"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::eco5_optimum_standby_flow,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_eco5_optimum_standby_flow));
+  - platform: template
+    id: cm930u_value_eco5_optimum_heat_max
+    name: "Service | Eco5 Optimum | Heating Maximum Flow (Candidate)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "%"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::eco5_optimum_heat_max,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_eco5_optimum_heat_max));
+  - platform: template
+    id: cm930u_value_eco5_optimum_heat_min
+    name: "Service | Eco5 Optimum | Heating Minimum Flow (Candidate)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "%"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::eco5_optimum_heat_min,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_eco5_optimum_heat_min));
+  - platform: template
+    id: cm930u_value_eco5_optimum_dhw_min
+    name: "Service | Eco5 Optimum | DHW Minimum Flow (Candidate)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "%"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::eco5_optimum_dhw_min,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_eco5_optimum_dhw_min));
+  - platform: template
+    id: cm930u_value_eco5_optimum_dhw_charge_max
+    name: "Service | Eco5 Optimum | DHW Charge Maximum (Candidate)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::eco5_optimum_dhw_charge_max,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_eco5_optimum_dhw_charge_max));
+  - platform: template
+    id: cm930u_value_eco5_optimum_dhw_charge_min
+    name: "Service | Eco5 Optimum | DHW Charge Minimum (Candidate)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::eco5_optimum_dhw_charge_min,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_eco5_optimum_dhw_charge_min));
+  - platform: template
+    id: cm930u_value_eco5_optimum_circ_delta
+    name: "Service | Eco5 Optimum | Circulation Delta T (Candidate)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::eco5_optimum_circ_delta,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_eco5_optimum_circ_delta));
+
+  # OEM runtime values, restricted to the same captured Eco5 identity.
+  - platform: template
+    id: cm930u_value_eco5_refrigerant_1
+    name: "Outdoor Unit | Eco5 Refrigerant Temperature 1 (OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    unit_of_measurement: "°C"
+    state_class: measurement
+    device_class: temperature
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::eco5_refrigerant_1,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_eco5_refrigerant_1));
+  - platform: template
+    id: cm930u_value_eco5_refrigerant_2
+    name: "Outdoor Unit | Eco5 Refrigerant Temperature 2 (OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    unit_of_measurement: "°C"
+    state_class: measurement
+    device_class: temperature
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::eco5_refrigerant_2,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_eco5_refrigerant_2));

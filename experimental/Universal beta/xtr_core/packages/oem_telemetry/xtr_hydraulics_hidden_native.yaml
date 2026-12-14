@@ -1,0 +1,12 @@
+# XT-only measured return/system supply must not be advertised on XTR.
+# Retain IDs internally for existing code references.
+sensor:
+  - id: !extend cm930u_value_return_temp
+    internal: true
+    update_interval: never
+  - id: !extend cm930u_value_sys_supply
+    internal: true
+    update_interval: never
+  - id: !extend w65_system_supply_meas
+    internal: true
+    update_interval: never

@@ -1,0 +1,49 @@
+# Shared explicit Service experiment actions; one owner, one transaction.
+button:
+  - platform: template
+    id: cm930u_oem_service_test_load
+    name: "Configuration | OEM Service TEST | Load original"
+    entity_category: config
+    disabled_by_default: true
+    internal: ${(not show_test_controls) or firmware_profile != 'service'}
+    on_press:
+      - lambda: |-
+          auto& engine=::thermia_clean::native_engine::native_engine_instance();
+          const auto descriptor=::thermia_clean::parameter_registry::oem_service_test_selection(std::string(id(cm930u_oem_service_test_parameter).current_option()));
+          const bool accepted=engine.oem_service_test_action(0u,millis(),descriptor);
+          ESP_LOGI("thermia", "OEM Service test: %s | %s", accepted ? "accepted" : "held", engine.policy().user_status().c_str());
+  - platform: template
+    id: cm930u_oem_service_test_apply
+    name: "Configuration | OEM Service TEST | Apply one step"
+    entity_category: config
+    disabled_by_default: true
+    internal: ${(not show_test_controls) or firmware_profile != 'service'}
+    on_press:
+      - lambda: |-
+          auto& engine=::thermia_clean::native_engine::native_engine_instance();
+          const auto descriptor=::thermia_clean::parameter_registry::oem_service_test_selection(std::string(id(cm930u_oem_service_test_parameter).current_option()));
+          const bool accepted=engine.oem_service_test_action(1u,millis(),descriptor);
+          ESP_LOGI("thermia", "OEM Service test: %s | %s", accepted ? "accepted" : "held", engine.policy().user_status().c_str());
+  - platform: template
+    id: cm930u_oem_service_test_restore
+    name: "Configuration | OEM Service TEST | Restore original"
+    entity_category: config
+    disabled_by_default: true
+    internal: ${(not show_test_controls) or firmware_profile != 'service'}
+    on_press:
+      - lambda: |-
+          auto& engine=::thermia_clean::native_engine::native_engine_instance();
+          const auto descriptor=::thermia_clean::parameter_registry::oem_service_test_selection(std::string(id(cm930u_oem_service_test_parameter).current_option()));
+          const bool accepted=engine.oem_service_test_action(2u,millis(),descriptor);
+          ESP_LOGI("thermia", "OEM Service test: %s | %s", accepted ? "accepted" : "held", engine.policy().user_status().c_str());
+  - platform: template
+    id: cm930u_oem_service_test_abort
+    name: "Configuration | OEM Service TEST | ABORT"
+    entity_category: config
+    disabled_by_default: true
+    internal: ${(not show_test_controls) or firmware_profile != 'service'}
+    on_press:
+      - lambda: |-
+          auto& engine=::thermia_clean::native_engine::native_engine_instance();
+          const bool accepted=engine.oem_service_test_action(3u,millis());
+          ESP_LOGI("thermia", "OEM Service test: %s | %s", accepted ? "accepted" : "held", engine.policy().user_status().c_str());

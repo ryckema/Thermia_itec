@@ -1,0 +1,22 @@
+id: monitor_uart
+rx_pin:
+  number: ${uart_rx_pin}
+  inverted: false
+baud_rate: 9600
+data_bits: 8
+parity: EVEN
+stop_bits: 1
+rx_buffer_size: 2048
+rx_full_threshold: 120
+rx_timeout: 2
+debug:
+  direction: RX
+  dummy_receiver: true
+  after:
+    timeout: 5ms
+  sequence:
+  - lambda: |-
+      thermia_clean::universal::monitor().panel_hint=uint16_t(${cm930_panel_version_hint});
+      const auto wall=id(rc5_ha_time).now();
+      thermia_clean::universal::monitor().set_day(wall.is_valid() && wall.year>=2000 && wall.year<=2099 ? uint32_t(wall.year)*10000u+uint32_t(wall.month)*100u+uint32_t(wall.day_of_month):0u);
+      thermia_clean::universal::monitor().feed(bytes.data(),bytes.size(),millis());

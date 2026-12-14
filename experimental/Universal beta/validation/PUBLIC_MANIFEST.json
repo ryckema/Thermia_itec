@@ -1,14 +1,15 @@
 {
-  "version": "1.1.1-auth",
+  "version": "1.2.0-xtr-core",
   "edition": "PUBLIC",
-  "status": "SOURCE / OFFLINE STRUCTURAL CANDIDATE; 18/18 TARGET COMPILED on prior 1.1.0 only",
+  "status": "SOURCE / OFFLINE STATIC CHECKED; CURRENT TARGET COMPILE NOT RUN",
   "experiment_status": "PREPARED / NOT RUN",
   "baseline": "Internal Core 1.0 FINAL (private source retained)",
   "public_recording_reference": "ryckema/Thermia_itec Write User 1.1, blob 850212bb9a9f4751b83bb9b1986c3c6b546e343b; previously published single exact match, unknown rejected",
   "profiles": [
     "passive",
     "dcm_read_only",
-    "write_user"
+    "write_user",
+    "service (XTR only)"
   ],
   "models": [
     "itec",
@@ -377,7 +378,27 @@
       "live": false,
       "previous_18_target_builds": "historical 1.1.0 evidence only",
       "other_models_unchanged": true
+    },
+    "xtr_modern_core": {
+      "base": "Public experimental/XTR Core 1.9.35 (SOURCE candidate)",
+      "source_id": "18d43faf715decf94d02",
+      "qualifier": "XTR only, profile-dependent core selection",
+      "included_firmware_blob_count": 214,
+      "service_profile_added": true,
+      "optional_dcm_keys": "Four explicit local !secret substitutions enable the existing owner-key provider; no keys use the already-public exact replay; partial keys reject replay",
+      "legacy_models": [
+        "itec",
+        "eco",
+        "split",
+        "xt",
+        "atec"
+      ],
+      "previous_private_1_10_3": "Reference only; not merged or published",
+      "single_uart_owner_per_build": true,
+      "current_target_compiled": false,
+      "current_live": false,
+      "documentation": "README_AUTH.md"
     }
   },
-  "prior_validation_scope": "All 18 canonical digests and CI target builds are historical 1.1.0 evidence. The 1.1.1 XTR native UART/auth changes are not target compiled or flashed."
+  "prior_validation_scope": "Prior 18/18 compilations belong to 1.1.0, not this 1.2.0 XTR integration. Historical canonical checks preserve prior 18 model/profile digests; modern XTR Service and source requires current target compilation."
 }

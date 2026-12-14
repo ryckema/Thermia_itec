@@ -7,4 +7,4 @@ text_sensor:
     icon: mdi:tag-outline
     update_interval: 60s
     lambda: |-
-      return std::string("Universal 1.1.1 Experimental / PUBLIC");
+      return std::string("Universal 1.2.0 XTR Core Experimental / PUBLIC");

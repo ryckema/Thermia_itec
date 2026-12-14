@@ -1,0 +1,14 @@
+encryption:
+  key: !secret thermia_api_encryption_key
+reboot_timeout: 0s
+actions:
+- action: energy_price_sample
+  variables:
+    price_eur_kwh: float
+    low_eur_kwh: float
+    high_eur_kwh: float
+    sample_valid: bool
+    valid_for_seconds: int
+  then:
+  - lambda: |
+      ::thermia_clean::energy_periods::ledger().accept_price(::thermia_clean::universal::energy(),millis(),price_eur_kwh,low_eur_kwh,high_eur_kwh,sample_valid,valid_for_seconds);

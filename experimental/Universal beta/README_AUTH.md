@@ -1,27 +1,50 @@
-# Universal 1.1.1 experimental — XTR native DCM selection
+# Universal 1.2.0 experimental — XTR Core 1.9.35 integration
 
-This change only affects the **XTR** native `dcm_read_only` and `write_user` profiles. The other five models and all Passive configurations retain their original source paths and UART/DE behavior. This is a SOURCE candidate; target compilation and live qualification have not been performed for the changed profiles.
+The **XTR** model now selects its own complete public Core 1.9.35-derived implementation under `xtr_core/`: Passive, DCM Read Only, Write User **and Service**. The five other model families (iTec, Eco, Split, XT, ATEC) keep their original 1.1.0 profile/core paths. This is a staged migration, not yet a unified 1.10.x implementation: only one owner is compiled for the selected model, but shared source consolidation and broad regression testing are still open.
 
-## No keys (default)
+## Install from the experimental branch
 
-No local secrets need to be defined. Keep your original device identity, Wi-Fi/API secrets, GPIOs and NVS. On the exact already-published 29-byte XTR challenge, the existing static 21-byte response is used. On any different challenge, no authentication response is sent and the native operation stops; the passive RX parser remains available. This is not a claim that the recorded challenge will match every XTR controller.
-
-## Four legitimate owner-local DCM values
-
-In **your own local ESPHome device wrapper YAML**, supply **all four** substitutions, not in the public Git repository:
+Use ESPHome 2026.9.0. In your existing ESPHome device wrapper, preserve your original device name, Wi-Fi/API/OTA secrets, RX/TX/DE wiring, NVS and thermostat/room sensor. Select `heatpump_model: xtr` and one of `passive`, `dcm_read_only`, `write_user`, `service`. Default remains Passive. New/unvalidated physical TX requires a bounded owner-initiated test.
 
 ```yaml
 substitutions:
+  device_name: "thermia-itec-xtr"
+  friendly_name: "Thermia iTec XTR"
+  heatpump_model: "xtr"
+  firmware_profile: "passive"
+  uart_tx_pin: GPIO17
+  uart_rx_pin: GPIO18
+  rs485_de_pin: GPIO21
+
+packages:
+  thermia:
+    url: https://github.com/ryckema/Thermia_itec
+    ref: experimental/universal-2-auth
+    file: "experimental/Universal beta/thermia.yaml"
+    refresh: never
+```
+
+This wrapper is an example, not a second embedded firmware. **For a reproducible build, pin `ref` to the final commit hash** rather than a moving branch. Keep your original credentials and substitutions; the example is not intended to replace an already-working identity.
+
+## Without DCM keys
+
+No `thermia_native_dcm_key_*` entries or matching values in secrets.yaml are needed. In a native XTR profile, the existing **exact-match** historical public challenge-response route is retained; any unknown challenge is refused. Session acceptance, freshness and matching source remain required. If native authentication fails, existing ABORT / RX-only remains the operational fallback; no alternate packet or unbounded retry is added.
+
+## With all four owner-local DCM keys
+
+Add to **your own local device wrapper YAML** alongside your other substitutions:
+
+```yaml
   thermia_native_dcm_key_0: !secret thermia_native_dcm_key_0
   thermia_native_dcm_key_1: !secret thermia_native_dcm_key_1
   thermia_native_dcm_key_2: !secret thermia_native_dcm_key_2
   thermia_native_dcm_key_3: !secret thermia_native_dcm_key_3
 ```
 
-A value stored only in `secrets.yaml`, without the corresponding local wrapper reference above, is not automatically discoverable by ESPHome. All four nonzero numeric words select the dynamic response (existing public XTR helper); zero-filled defaults select the exact static route. One to three supplied nonzero words select neither route and yield no response. A keyed attempt never downgrades to recorded replay after rejection. A transport ACK does **not** prove controller acceptance.
+The four local secrets must contain valid nonzero C++ `uint32_t` numeric literals (for example `0x12345678u`; the example is not a real key). All four enable the existing XTR keyed provider. One, two or three supplied nonzero words select neither route; the static route is *not* used after an attempted keyed authentication. ESPHome cannot infer the presence of arbitrary keys in `secrets.yaml` unless they are referenced as substitutions in the wrapper.
 
-## Test and rollback
+## Validation and rollback
 
-Validate XTR Read Only first with ESPHome 2026.9.0; verify profile, CRC/parser counters, native session, fresh controller readback and original thermostat/room-sensor topology. This source is not live qualified. New physical TX is only for a bounded, user-initiated experiment with ABORT and a known-good pinned rollback. If the controller does not accept the session, use existing RX-only/ABORT; do not extend retries. Restore the original 1.1.0 pinned package on regression, without erasing NVS.
+Source graph and scope checks are available with `python3 validation/verify_public.py` from the Universal beta directory. **Current ESPHome target compilation and live qualification have not been performed.** For first tests, compile XTR `dcm_read_only` with and without four local numeric keys, then XTR Service; confirm native session AND fresh controller readback, not just ACK. Keep the prior pinned working image and ABORT / RX-only. On failure roll back to `ed4ffed8b52512a23e65452420082274d416b87a` without erasing NVS.
 
-The historical 18/18 compile matrix in `validation/VALIDATION.md` does **not** cover this candidate. Validate `python3 validation/verify_public.py` from this folder, then target-compile the changed XTR native profiles before physical activation.
+`xtr_core/` is intentionally scoped to the XTR selector. The next development milestone is to qualify the modern core and then merge the shared session, parser and cache source for all six models without regression. No protected public README or Write (Beta)/iTec Eco path was changed.

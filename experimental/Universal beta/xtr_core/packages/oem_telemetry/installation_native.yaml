@@ -1,0 +1,162 @@
+# Installation-dependent OEM measurements; read-only existing cache.
+sensor:
+  - platform: template
+    id: cm930u_value_cooling_measured
+    name: "Cooling | Measured Temperature (OEM Source)"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 15s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::cooling_measured) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_cooling_measured));
+  - platform: template
+    id: cm930u_value_current_limiter_measured
+    name: "Installation | Current Limiter Reading (OEM Source)"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 0
+    unit_of_measurement: "A"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 15s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::current_limiter_measured) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_current_limiter_measured));
+  - platform: template
+    id: cm930u_value_install_pool
+    name: "Installation | Pool Configured (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::install_pool) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_install_pool));
+  - platform: template
+    id: cm930u_value_install_distribution1
+    name: "Installation | Distribution Circuit 1 Configuration Code (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::install_distribution1) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_install_distribution1));
+  - platform: template
+    id: cm930u_value_install_distribution2
+    name: "Installation | Distribution Circuit 2 Configuration Code (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::install_distribution2) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_install_distribution2));
+  - platform: template
+    id: cm930u_value_install_buffer
+    name: "Installation | Buffer Tank Configured (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::install_buffer) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_install_buffer));
+  - platform: template
+    id: cm930u_value_install_current_limiter
+    name: "Installation | Current Limiter Configured (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::install_current_limiter) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_install_current_limiter));
+  - platform: template
+    id: cm930u_value_install_cooling_code
+    name: "Installation | Cooling Configuration Code (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::install_cooling_code) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_install_cooling_code));
+  - platform: template
+    id: cm930u_value_install_eq
+    name: "Installation | EQ Tank Configured (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::install_eq) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_install_eq));
+  - platform: template
+    id: cm930u_value_install_atec_flow
+    name: "Installation | ATEC Flow Sensor Configured (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::install_atec_flow) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_install_atec_flow));
+  - platform: template
+    id: cm930u_value_install_atec_master_slave
+    name: "Installation | ATEC Master/Slave Configured (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::install_atec_master_slave) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_install_atec_master_slave));
+  - platform: template
+    id: cm930u_value_install_itec_split
+    name: "Installation | iTec Split Configuration (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::install_itec_split) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_install_itec_split));
+  - platform: template
+    id: cm930u_value_install_zoning
+    name: "Installation | Zoning Configuration Code (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::install_zoning) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_install_zoning));
+  - platform: template
+    id: cm930u_value_install_energy_performance
+    name: "Installation | Energy Performance Configured (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::install_energy_performance) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_install_energy_performance));

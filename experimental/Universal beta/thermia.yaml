@@ -1,10 +1,10 @@
-# Thermia Universal 1.1.1 Auth Experimental — PUBLIC distribution
+# Thermia Universal 1.2.0 XTR Core Experimental — PUBLIC distribution
 # ESPHome 2026.9.0. Start with RX-only Passive. Preserve existing identity and wiring.
 substitutions:
   device_name: "thermia-itec"
   friendly_name: "Thermia iTec"
 
-  # passive | dcm_read_only | write_user
+  # passive | dcm_read_only | write_user | service (XTR only)
   firmware_profile: "passive"
   # itec | eco | split | xt | xtr | atec
   heatpump_model: "xtr"
@@ -19,6 +19,6 @@ substitutions:
   rs485_de_pin: GPIO21
 
 packages:
-  thermia: !include packages/profiles/${heatpump_model}/${firmware_profile}.yaml
+  thermia: !include ${'xtr_core/thermia_core.yaml' if heatpump_model == 'xtr' else 'packages/profiles/' + heatpump_model + '/' + firmware_profile + '.yaml'}
   release_info: !include packages/release_info.yaml
-  oem_hours: !include packages/oem_telemetry/${'hours_passive' if firmware_profile == 'passive' else 'hours_native'}.yaml
+  oem_hours: !include packages/oem_telemetry/${'disabled' if heatpump_model == 'xtr' else ('hours_passive' if firmware_profile == 'passive' else 'hours_native')}.yaml

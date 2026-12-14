@@ -1,0 +1,31 @@
+# Alternate XTR only: non-overlapping OEM direct-address test options.
+select:
+  - platform: template
+    id: cm930u_oem_service_test_parameter
+    name: "Configuration | OEM Service TEST | Parameter"
+    entity_category: config
+    disabled_by_default: true
+    internal: ${(not show_test_controls) or firmware_profile != 'service'}
+    optimistic: true
+    restore_value: false
+    initial_option: "Circuit 1 Heating Curve"
+    options:
+      - "Circuit 1 Heating Curve"
+      - "Circuit 1 Heating Minimum"
+      - "Circuit 1 Heating Maximum"
+      - "Circuit 1 Curve Correction +5"
+      - "Circuit 1 Curve Correction 0"
+      - "Circuit 1 Curve Correction -5"
+      - "Circuit 1 Constant Temperature"
+      - "Circuit 2 Heating Curve"
+      - "Circuit 2 Heating Minimum"
+      - "Circuit 2 Heating Maximum"
+      - "Circuit 2 Curve Correction +5"
+      - "Circuit 2 Curve Correction 0"
+      - "Circuit 2 Curve Correction -5"
+      - "Circuit 2 Constant Temperature"
+      - "Pool Start Temperature"
+      - "Pool Stop Temperature"
+      - "External Auxiliary PID Heat Limit"
+      - "External Auxiliary Temperature Offset"
+      - "TEST Energy Performance Enable 0 to 1"

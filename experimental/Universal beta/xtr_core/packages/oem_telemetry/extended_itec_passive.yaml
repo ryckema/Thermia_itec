@@ -1,0 +1,464 @@
+# Direct OEM read-only mappings; no requested pages, no writes.
+# Existing legacy and XTR native entities retain their IDs and source routes.
+sensor:
+  - platform: template
+    id: cm930u_value_oem_dist1_curve
+    name: "Distribution Circuit 1 | Heating Curve (Common OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_dist1_curve,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_dist1_curve));
+  - platform: template
+    id: cm930u_value_oem_dist1_minimum
+    name: "Distribution Circuit 1 | Heating Minimum (Common OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_dist1_minimum,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_dist1_minimum));
+  - platform: template
+    id: cm930u_value_oem_dist1_maximum
+    name: "Distribution Circuit 1 | Heating Maximum (Common OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_dist1_maximum,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_dist1_maximum));
+  - platform: template
+    id: cm930u_value_oem_dist1_plus5
+    name: "Distribution Circuit 1 | Curve Correction +5 (Common OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_dist1_plus5,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_dist1_plus5));
+  - platform: template
+    id: cm930u_value_oem_dist1_zero
+    name: "Distribution Circuit 1 | Curve Correction 0 (Common OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_dist1_zero,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_dist1_zero));
+  - platform: template
+    id: cm930u_value_oem_dist1_minus5
+    name: "Distribution Circuit 1 | Curve Correction -5 (Common OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_dist1_minus5,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_dist1_minus5));
+  - platform: template
+    id: cm930u_value_oem_dist2_curve
+    name: "Distribution Circuit 2 | Heating Curve (Common OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_dist2_curve,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_dist2_curve));
+  - platform: template
+    id: cm930u_value_oem_dist2_minimum
+    name: "Distribution Circuit 2 | Heating Minimum (Common OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_dist2_minimum,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_dist2_minimum));
+  - platform: template
+    id: cm930u_value_oem_dist2_maximum
+    name: "Distribution Circuit 2 | Heating Maximum (Common OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_dist2_maximum,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_dist2_maximum));
+  - platform: template
+    id: cm930u_value_oem_dist2_plus5
+    name: "Distribution Circuit 2 | Curve Correction +5 (Common OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_dist2_plus5,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_dist2_plus5));
+  - platform: template
+    id: cm930u_value_oem_dist2_zero
+    name: "Distribution Circuit 2 | Curve Correction 0 (Common OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_dist2_zero,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_dist2_zero));
+  - platform: template
+    id: cm930u_value_oem_dist2_minus5
+    name: "Distribution Circuit 2 | Curve Correction -5 (Common OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_dist2_minus5,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_dist2_minus5));
+  - platform: template
+    id: cm930u_value_oem_ep_heat_delivered
+    name: "Energy Performance | 24h Heating Delivered (OEM Reported)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    unit_of_measurement: "kW"
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_ep_heat_delivered,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_ep_heat_delivered));
+  - platform: template
+    id: cm930u_value_oem_ep_heat_consumed
+    name: "Energy Performance | 24h Heating Consumed (OEM Reported)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    unit_of_measurement: "kW"
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_ep_heat_consumed,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_ep_heat_consumed));
+  - platform: template
+    id: cm930u_value_oem_ep_dhw_delivered
+    name: "Energy Performance | 24h Hot Water Delivered (OEM Reported)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    unit_of_measurement: "kW"
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_ep_dhw_delivered,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_ep_dhw_delivered));
+  - platform: template
+    id: cm930u_value_oem_ep_dhw_consumed
+    name: "Energy Performance | 24h Hot Water Consumed (OEM Reported)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    unit_of_measurement: "kW"
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_ep_dhw_consumed,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_ep_dhw_consumed));
+  - platform: template
+    id: cm930u_value_oem_ep_cool_delivered
+    name: "Energy Performance | 24h Cooling Delivered (OEM Reported)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    unit_of_measurement: "kW"
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_ep_cool_delivered,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_ep_cool_delivered));
+  - platform: template
+    id: cm930u_value_oem_ep_cool_consumed
+    name: "Energy Performance | 24h Cooling Consumed (OEM Reported)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    unit_of_measurement: "kW"
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_ep_cool_consumed,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_ep_cool_consumed));
+  - platform: template
+    id: cm930u_value_oem_ep_pool_delivered
+    name: "Energy Performance | 24h Pool Delivered (OEM Reported)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    unit_of_measurement: "kW"
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_ep_pool_delivered,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_ep_pool_delivered));
+  - platform: template
+    id: cm930u_value_oem_ep_pool_consumed
+    name: "Energy Performance | 24h Pool Consumed (OEM Reported)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    unit_of_measurement: "kW"
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_ep_pool_consumed,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_ep_pool_consumed));
+  - platform: template
+    id: cm930u_value_oem_ep_flow
+    name: "Energy Performance | Flow Meter (OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    unit_of_measurement: "L/min"
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_ep_flow,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_ep_flow));
+  - platform: template
+    id: cm930u_value_oem_odu_com_error
+    name: "Outdoor Unit | Communication Kit Error Code (OEM Raw)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_odu_com_error,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_odu_com_error));
+  - platform: template
+    id: cm930u_value_oem_odu_error
+    name: "Outdoor Unit | Error Code (OEM Raw)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_odu_error,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_odu_error));
+  - platform: template
+    id: cm930u_value_oem_odu_status
+    name: "Outdoor Unit | Status (OEM Raw)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_odu_status,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_odu_status));
+  - platform: template
+    id: cm930u_value_oem_odu_fan2
+    name: "Outdoor Unit | Fan 2 Speed (OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "rpm"
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_odu_fan2,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_odu_fan2));
+  - platform: template
+    id: cm930u_value_oem_odu_compressor_status
+    name: "Outdoor Unit | Compressor Status (OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_odu_compressor_status,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_odu_compressor_status));
+  - platform: template
+    id: cm930u_value_oem_odu_fan_status
+    name: "Outdoor Unit | Fan Status (OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_odu_fan_status,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_odu_fan_status));
+  - platform: template
+    id: cm930u_value_oem_odu_operation_status
+    name: "Outdoor Unit | Operation Status (OEM Raw)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_odu_operation_status,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_odu_operation_status));
+  - platform: template
+    id: cm930u_value_oem_odu_unit_on
+    name: "Outdoor Unit | Unit On (OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_odu_unit_on,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_odu_unit_on));
+  - platform: template
+    id: cm930u_value_oem_odu_heating_mode
+    name: "Outdoor Unit | Heating Mode (OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_odu_heating_mode,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_odu_heating_mode));
+  - platform: template
+    id: cm930u_value_oem_odu_dhw_mode
+    name: "Outdoor Unit | Hot Water Mode (OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_odu_dhw_mode,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_odu_dhw_mode));
+  - platform: template
+    id: cm930u_value_oem_odu_cooling_mode
+    name: "Outdoor Unit | Cooling Mode (OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_odu_cooling_mode,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_odu_cooling_mode));
+  - platform: template
+    id: cm930u_value_oem_odu_thermal_on
+    name: "Outdoor Unit | Thermal On (OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_odu_thermal_on,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_odu_thermal_on));
+  - platform: template
+    id: cm930u_value_oem_odu_defrost_elapsed
+    name: "Outdoor Unit | Last Defrost Elapsed (OEM Reported)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "min"
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_odu_defrost_elapsed,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_odu_defrost_elapsed));
+  - platform: template
+    id: cm930u_value_oem_odu_defrost_duration
+    name: "Outdoor Unit | Last Defrost Duration (OEM Reported, Unverified)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "min"
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_odu_defrost_duration,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_odu_defrost_duration));
+
+  # Direct OEM indoor runtime reads; zero is a value, not missing.
+  - platform: template
+    id: cm930u_value_oem_buffer_target_min
+    name: "Buffer Tank | Minimum Calculated Target (OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    device_class: temperature
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_buffer_target_min,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_buffer_target_min));
+  - platform: template
+    id: cm930u_value_oem_buffer_target_reduced
+    name: "Buffer Tank | Minimum Target Including Reduction (OEM)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    device_class: temperature
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_buffer_target_reduced,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_buffer_target_reduced));
+  - platform: template
+    id: cm930u_value_oem_relay_hub_b
+    name: "Relay | HUB Port B (OEM Raw Mask)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_relay_hub_b,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_relay_hub_b));
+  - platform: template
+    id: cm930u_value_oem_relay_hub_c
+    name: "Relay | HUB Port C (OEM Raw Mask)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_relay_hub_c,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_relay_hub_c));
+  - platform: template
+    id: cm930u_value_oem_relay_hub_d
+    name: "Relay | HUB Port D (OEM Raw Mask)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_relay_hub_d,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_relay_hub_d));
+  - platform: template
+    id: cm930u_value_oem_relay_exp_b
+    name: "Relay | Expansion Port B (OEM Raw Mask)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_relay_exp_b,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_relay_exp_b));
+  - platform: template
+    id: cm930u_value_oem_relay_exp_d
+    name: "Relay | Expansion Port D (OEM Raw Mask)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_relay_exp_d,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_relay_exp_d));
+  - platform: template
+    id: cm930u_value_oem_odu_high_pressure
+    name: "ODU | High pressure (OEM reported)"
+    # Direct OEM raw formula, not a verified physical pressure conversion.
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::oem_odu_high_pressure,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_oem_odu_high_pressure));

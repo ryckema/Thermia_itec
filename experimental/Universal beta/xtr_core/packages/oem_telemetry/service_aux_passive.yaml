@@ -1,0 +1,137 @@
+# OEM service settings; read-only existing cache, no new requests or write authority.
+sensor:
+  - platform: template
+    id: cm930u_value_svc_aux_max_step
+    name: "Service | Auxiliary Heater | Maximum Stage Code (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_aux_max_step,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_aux_max_step));
+  - platform: template
+    id: cm930u_value_svc_aux_max_with_compressor
+    name: "Service | Auxiliary Heater | Maximum Stage With Compressor (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_aux_max_with_compressor,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_aux_max_with_compressor));
+  - platform: template
+    id: cm930u_value_svc_aux_max_current
+    name: "Service | Auxiliary Heater | Maximum Current (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "A"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_aux_max_current,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_aux_max_current));
+  - platform: template
+    id: cm930u_value_svc_atec_aux_hysteresis
+    name: "Service | Auxiliary Heater | ATEC Hysteresis (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_atec_aux_hysteresis,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_atec_aux_hysteresis));
+  - platform: template
+    id: cm930u_value_svc_atec_aux_dhw_stop
+    name: "Service | Auxiliary Heater | ATEC Hot Water Stop Temperature (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_atec_aux_dhw_stop,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_atec_aux_dhw_stop));
+  - platform: template
+    id: cm930u_value_svc_atec_aux_start_delay
+    name: "Service | Auxiliary Heater | ATEC Start Delay (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "min"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_atec_aux_start_delay,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_atec_aux_start_delay));
+  - platform: template
+    id: cm930u_value_svc_ext_aux_enabled
+    name: "Service | Auxiliary Heater | External Heater Enabled (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_ext_aux_enabled,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_ext_aux_enabled));
+  - platform: template
+    id: cm930u_value_svc_atec_ext_aux_legionella
+    name: "Service | Auxiliary Heater | ATEC External Heater Antilegionella Enabled (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_atec_ext_aux_legionella,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_atec_ext_aux_legionella));
+  - platform: template
+    id: cm930u_value_svc_atec_ext_aux_shunt_time
+    name: "Service | Auxiliary Heater | ATEC External Heater Shunt Regulation Interval (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "s"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_atec_ext_aux_shunt_time,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_atec_ext_aux_shunt_time));
+  - platform: template
+    id: cm930u_value_svc_itec_ext_aux_pid_limit
+    name: "Service | Auxiliary Heater | iTec External Heater PID Heat Limit (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_itec_ext_aux_pid_limit,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_itec_ext_aux_pid_limit));
+  - platform: template
+    id: cm930u_value_svc_itec_ext_aux_offset
+    name: "Service | Auxiliary Heater | iTec External Heater Temperature Offset (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_itec_ext_aux_offset,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_itec_ext_aux_offset));
+  - platform: template
+    id: cm930u_value_svc_atec_aux_integral_start
+    name: "Service | Auxiliary Heater | ATEC Internal Heater Integral Start"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_atec_aux_integral_start,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_atec_aux_integral_start));
+  - platform: template
+    id: cm930u_value_svc_atec_ext_aux_integral_start
+    name: "Service | Auxiliary Heater | ATEC External Heater Integral Start"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_atec_ext_aux_integral_start,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_atec_ext_aux_integral_start));

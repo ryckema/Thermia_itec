@@ -1,0 +1,3 @@
+>-
+  static const uint32_t k[4]={${thermia_native_dcm_key_0}, ${thermia_native_dcm_key_1}, ${thermia_native_dcm_key_2}, ${thermia_native_dcm_key_3}};
+  return ::thermia_clean::local_approval::encrypt(k,challenge,response);

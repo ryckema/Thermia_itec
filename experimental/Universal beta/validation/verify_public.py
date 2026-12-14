@@ -30,9 +30,9 @@ def assemble(model,profile,base=None):
  root=load(ROOT/'thermia.yaml') if base is None else base
  assert set(root)=={'substitutions','packages'}
  assert root['packages']=={
-  'thermia':{'tag':'include','value':'packages/profiles/${heatpump_model}/${firmware_profile}.yaml'},
+  'thermia':{'tag':'include','value':"${'xtr_core/thermia_core.yaml' if heatpump_model == 'xtr' else 'packages/profiles/' + heatpump_model + '/' + firmware_profile + '.yaml'}"},
   'release_info':{'tag':'include','value':'packages/release_info.yaml'},
-  'oem_hours':{'tag':'include','value':"packages/oem_telemetry/${'hours_passive' if firmware_profile == 'passive' else 'hours_native'}.yaml"}
+  'oem_hours':{'tag':'include','value':"packages/oem_telemetry/${'disabled' if heatpump_model == 'xtr' else ('hours_passive' if firmware_profile == 'passive' else 'hours_native')}.yaml"}
  }
  p=contained(ROOT/'packages/profiles'/model/(profile+'.yaml'));selected=load(p)
  # Reconstruct the frozen 1.0 base digests for comparison only. Live XTR
@@ -100,7 +100,7 @@ def check_additions(cfg,profile):
  hours=load(ROOT/'packages/oem_telemetry'/('hours_passive.yaml' if profile=='passive' else 'hours_native.yaml'))
  assert set(release)=={'text_sensor'} and set(hours)=={'sensor'}
  assert len(release['text_sensor'])==1 and release['text_sensor'][0]['id']=='thermia_universal_distribution'
- assert '1.1.1 Experimental / PUBLIC' in release['text_sensor'][0]['lambda']
+ assert '1.2.0 XTR Core Experimental / PUBLIC' in release['text_sensor'][0]['lambda']
  assert len(hours['sensor'])==5 and {e['id'] for e in hours['sensor']}==HOUR_IDS
  base_ids={e['id'] for group in cfg.values() if isinstance(group,list) for e in group if isinstance(e,dict) and 'id' in e}
  assert not (base_ids & (HOUR_IDS|{'thermia_universal_distribution'}))
@@ -156,8 +156,39 @@ def main():
   assert '../../../components/thermia_itec/local_approval_provider.h' in deps
   assert (ROOT/'components/thermia_itec/local_approval_provider.h').is_file()
  print('XTR dynamic/static auth candidate SOURCE checks PASS (2 native profiles)')
+ # Modern XTR core is a separately resolved source path: this does not
+ # overwrite or blend the five older model families at build time.
+ x=ROOT/'xtr_core'
+ assert len(list((x/'components/thermia_itec').glob('*.h')))>=70
+ assert len(list((x/'packages').rglob('*.yaml')))>=130
+ assert load(ROOT/'packages/oem_telemetry/disabled.yaml')=={}
+ core=load(x/'thermia_core.yaml')
+ assert core['substitutions']['thermia_core_version']=='1.9.35-universal.1'
+ assert core['substitutions']['thermia_source_id']=='18d43faf715decf94d02'
+ assert all(core['substitutions']['thermia_native_dcm_key_'+str(i)]=='0u' for i in range(4))
+ assert 'native_approval_keys' not in core['packages']
+ assert core['packages']['thermia']['value']=='packages/profiles/${heatpump_model}/${firmware_profile}.yaml'
+ assert (x/'packages/oem_telemetry/alarms_native.yaml').is_file()
+ assert (x/'packages/oem_telemetry/native_onboarding.yaml').is_file()
+ assert (x/'packages/energy_metered/active.yaml').is_file()
+ assert (x/'packages/ai_telemetry/contract.yaml').is_file()
+ for profile in ('passive','dcm_read_only','write_user','service'):
+  path=x/'packages/profiles/xtr'/(profile+'.yaml')
+  body=path.read_text()
+  assert body.count('uart: !include')==1
+  for rel in re.findall(r'!include(?:\s+\{file:\s*)?\s*(\.\./\.\./modules/[\w/.-]+\.yaml)',body):
+   assert contained(path.parent/rel).is_file(),(profile,rel)
+  if profile!='passive':
+   assert "cm930_private_approval_enabled:" in body and "if " in body
+   assert "cm930_private_approval_body: !include" in body
+   assert "uart/89ae0a39a6bacaff69cd.yaml" in body
+ assert 'if (${' in (x/'packages/modules/uart/89ae0a39a6bacaff69cd.yaml').read_text()
+ assert 'known_challenge[29]' in (x/'packages/modules/uart/89ae0a39a6bacaff69cd.yaml').read_text()
+ assert 'known_response[21]' in (x/'packages/modules/uart/89ae0a39a6bacaff69cd.yaml').read_text()
+ print('Modern XTR 1.9.35 core + Service profile and auth selection SOURCE checks PASS')
+
  try:assemble('xtr','service')
  except ValueError:pass
  else:raise AssertionError('Service selector accepted')
- print(len(seen),'base profiles; Service rejected; all modules accounted for; release overlays checked')
+ print(len(seen),'legacy baseline profiles; modern XTR Service available; release overlays checked')
 if __name__=='__main__':main()

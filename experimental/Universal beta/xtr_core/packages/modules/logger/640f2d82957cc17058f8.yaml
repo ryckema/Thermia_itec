@@ -1,0 +1,9 @@
+level: WARN
+baud_rate: 0
+logs:
+  thermia: WARN
+  thermia_persist: WARN
+  thermia_write: WARN
+  thermia_native_optional: WARN
+  thermia_exp411: WARN
+  thermia_calendar_reader: WARN

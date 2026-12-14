@@ -1,0 +1,21 @@
+#ifdef THERMIA_MODEL_TARGET_ROWS
+// Exact native targets inherited from Core 0.3. No admission grant.
+  {"iTec SPLIT 6kW 1N / 2.3.0 (DCM automatic beta)", 230u, 2u},
+  {"iTec SPLIT 6kW 1N / 2.3.2 (DCM automatic beta)", 232u, 2u},
+  {"iTec SPLIT 6kW 1N / 2.4.0 (DCM automatic beta)", 240u, 2u},
+  {"iTec SPLIT 6kW 1N / 2.4.1 (DCM automatic beta)", 241u, 2u},
+  {"iTec SPLIT 6kW 1N / 2.4.2 (DCM automatic beta)", 242u, 2u},
+  {"iTec SPLIT 6kW 1N / 2.4.3 (DCM automatic beta)", 243u, 2u},
+  {"iTec SPLIT 9kW 1N / 2.3.0 (DCM automatic beta)", 230u, 7u},
+  {"iTec SPLIT 9kW 1N / 2.3.2 (DCM automatic beta)", 232u, 7u},
+  {"iTec SPLIT 9kW 1N / 2.4.0 (DCM automatic beta)", 240u, 7u},
+  {"iTec SPLIT 9kW 1N / 2.4.1 (DCM automatic beta)", 241u, 7u},
+  {"iTec SPLIT 9kW 1N / 2.4.2 (DCM automatic beta)", 242u, 7u},
+  {"iTec SPLIT 9kW 1N / 2.4.3 (DCM automatic beta)", 243u, 7u},
+  {"iTec SPLIT 9kW 3N / 2.3.0 (DCM automatic beta)", 230u, 8u},
+  {"iTec SPLIT 9kW 3N / 2.3.2 (DCM automatic beta)", 232u, 8u},
+  {"iTec SPLIT 9kW 3N / 2.4.0 (DCM automatic beta)", 240u, 8u},
+  {"iTec SPLIT 9kW 3N / 2.4.1 (DCM automatic beta)", 241u, 8u},
+  {"iTec SPLIT 9kW 3N / 2.4.2 (DCM automatic beta)", 242u, 8u},
+  {"iTec SPLIT 9kW 3N / 2.4.3 (DCM automatic beta)", 243u, 8u},
+#endif

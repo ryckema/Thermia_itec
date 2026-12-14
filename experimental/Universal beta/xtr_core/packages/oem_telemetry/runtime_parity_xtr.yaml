@@ -1,0 +1,33 @@
+# Existing XTR candidate entities only. The same selected-source OEM decoder
+# supplies both values; no new native request or receipt.
+sensor:
+  - id: !extend w65_defrost_since
+    lambda: |-
+      const auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      const auto read=::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value=engine.common_xtr_selected()&&read?read(::thermia_clean::universal_rc3::cm930_decode::oem_odu_defrost_elapsed):NAN;
+      static uint32_t last_emitted=0u;
+      return ::thermia_clean::publication::number_with_heartbeat(std::optional<float>{value},*id(w65_defrost_since),millis(),last_emitted);
+  - id: !extend w65_defrost_duration
+    lambda: |-
+      const auto& engine=::thermia_clean::native_engine::native_engine_instance();
+      const auto read=::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value=engine.common_xtr_selected()&&read?read(::thermia_clean::universal_rc3::cm930_decode::oem_odu_defrost_duration):NAN;
+      static uint32_t last_emitted=0u;
+      return ::thermia_clean::publication::number_with_heartbeat(std::optional<float>{value},*id(w65_defrost_duration),millis(),last_emitted);
+  # The old OEM labels are misleading on XTR: 087D increments while heating.
+  # Preserve their definitions/IDs and other models' existing behavior in ALL.
+  - id: !extend cm930u_value_oem_odu_defrost_elapsed
+    internal: ${heatpump_model == 'xtr'}
+    update_interval: ${'never' if heatpump_model == 'xtr' else '15s'}
+    lambda: |-
+      const auto read=::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value=read&&!::thermia_clean::native_engine::native_engine_instance().common_xtr_selected()?read(::thermia_clean::universal_rc3::cm930_decode::oem_odu_defrost_elapsed):NAN;
+      return ::thermia_clean::publication::number_if_changed(value,*id(cm930u_value_oem_odu_defrost_elapsed));
+  - id: !extend cm930u_value_oem_odu_defrost_duration
+    internal: ${heatpump_model == 'xtr'}
+    update_interval: ${'never' if heatpump_model == 'xtr' else '15s'}
+    lambda: |-
+      const auto read=::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value=read&&!::thermia_clean::native_engine::native_engine_instance().common_xtr_selected()?read(::thermia_clean::universal_rc3::cm930_decode::oem_odu_defrost_duration):NAN;
+      return ::thermia_clean::publication::number_if_changed(value,*id(cm930u_value_oem_odu_defrost_duration));

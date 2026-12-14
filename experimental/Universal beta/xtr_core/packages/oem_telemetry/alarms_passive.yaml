@@ -1,0 +1,9 @@
+# Keep the existing summary/count IDs and polling interval; no extra entities.
+text_sensor:
+  - id: !extend rc5_alarm_summary
+    internal: false
+    update_interval: 5s
+sensor:
+  - id: !extend rc5_alarm_count
+    internal: false
+    update_interval: 5s

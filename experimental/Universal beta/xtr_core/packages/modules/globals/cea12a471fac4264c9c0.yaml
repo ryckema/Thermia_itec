@@ -1,0 +1,8 @@
+- id: core08_energy_checkpoint
+  type: "std::array<uint64_t, 102>"
+  restore_value: yes
+  initial_value: "std::array<uint64_t, 102>{}"
+- id: core093_lifetime_checkpoint
+  type: "std::array<uint64_t, 32>"
+  restore_value: yes
+  initial_value: "std::array<uint64_t, 32>{}"

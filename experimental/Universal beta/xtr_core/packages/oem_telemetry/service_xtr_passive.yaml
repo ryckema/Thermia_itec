@@ -1,0 +1,134 @@
+# Exact observed XTR 2.4.2/product 23, read-only observation cache; no native overlay.
+sensor:
+  - platform: template
+    id: cm930u_value_svc_xtr_heat_start
+    name: "Service | Heating | Start (XTR Reference)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°min"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_xtr_heat_start,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_xtr_heat_start));
+  - platform: template
+    id: cm930u_value_svc_xtr_heat_stop
+    name: "Service | Heating | Stop (XTR Reference)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°min"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_xtr_heat_stop,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_xtr_heat_stop));
+  - platform: template
+    id: cm930u_value_svc_xtr_startup_time
+    name: "Service | Heating | Startup Time (XTR Reference)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "min"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_xtr_startup_time,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_xtr_startup_time));
+  - platform: template
+    id: cm930u_value_svc_xtr_heating_time
+    name: "Service | Heating | Maximum Production Time (XTR Reference)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "min"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_xtr_heating_time,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_xtr_heating_time));
+  - platform: template
+    id: cm930u_value_svc_xtr_optimum_start
+    name: "Service | Optimum | Start Flow Heating (XTR Reference)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "%"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_xtr_optimum_start,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_xtr_optimum_start));
+  - platform: template
+    id: cm930u_value_svc_xtr_optimum_idle
+    name: "Service | Optimum | Idle Flow (XTR Reference)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "%"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_xtr_optimum_idle,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_xtr_optimum_idle));
+  - platform: template
+    id: cm930u_value_svc_xtr_optimum_heat_max
+    name: "Service | Optimum | Maximum Heating Flow (XTR Reference)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "%"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_xtr_optimum_heat_max,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_xtr_optimum_heat_max));
+  - platform: template
+    id: cm930u_value_svc_xtr_optimum_heat_min
+    name: "Service | Optimum | Minimum Heating Flow (XTR Reference)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "%"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_xtr_optimum_heat_min,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_xtr_optimum_heat_min));
+  - platform: template
+    id: cm930u_value_svc_xtr_optimum_dhw_min
+    name: "Service | Optimum | Minimum Hot Water Flow (XTR Reference)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "%"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_xtr_optimum_dhw_min,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_xtr_optimum_dhw_min));
+  - platform: template
+    id: cm930u_value_svc_xtr_optimum_cool_min
+    name: "Service | Optimum | Minimum Cooling Flow (XTR Reference)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "%"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_xtr_optimum_cool_min,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_xtr_optimum_cool_min));
+  - platform: template
+    id: cm930u_value_svc_xtr_optimum_dhw_charge_max
+    name: "Service | Optimum | Maximum Hot Water Charge (XTR Reference)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_xtr_optimum_dhw_charge_max,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_xtr_optimum_dhw_charge_max));
+  - platform: template
+    id: cm930u_value_svc_xtr_optimum_dhw_charge_min
+    name: "Service | Optimum | Minimum Hot Water Charge (XTR Reference)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::svc_xtr_optimum_dhw_charge_min,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_svc_xtr_optimum_dhw_charge_min));

@@ -1,0 +1,67 @@
+# OEM operating-hour counters, read-only; existing controller cache.
+sensor:
+  - platform: template
+    id: cm930u_value_cooling_hours
+    name: "Cooling | Total Running Time (OEM Source)"
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 0
+    unit_of_measurement: "h"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::cooling_hours,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_cooling_hours));
+  - platform: template
+    id: cm930u_value_aux1_hours
+    name: "Auxiliary Heating | Stage 1 Running Time (OEM Source)"
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 0
+    unit_of_measurement: "h"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::aux1_hours,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_aux1_hours));
+  - platform: template
+    id: cm930u_value_aux2_hours
+    name: "Auxiliary Heating | Stage 2 Running Time (OEM Source)"
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 0
+    unit_of_measurement: "h"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::aux2_hours,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_aux2_hours));
+  - platform: template
+    id: cm930u_value_aux3_hours
+    name: "Auxiliary Heating | Stage 3 Running Time (OEM Source)"
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 0
+    unit_of_measurement: "h"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::aux3_hours,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_aux3_hours));
+  - platform: template
+    id: cm930u_value_external_aux_hours
+    name: "Auxiliary Heating | External Heater Running Time (OEM Source)"
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 0
+    unit_of_measurement: "h"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 30s
+    lambda: |-
+      const float value = ::thermia_clean::universal::monitor().value(::thermia_clean::universal::cm930_decode::external_aux_hours,millis());
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_external_aux_hours));

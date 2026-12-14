@@ -1,0 +1,92 @@
+# Optional family-qualified OEM hydraulics, read-only existing cache; no new requests.
+sensor:
+  - platform: template
+    id: cm930u_value_hydraulic_distribution1_target
+    name: "Distribution Circuit 1 | Desired Temperature (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    device_class: temperature
+    unit_of_measurement: "°C"
+    update_interval: 10s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::hydraulic_distribution1_target) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_hydraulic_distribution1_target));
+  - platform: template
+    id: cm930u_value_hydraulic_distribution2_target
+    name: "Distribution Circuit 2 | Desired Temperature (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    device_class: temperature
+    unit_of_measurement: "°C"
+    update_interval: 10s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::hydraulic_distribution2_target) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_hydraulic_distribution2_target));
+  - platform: template
+    id: cm930u_value_hydraulic_distribution1_constant
+    name: "Distribution Circuit 1 | Constant Temperature (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    device_class: temperature
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::hydraulic_distribution1_constant) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_hydraulic_distribution1_constant));
+  - platform: template
+    id: cm930u_value_hydraulic_distribution2_constant
+    name: "Distribution Circuit 2 | Constant Temperature (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    device_class: temperature
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::hydraulic_distribution2_constant) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_hydraulic_distribution2_constant));
+  - platform: template
+    id: cm930u_value_hydraulic_pool_start
+    name: "Pool | Start Temperature (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    device_class: temperature
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::hydraulic_pool_start) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_hydraulic_pool_start));
+  - platform: template
+    id: cm930u_value_hydraulic_pool_stop
+    name: "Pool | Stop Temperature (iTec OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    device_class: temperature
+    unit_of_measurement: "°C"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::hydraulic_pool_stop) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_hydraulic_pool_stop));
+  - platform: template
+    id: cm930u_value_hydraulic_buffer_calibration
+    name: "Buffer Tank | Configured Sensor Offset (OEM Source)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    unit_of_measurement: "K"
+    update_interval: 30s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::hydraulic_buffer_calibration) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_hydraulic_buffer_calibration));

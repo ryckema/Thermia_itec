@@ -1,0 +1,12 @@
+# Always available, independent of the optional detailed export.
+text_sensor:
+- platform: template
+  id: thermia_telemetry_contract
+  name: "Diagnostic | Telemetry Contract"
+  entity_category: diagnostic
+  update_interval: 60s
+  lambda: |-
+    const std::string v=R"thermia({"schema":"1.0.0","cap":"1.0.0","fw":"${thermia_core_version}","src":"${thermia_source_id}","git":"${thermia_git_commit}","model":"${heatpump_model}","profile":"${firmware_profile}","enabled":${'true' if (thermal_ai_enabled | string | lower) == 'true' else 'false'}})thermia";
+    if(v.size()>255u)return {"{\"error\":\"metadata_overflow\"}"};
+    if(id(thermia_telemetry_contract).has_state()&&id(thermia_telemetry_contract).state==v)return {};
+    return {v};

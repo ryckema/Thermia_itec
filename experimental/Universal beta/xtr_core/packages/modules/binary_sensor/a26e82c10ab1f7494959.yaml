@@ -1,0 +1,253 @@
+- platform: template
+  id: core098_svc63_odu_flow
+  name: "Outdoor Unit | Flow Detected"
+  internal: ${(not show_xtr)}
+- platform: template
+  id: core098_svc63_odu_fourway
+  name: "Outdoor Unit | Four-Way Valve Active"
+  internal: ${(not show_xtr)}
+  disabled_by_default: true
+- platform: template
+  id: core098_m6p_native_044c
+  name: "Cooling | Room Sensor"
+  internal: ${((cm930_hide_legacy_controls) | string | lower == "true") or (not show_xtr)}
+- platform: template
+  id: e851_defrost
+  name: "Operation | Defrost Active"
+  icon: mdi:snowflake-melt
+- platform: template
+  id: dev084_known_fault
+  name: "Alarms | Known Operating Fault"
+  device_class: problem
+- platform: template
+  id: dev082_compressor_sample_fresh
+  name: "Diagnostic | Compressor Sample Fresh"
+  internal: ${(not show_advanced_diagnostics)}
+  disabled_by_default: true
+  entity_category: diagnostic
+  lambda: |-
+    const uint32_t t=::thermia_clean::migration_runtime::runtime().universal.user_c8_compressor_sample_ms;
+    return ::thermia_clean::migration_runtime::runtime().telemetry.thermia_compressor_state_initialized && t &&
+      uint32_t(millis()-t)<=30000u && id(thermia_compressor_running).has_state();
+- platform: template
+  id: dev082_defrost_sample_fresh
+  name: "Diagnostic | OEM Defrost Sample Fresh"
+  internal: ${(not show_advanced_diagnostics)}
+  disabled_by_default: true
+  entity_category: diagnostic
+  lambda: |-
+    const uint32_t now=millis(), epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
+    if (!epoch || !::thermia_clean::migration_runtime::runtime().session.write_active || ::thermia_clean::migration_runtime::runtime().session.write_stage!=40u ||
+        !::thermia_clean::core_helpers::native_session_identity(epoch,::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch,::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_epoch,::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_version) ||
+        (::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state!=4u && ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state!=5u) ||
+        (::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state!=1u && ::thermia_clean::migration_runtime::runtime().session.main01_cm930_shadow_state!=2u) ||
+        !::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms || uint32_t(now-::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms)>10000u) return false;
+    const uint32_t stamp=::thermia_clean::migration_runtime::runtime().telemetry.w2r65_0820_ms;
+    return ::thermia_clean::migration_runtime::runtime().telemetry.native_odu_comp_down_epoch==epoch && stamp &&
+      ::thermia_clean::core_helpers::native_stamp_since_floor(stamp,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,now) &&
+      uint32_t(now-stamp)<=30000u && ::thermia_clean::migration_runtime::runtime().telemetry.w2r65_0820_words[15u]!=0xFFFFu;
+- platform: template
+  id: dev081_defrost_oem
+  name: "Operation | Defrost Active (OEM Source)"
+  internal: ${(not show_advanced_diagnostics)}
+  icon: mdi:snowflake-melt
+- platform: template
+  id: dev081_defrost_direct
+  name: "Outdoor Unit | Defrost Active Candidate 0015"
+  internal: ${(not show_advanced_diagnostics)}
+  entity_category: diagnostic
+  disabled_by_default: true
+  icon: mdi:snowflake-melt
+- platform: template
+  id: native_odu_compressor_down_alarm
+  name: "Alarms | Outdoor Compressor Down"
+  device_class: problem
+- platform: template
+  id: w2r59_write_user_enabled
+  name: "Diagnostic | Write User Enabled"
+  disabled_by_default: true
+  entity_category: diagnostic
+  lambda: |-
+    if(::thermia_clean::native_engine::native_engine_instance().routine_scalar_route_selected(false))return ::thermia_clean::native_engine::native_engine_instance().routine_user_enabled(millis(),true);
+    return ::thermia_clean::native_build_policy::user_parameter_control &&
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r25_heating_session_active &&
+      ::thermia_clean::migration_runtime::runtime().session.write_arm_ms!=0u &&
+      ::thermia_clean::migration_runtime::runtime().transactions.w2r25_heating_session_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+      ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
+      ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==5u &&
+      ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+      ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
+- platform: template
+  id: thermia_write_config_synced_sensor
+  name: "Diagnostic | Controller Settings Synced"
+  disabled_by_default: true
+  entity_category: diagnostic
+  lambda: |-
+    return ::thermia_clean::migration_runtime::runtime().session.write_config_synced;
+- platform: template
+  id: thermia_bus_healthy
+  name: "Diagnostic | Bus Healthy"
+  device_class: connectivity
+  entity_category: diagnostic
+- platform: template
+  id: thermia_compressor_running
+  name: "Compressor | Running"
+  device_class: running
+- platform: template
+  id: thermia_compressor_starting
+  name: "Compressor | Starting"
+  device_class: running
+- platform: template
+  id: thermia_outdoor_fan_running
+  name: "Outdoor Unit | Fan Running"
+  device_class: running
+- platform: template
+  id: thermia_outdoor_unit_enabled
+  name: "Outdoor Unit | Run Enable Acknowledged"
+  entity_category: diagnostic
+  disabled_by_default: true
+  device_class: running
+- platform: template
+  id: thermia_heating_context
+  name: "Operation | Heating Context"
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: thermia_dhw_context
+  name: "Operation | Hot Water Context"
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: thermia_cooling_context
+  name: "Operation | Cooling Context"
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: thermia_heating_active
+  name: "Operation | Heating Active"
+  device_class: running
+- platform: template
+  id: thermia_dhw_active
+  name: "Operation | Hot Water Active"
+  device_class: running
+- platform: template
+  id: thermia_cooling_active
+  name: "Operation | Cooling Active"
+  device_class: running
+- platform: template
+  id: thermia_room_boost_request
+  name: "Advanced Diagnostics | Room Sensor Control Flag B3C6"
+  internal: ${(not show_advanced_diagnostics)}
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: thermia_outdoor_unit_command_0007
+  name: "Advanced Diagnostics | Outdoor Unit Cycle Request 0007"
+  internal: ${(not show_advanced_diagnostics)}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: thermia_outdoor_unit_command_0008
+  name: "Advanced Diagnostics | Outdoor Unit Run Enable 0008"
+  internal: ${(not show_advanced_diagnostics)}
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: thermia_eco_auxiliary_heater_stage_1
+  internal: ${ (not show_eco) }
+  name: "Auxiliary Heating | Stage 1 (Eco 8)"
+  device_class: heat
+  icon: mdi:heating-coil
+- platform: template
+  id: thermia_eco_auxiliary_heater_stage_2
+  internal: ${ (not show_eco) }
+  name: "Auxiliary Heating | Stage 2 (Eco 8)"
+  device_class: heat
+  icon: mdi:heating-coil
+- platform: template
+  id: thermia_eco_bypass_cooling_output
+  internal: ${ (not show_eco) }
+  name: "Cooling | Bypass Output (Eco 8)"
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: thermia_eco_potential_free_output
+  internal: ${ (not show_eco) }
+  name: "Installation | Potential-Free Output (Eco 8)"
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: thermia_eco_external_aux_output
+  internal: ${ (not show_eco) }
+  name: "Auxiliary Heating | External Heater Output (Eco 8)"
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: thermia_a80c_flag_0x10
+  internal: ${ (not show_advanced_diagnostics) }
+  name: "Advanced Diagnostics | Controller A80C Flag 0x10"
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: thermia_a80c_flag_0x20
+  internal: ${ (not show_advanced_diagnostics) }
+  name: "Advanced Diagnostics | Controller A80C Flag 0x20"
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: thermia_a80e_flag_0x08
+  internal: ${ (not show_advanced_diagnostics) }
+  name: "Advanced Diagnostics | Controller A80E Flag 0x08"
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: thermia_a80e_flag_0x20
+  internal: ${ (not show_advanced_diagnostics) }
+  name: "Advanced Diagnostics | Controller A80E Periodic Flag 0x20"
+  entity_category: diagnostic
+  disabled_by_default: true
+- platform: template
+  id: thermia_write_active
+  name: "Diagnostic | Native Session Armed"
+  disabled_by_default: true
+  entity_category: diagnostic
+- platform: template
+  id: thermia_write_runtime_active_sensor
+  disabled_by_default: true
+  name: "Diagnostic | Native Runtime Active"
+  entity_category: diagnostic
+- platform: template
+  id: thermia_write_write_confirmed_sensor
+  disabled_by_default: true
+  name: "Diagnostic | Last Write Confirmed"
+  entity_category: diagnostic
+- platform: template
+  id: core12_aux_stage1_output
+  name: "Auxiliary Heating | Stage 1 Relay Command (OEM)"
+  internal: ${not show_xtr}
+  icon: mdi:heating-coil
+  device_class: running
+- platform: template
+  id: core12_aux_stage2_output
+  name: "Auxiliary Heating | Stage 2 Relay Command (OEM)"
+  internal: ${not show_xtr}
+  icon: mdi:heating-coil
+  device_class: running
+- platform: template
+  id: core12_aux_stage3_output
+  name: "Auxiliary Heating | Stage 3 Relay Command (OEM)"
+  internal: ${not show_xtr}
+  icon: mdi:heating-coil
+  device_class: running
+- platform: template
+  id: core12_aux_external_output
+  name: "Auxiliary Heating | External Heater Relay Command (OEM)"
+  internal: ${not show_xtr}
+  icon: mdi:heating-coil
+  device_class: running
+- platform: template
+  id: core12_aux_potential_free_output
+  name: "Auxiliary Heating | External Heater Potential-Free Output (OEM)"
+  internal: ${not show_xtr}
+  icon: mdi:heating-coil
+  device_class: running

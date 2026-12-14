@@ -1,0 +1,305 @@
+- id: svc36_request
+  mode: single
+  parameters:
+    word_offset: int
+    requested: float
+  then:
+  - lambda: |-
+      (void)0; // Profile: disabled semantic script.
+- id: svc6f14_one_shot_serialized
+  mode: single
+  then:
+  - lambda: |-
+      const uint32_t now=millis();
+      const uint32_t last=::thermia_clean::migration_runtime::runtime().transport.thermia_last_valid_frame_ms;
+      const bool fresh=last!=0u && now>=last && (now-last)<=1500UL;
+      const bool crc_clean=::thermia_clean::migration_runtime::runtime().transport.s92_v5_crc_shadow_disagreements==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.s92_v5_ambiguous_count==0u;
+      // FIX1: the epoch baselines below are only defined after S92 START.
+      // On a passive/idle boot, require 5 seconds of unchanged actual RX
+      // counters instead. Historical counts must not masquerade as fresh
+      // session corruption; new errors always reset the passive timer.
+      const bool epoch_integrity=::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count==::thermia_clean::migration_runtime::runtime().session.write_drop_baseline &&
+        ::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count==::thermia_clean::migration_runtime::runtime().session.write_resync_baseline;
+      const bool passive_integrity=::thermia_clean::migration_runtime::runtime().session.svc6f1_passive_integrity_ms!=0u &&
+        now>=::thermia_clean::migration_runtime::runtime().session.svc6f1_passive_integrity_ms &&
+        (now-::thermia_clean::migration_runtime::runtime().session.svc6f1_passive_integrity_ms)>=5000UL &&
+        ::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count==::thermia_clean::migration_runtime::runtime().session.svc6f1_passive_drops &&
+        ::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count==::thermia_clean::migration_runtime::runtime().session.svc6f1_passive_resync &&
+        ::thermia_clean::migration_runtime::runtime().transport.s92_v5_crc_shadow_checked>=10u;
+      // Physical peer replies are always fatal to this one-shot, whether
+      // the proposed session is active or passive; no owner is inferred.
+      const bool no_peer=!::thermia_clean::migration_runtime::runtime().session.svc32_peer_latched && ::thermia_clean::migration_runtime::runtime().session.c5bo_peer_native_reply_seen==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc17_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc16_ack_count==0u;
+      const bool clean=fresh && crc_clean && no_peer &&
+        (::thermia_clean::migration_runtime::runtime().session.write_active?epoch_integrity:passive_integrity);
+      const bool idle=::thermia_clean::migration_runtime::runtime().transactions.write_write_state==0u &&
+        !::thermia_clean::migration_runtime::runtime().transactions.write_pending_valid && ::thermia_clean::migration_runtime::runtime().transactions.write_dirty_mask==0u &&
+        !::thermia_clean::migration_registers::refresh().write_delayed_refresh_pending &&
+        0u==0u && ::thermia_clean::migration_runtime::runtime().transactions.native_cfg_cooling_dirty_mask==0u &&
+        !false && !false &&
+        !::thermia_clean::migration_registers::refresh().main01_m6_refresh_active && !::thermia_clean::migration_registers::refresh().native_app_flags[0];
+      const bool retained=::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==2u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch==0u &&
+        ::thermia_clean::migration_runtime::runtime().session.write_arm_ms!=0u && uint32_t(now-::thermia_clean::migration_runtime::runtime().session.write_arm_ms)<=45000UL;
+      // FIX6: the active AUTO route remains distinct from the W2R34
+      // manually restarted route. The previous M6=7 state has NO owner,
+      // NO TX permission and NO transferable 085F ACKs. We accept it as a
+      // starting point ONLY after the existing M6 timeout has actually
+      // ended (stage99, RX-only), clean passive RX is stable for >=5s,
+      // and the earlier W2R33 consumption came solely from W2R36 AUTO.
+      const bool untouched=!::thermia_clean::migration_runtime::runtime().session.write_active &&
+        ::thermia_clean::migration_runtime::runtime().session.write_stage==99u && ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==7u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch==0u;
+      // SVC18: explicitly requested fresh-ESP passive rejoin, without
+      // assuming the controller restarted. M6=0 / stage=0 contains NO
+      // inherited owner. The existing W2R33/S92 one-shot remains the
+      // only route allowed to respond to genuine controller traffic.
+      const bool passive_start=!::thermia_clean::migration_runtime::runtime().session.write_active &&
+        ::thermia_clean::migration_runtime::runtime().session.write_stage==0u && ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==0u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_native_accepted_epoch==0u &&
+        ::thermia_clean::migration_runtime::runtime().session.write_runtime_0708_reply_count==0u &&
+        !::thermia_clean::migration_runtime::runtime().session.write_tx_used;
+      const bool svc6f5_evidenced_active_role=retained &&
+        ::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        (::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_role==1u || ::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_role==2u) &&
+        ::thermia_clean::migration_runtime::runtime().session.c5cd_auto_entry_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
+      const bool auto_trial_same=retained && ::thermia_clean::migration_runtime::runtime().session.w2r33_trial_used &&
+        ::thermia_clean::migration_runtime::runtime().session.w2r33_trial_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().session.w2r36_auto_attempt_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        !::thermia_clean::migration_runtime::runtime().session.w2r33_trial_0884_sent;
+      // The AUTO spent its own W2R33 token; the user has not yet run the
+      // FIX6 manual trial. This permits ONE fresh manual W2R34 trial, not
+      // reuse of the old epoch, an ABORT, or a previous user experiment.
+      const bool auto_trial_consumed=untouched && ::thermia_clean::migration_runtime::runtime().session.w2r33_trial_used &&
+        ::thermia_clean::migration_registers::refresh().svc39_expired_auto_epoch!=0u &&
+        ::thermia_clean::migration_registers::refresh().svc39_expired_auto_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().session.w2r36_auto_attempt_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().session.w2r33_trial_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().session.w2r36_confirmed_epoch==0u &&
+        ::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_role==2u &&
+        ::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        !::thermia_clean::migration_runtime::runtime().session.svc32_peer_latched && epoch_integrity &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc16_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc03_count==0u;
+      const bool manual_w2r34_new=(untouched || passive_start) &&
+        (!::thermia_clean::migration_runtime::runtime().session.w2r33_trial_used || auto_trial_consumed) &&
+        // DEV039: failed AUTO transport counts are historical, not owner
+        // proof. The existing fresh START below clears them before TX.
+        (::thermia_clean::migration_runtime::runtime().session.write_runtime_0708_reply_count==0u || auto_trial_consumed) &&
+        !::thermia_clean::migration_runtime::runtime().session.write_tx_used && !::thermia_clean::migration_runtime::runtime().session.write_resume_started &&
+        !::thermia_clean::migration_runtime::runtime().session.write_hot_rejoin_in_progress &&
+        ::thermia_clean::migration_runtime::runtime().session.c5bo_peer_native_reply_seen==0u;
+      // SVC18: a prior manual START already created a clean M6=2 epoch.
+      // Its 085F/0884 trial was NOT armed by that button. Allow the SAME
+      // user one-shot to arm the EXISTING W2R33 route in that epoch.
+      // This is not semantic acceptance or permission for 0708 before
+      // the original state machine verifies controller proof.
+      const bool manual_existing=retained &&
+        !::thermia_clean::migration_runtime::runtime().session.w2r33_trial_used &&
+        ::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_role==0u &&
+        ::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_epoch==0u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().session.s92_rejoin_approved &&
+        ::thermia_clean::migration_runtime::runtime().session.write_runtime_0708_reply_count==0u &&
+        !::thermia_clean::migration_runtime::runtime().session.write_tx_used;
+      ::thermia_clean::migration_runtime::runtime().session.svc6_hj_preflight=false;
+      ::thermia_clean::migration_runtime::runtime().session.svc6f6_manual_recovery_pending=false;
+      if (::thermia_clean::migration_runtime::runtime().session.svc6_hj_used || ::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched ||
+          (::thermia_clean::migration_runtime::runtime().session.w2r33_trial_used && !auto_trial_same && !auto_trial_consumed) ||
+          !clean || !idle ||
+          !(svc6f5_evidenced_active_role || manual_w2r34_new || manual_existing)) {
+        id(svc6_hj_status)->publish_state(
+          "PREPARED / NOT RUN / preflight denied; diagnostics in ESPHome log / NO TX");
+        do { if (${cm930_private_diagnostics}) { ESP_LOGW("thermia_write",
+          "[SVC6F2] HOT_REJOIN_PREFLIGHT_DENIED used=%u clean=%u idle=%u retained=%u inactive=%u abort=%u autoSame=%u autoRetireEligible=%u fresh=%u crc=%u peerFree=%u epochRX=%u passiveRX=%u passiveAge=%us resync=%u/%u drops=%u/%u peerReplies=%u p17=%u p16=%u trialUsed=%u NO_TX",
+          unsigned(::thermia_clean::migration_runtime::runtime().session.svc6_hj_used),unsigned(clean),unsigned(idle),
+          unsigned(retained),unsigned(untouched),unsigned(::thermia_clean::migration_runtime::runtime().session.w2r36_abort_latched),
+          unsigned(auto_trial_same),unsigned(auto_trial_consumed),
+          unsigned(fresh),unsigned(crc_clean),unsigned(no_peer),
+          unsigned(epoch_integrity),unsigned(passive_integrity),
+          unsigned(::thermia_clean::migration_runtime::runtime().session.svc6f1_passive_integrity_ms?
+            (now-::thermia_clean::migration_runtime::runtime().session.svc6f1_passive_integrity_ms)/1000u:0u),
+          unsigned(::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count),unsigned(::thermia_clean::migration_runtime::runtime().session.write_resync_baseline),
+          unsigned(::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count),unsigned(::thermia_clean::migration_runtime::runtime().session.write_drop_baseline),
+          unsigned(::thermia_clean::migration_runtime::runtime().session.c5bo_peer_native_reply_seen),
+          unsigned(::thermia_clean::migration_runtime::runtime().transport.write_peer_fc17_count),unsigned(::thermia_clean::migration_runtime::runtime().transport.write_peer_fc16_ack_count),
+          unsigned(::thermia_clean::migration_runtime::runtime().session.w2r33_trial_used)); } else { ESP_LOGW("cm930_beta", "Protocol guard or timeout event (private details withheld); inspect Native Session and Recovery Status"); } } while (false);
+        return;
+      }
+      // Consume user one-shot BEFORE any button dispatch. Retire an old
+      // AUTO-only W2R33 *RAM budget*, NOT its acknowledged frames, role,
+      // epoch or controller evidence. The separate S92 manual START below
+      // resets all per-session TX counters and legacy owner latches.
+      ::thermia_clean::migration_runtime::runtime().session.svc6_hj_used=true;
+      ::thermia_clean::migration_runtime::runtime().session.svc6_hj_preflight=true;
+      ::thermia_clean::migration_runtime::runtime().session.svc6f6_manual_recovery_pending=manual_w2r34_new || manual_existing;
+      ::thermia_clean::migration_runtime::runtime().session.svc6_hj_start_ms=now?now:1u;
+      if (manual_w2r34_new && auto_trial_consumed) {
+        ::thermia_clean::migration_registers::refresh().svc39_expired_auto_epoch=0u; // consume before fresh START, no repeat
+        ::thermia_clean::migration_runtime::runtime().session.w2r33_trial_used=false;
+        ::thermia_clean::migration_runtime::runtime().session.w2r33_trial_epoch=0u;
+        ::thermia_clean::migration_runtime::runtime().session.w2r33_trial_0884_sent=false;
+        (void)0;
+        ESP_LOGW("thermia_write",
+          "[SVC6F6] EXPIRED_AUTO_TOKEN_RETIRED oldEpoch=%u / NO_FRAME_PROOF_CARRIED / NO_TX",
+          unsigned(::thermia_clean::migration_runtime::runtime().session.write_arm_ms));
+      }
+      id(svc6_hj_status)->publish_state(
+        manual_w2r34_new
+          ? "RUNNING / PARTIAL / starting NEW W2R34 manual epoch; await REAL 085F / NO TX YET"
+          : (manual_existing
+             ? "RUNNING / PARTIAL / existing manual M6=2, arm guarded W2R33; await controller proof"
+             : "RUNNING / PARTIAL / adopted AUTO evidence; one scoped 0884 trial / NO TX YET"));
+      ESP_LOGW("thermia_write",
+        "[SVC18] USER_ONE_SHOT_INITIATED activeAuto=%u adoptedAuto=%u newManual=%u oldAutoOnly=%u oneShot=1 noInheritedACK=1 NO_TX",
+        unsigned(retained),unsigned(auto_trial_same),
+        unsigned(manual_w2r34_new || manual_existing),unsigned(auto_trial_consumed));
+  - if:
+      condition:
+        lambda: 'return ::thermia_clean::migration_runtime::runtime().session.svc6_hj_preflight && ::thermia_clean::migration_runtime::runtime().session.svc6f6_manual_recovery_pending
+          && !::thermia_clean::migration_runtime::runtime().session.write_active && (::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==7u
+          || ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==0u);'
+      then:
+      - button.press: s92_manual_dcm_start
+      - delay: 500ms
+  - if:
+      condition:
+        lambda: 'return ::thermia_clean::migration_runtime::runtime().session.svc6_hj_preflight && ::thermia_clean::migration_runtime::runtime().session.write_active
+          && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u && ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==2u
+          && !::thermia_clean::migration_runtime::runtime().session.w2r33_trial_used;'
+      then:
+      - button.press: w2r33_trial_start_button
+      - delay: 200ms
+  - lambda: |-
+      if (!::thermia_clean::migration_runtime::runtime().session.svc6_hj_preflight) return;
+      ::thermia_clean::migration_runtime::runtime().session.svc6_hj_preflight=false;
+      // A new manual W2R34 session has NOT yet seen a real 085F.
+      // It must stay UNKNOWN/owner-unproven until the original C5AN
+      // physically confirms an actual controller-offered 085F; only then
+      // FIX5 changes role 0 -> 2 in that exact fresh epoch.
+      const bool common=::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==2u &&
+        ::thermia_clean::migration_runtime::runtime().session.write_arm_ms!=0u &&
+        ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().session.w2r33_trial_used &&
+        ::thermia_clean::migration_runtime::runtime().session.w2r33_trial_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().session.c5cd_auto_entry_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().session.s92_rejoin_approved;
+      // FIX13: exact, physically recorded 07D0/19 INFO ACK(s) may
+      // arrive during the existing 500+200ms asynchronous button sequence.
+      // It is transport-only and must not impersonate the 085F role.
+      const bool svc6f13_bounded_prefix=
+        ::thermia_clean::migration_runtime::runtime().session.svc6f13_pre085f_07d0_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        ::thermia_clean::migration_runtime::runtime().session.svc6f13_pre085f_07d0_count>=1u &&
+        ::thermia_clean::migration_runtime::runtime().session.svc6f13_pre085f_07d0_count<=8u &&
+        ::thermia_clean::migration_runtime::runtime().session.write_runtime_fc16_ack_count==::thermia_clean::migration_runtime::runtime().session.svc6f13_pre085f_07d0_count &&
+        ::thermia_clean::migration_runtime::runtime().session.write_runtime_last_ack_start==0x07D0u &&
+        ::thermia_clean::migration_runtime::runtime().session.write_runtime_last_ack_count==19u &&
+        ::thermia_clean::core_helpers::native_stamp_since_floor(::thermia_clean::migration_runtime::runtime().session.write_runtime_last_ack_ms,::thermia_clean::migration_runtime::runtime().session.native_session_order_floor,millis());
+      const bool fresh_manual=common && ::thermia_clean::migration_runtime::runtime().session.svc6f6_manual_recovery_pending &&
+        ((::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_role==0u && ::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_epoch==0u &&
+          ::thermia_clean::migration_runtime::runtime().session.write_runtime_085f_acked==0u &&
+          (::thermia_clean::migration_runtime::runtime().session.write_runtime_fc16_ack_count==0u || svc6f13_bounded_prefix)) ||
+         (::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_role==2u &&
+          ::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+          ::thermia_clean::migration_runtime::runtime().session.write_runtime_085f_acked>=1u));
+      const bool adopted_auto=common && !::thermia_clean::migration_runtime::runtime().session.svc6f6_manual_recovery_pending &&
+        ::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_epoch==::thermia_clean::migration_runtime::runtime().session.write_arm_ms &&
+        (::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_role==1u || ::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_role==2u);
+      // A valid early INFO transport receipt cannot grant owner or a
+      // 085F role, but it also cannot make the pending manual trial fail.
+      // Reject real RX corruption, peer contention and unknown shapes.
+      const bool svc6f13_clean_transition=
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc16_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_runtime_unknown_fc03_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().session.c5bo_peer_native_reply_seen==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc17_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.write_peer_fc16_ack_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.s92_v5_crc_shadow_disagreements==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.s92_v5_ambiguous_count==0u &&
+        ::thermia_clean::migration_runtime::runtime().transport.thermia_parser_resync_count==::thermia_clean::migration_runtime::runtime().session.write_resync_baseline &&
+        ::thermia_clean::migration_runtime::runtime().transport.thermia_rx_buffer_drop_count==::thermia_clean::migration_runtime::runtime().session.write_drop_baseline;
+      const bool armed=(fresh_manual || adopted_auto) && svc6f13_clean_transition;
+      ESP_LOGW("thermia_write",
+        "[SVC6F13] ROLE_COMMIT_CHECK scope=%u prefix=%u ack=%u 085f=%u role=%u epoch=%u clean=%u owner=UNPROVEN",
+        unsigned(common),unsigned(svc6f13_bounded_prefix),
+        unsigned(::thermia_clean::migration_runtime::runtime().session.write_runtime_fc16_ack_count),
+        unsigned(::thermia_clean::migration_runtime::runtime().session.write_runtime_085f_acked),
+        unsigned(::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_role),unsigned(::thermia_clean::migration_runtime::runtime().session.write_arm_ms),
+        unsigned(svc6f13_clean_transition));
+      ::thermia_clean::migration_runtime::runtime().session.svc6f6_manual_recovery_pending=false;
+      if (!armed) {
+        id(svc6_hj_status)->publish_state(
+          ::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==1u
+            ? "RUNNING / PARTIAL / verified cold-start stage1; existing R1 fallback, no retained TX"
+            : "COMPLETE / NEGATIVE / W2R34 retained role denied; no new ACK or setting TX");
+        ESP_LOGW("thermia_write", "[SVC6] HOT_REJOIN_ROLE_DENIED coldStage=%u noExtraTX=1",
+          unsigned(::thermia_clean::migration_runtime::runtime().session.write_stage==1u));
+        // A refused retained experiment must not leave stage40 armed.
+        // Never cancel a genuine cold stage1 fallback.
+        if (::thermia_clean::migration_runtime::runtime().session.write_active && ::thermia_clean::migration_runtime::runtime().session.write_stage==40u &&
+            ::thermia_clean::migration_runtime::runtime().session.main01_m6_session_state==2u)
+          id(s92_manual_dcm_abort).press();
+        return;
+      }
+      ::thermia_clean::migration_runtime::runtime().session.svc6_hj_epoch=::thermia_clean::migration_runtime::runtime().session.write_arm_ms;
+      ::thermia_clean::migration_runtime::runtime().session.svc6_hj_start_ms=millis()?millis():1u;
+      ::thermia_clean::migration_runtime::runtime().session.svc6_hj_monitoring=true;
+      id(svc6_hj_status)->publish_state(
+        fresh_manual
+          ? "RUNNING / PARTIAL / W2R34 NEW MANUAL -> wait REAL 085F ACK -> 0884 -> REAL 0708 INFO CURRENT4"
+          : (::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_role==1u
+            ? "RUNNING / PARTIAL / RETAINED_RUNTIME -> REAL 0884 -> 0708 INFO CURRENT4"
+            : "RUNNING / PARTIAL / AUTO C5DE -> REAL 085F ACK -> 0884 -> REAL 0708 INFO CURRENT4"));
+      ESP_LOGE("thermia_write",
+        "[SVC6F6] HOT_REJOIN_SCOPED_ARMED epoch=%u role=%u manualNew=%u adoptedAuto=%u real085f=%u SAME_EPOCH_ONLY NO_UNSOLICITED_TX",
+        unsigned(::thermia_clean::migration_runtime::runtime().session.svc6_hj_epoch),unsigned(::thermia_clean::migration_runtime::runtime().session.svc6f5_entry_role),
+        unsigned(fresh_manual),unsigned(adopted_auto),
+        unsigned(::thermia_clean::migration_runtime::runtime().session.write_runtime_085f_acked));
+- id: cal26_begin
+  mode: single
+  parameters:
+    clear: bool
+  then:
+  - lambda: |-
+      (void)0; // Profile: disabled semantic script.
+- id: cal32_nonf1_dispatch
+  mode: single
+  then:
+  - lambda: |-
+      (void)0; // Profile: disabled semantic script.
+- id: w2r56_calendar_batch_dispatch
+  mode: single
+  then:
+  - lambda: |-
+      (void)0; // Profile: disabled semantic script.
+- id: cm930u_shared_user_control
+  mode: single
+  parameters:
+    descriptor: int
+    target_raw: int
+  then:
+  - lambda: |-
+      (void)0; // Profile: disabled semantic script.
+- id: oemw_prepare_descriptor_preview
+  mode: single
+  parameters:
+    descriptor: int
+    target_raw: int
+  then:
+  - lambda: |-
+      (void)0; // Profile: disabled semantic script.
+- id: main01_m6_transition
+  mode: queued
+  max_runs: 8
+  parameters:
+    event_code: int
+  then:
+  - lambda: |-
+      ::thermia_clean::native_engine::native_engine_instance().reference_event(event_code,millis(),
+        ::thermia_clean::migration_registers::app_transition,
+        [&](const char* msg){id(w104_paged_resync_status).publish_state(msg);},
+        [&](bool active){id(thermia_write_runtime_active_sensor)->publish_state(active);});

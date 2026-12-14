@@ -1,0 +1,24 @@
+# Existing OEM iTec ODU identification bits; XTR native only (ALL already includes these IDs).
+sensor:
+  - platform: template
+    id: cm930u_value_itec_odu_refrigerant_code
+    name: "Outdoor Unit | Refrigerant Code (0 R410A, 1 R32)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::itec_odu_refrigerant_code) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_itec_odu_refrigerant_code));
+  - platform: template
+    id: cm930u_value_itec_odu_split_code
+    name: "Outdoor Unit | Construction Code (0 Mono, 1 Split)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: 15s
+    lambda: |-
+      const auto read = ::thermia_clean::migration_runtime::runtime().universal.cm930u_cache;
+      const float value = read ? read(::thermia_clean::universal_rc3::cm930_decode::itec_odu_split_code) : NAN;
+      return ::thermia_clean::publication::number_if_changed(value, *id(cm930u_value_itec_odu_split_code));
