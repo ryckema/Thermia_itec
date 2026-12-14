@@ -1,7 +1,7 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1-auth",
   "edition": "PUBLIC",
-  "status": "SOURCE / OFFLINE TESTED; TARGET COMPILED (18/18)",
+  "status": "SOURCE / OFFLINE STRUCTURAL CANDIDATE; 18/18 TARGET COMPILED on prior 1.1.0 only",
   "experiment_status": "PREPARED / NOT RUN",
   "baseline": "Internal Core 1.0 FINAL (private source retained)",
   "public_recording_reference": "ryckema/Thermia_itec Write User 1.1, blob 850212bb9a9f4751b83bb9b1986c3c6b546e343b; previously published single exact match, unknown rejected",
@@ -167,7 +167,7 @@
   "module_count": 97,
   "private_energy_removed": true,
   "private_approval_disabled": true,
-  "target_compiled": true,
+  "target_compiled": false,
   "live": false,
   "visibility_checks": 36,
   "host_policy_tests": {
@@ -191,7 +191,7 @@
     "geometry_lookup_equivalence_addresses": 65536,
     "read_only_hours_counters": 5,
     "distribution_metadata": "Diagnostic | Universal Distribution",
-    "target_compiled": true,
+    "target_compiled": false,
     "live": false,
     "full_resolver_rerun": true,
     "passive_empty_globals_removed": true,
@@ -365,7 +365,19 @@
       "atec/write_user"
     ],
     "build_validation_status": "COMPLETE / POSITIVE",
-    "live_validation_status": "PREPARED / NOT RUN"
+    "live_validation_status": "PREPARED / NOT RUN",
+    "xtr_auth_candidate": {
+      "scope": "XTR dcm_read_only and write_user only",
+      "modes": "all four nonzero owner-local DCM substitutions -> keyed response; no keys -> previously public exact replay; partial -> no response",
+      "existing_static_bytes_unchanged": true,
+      "rx_only_on_invalid": true,
+      "source_only": true,
+      "compiled": false,
+      "flashed": false,
+      "live": false,
+      "previous_18_target_builds": "historical 1.1.0 evidence only",
+      "other_models_unchanged": true
+    }
   },
-  "prior_validation_scope": "Host policy, profile digests and dashboard simulation below are historical 1.0.0 evidence; not new 1.1.0 integrated test results."
+  "prior_validation_scope": "All 18 canonical digests and CI target builds are historical 1.1.0 evidence. The 1.1.1 XTR native UART/auth changes are not target compiled or flashed."
 }
