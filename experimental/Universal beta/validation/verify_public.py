@@ -207,7 +207,7 @@ def main():
   raw_esp=esphome_path.read_bytes()
   raw_norm=raw_esp.replace(b'../../../components/thermia_itec/',b'components/thermia_itec/')
   assert sha(raw_norm)[:20]==esp_name
-  c=load(uart_path)['debug']['after']['sequence'][0]['lambda']
+  c=load(uart_path)['debug']['sequence'][0]['lambda']
   assert 'const uint32_t dcm_keys[4]' in c
   assert 'if(any_keys && !all_keys) return false;' in c
   assert 'if(all_keys)' in c and 'local_approval::encrypt' in c

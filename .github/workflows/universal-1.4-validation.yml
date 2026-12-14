@@ -13,26 +13,8 @@ jobs:
   source:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    outputs:
-      firmware_changed: ${{ steps.scope.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
-      - name: Determine whether firmware changed
-        id: scope
-        env:
-          BEFORE: ${{ github.event.before }}
-          EVENT: ${{ github.event_name }}
-        shell: bash
-        run: |
-          if [ "$EVENT" != push ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          elif git diff --quiet "$BEFORE" "$GITHUB_SHA" -- 'experimental/Universal beta/xtr_core' 'experimental/Universal beta/thermia.yaml' 'experimental/Universal beta/packages/release_info.yaml'; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -41,8 +23,6 @@ jobs:
         working-directory: experimental/Universal beta
         run: python validation/verify_public.py
   build:
-    needs: source
-    if: needs.source.outputs.firmware_changed == 'true'
     name: ${{ matrix.model }} / ${{ matrix.profile }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -99,7 +79,25 @@ jobs:
         run: |
           if ! esphome config Thermia.yaml > config.log 2>&1; then
             echo "::error::ESPHome configuration failed for this pinned model/profile."
-            grep -Ei 'error:|failed config|unable to find|not found|duplicate' config.log | sed -E 's/0x[0-9A-Fa-f]+/[hex omitted]/g' | cut -c1-200 | head -n 30 || true
+            python - <<'PY'
+          import pathlib, re
+          log = pathlib.Path("config.log").read_text(errors="replace")
+          log = re.sub(r"\x1b\[[0-9;]*m", "", log)
+          count = 0
+          for line in log.splitlines():
+              stripped = line.strip()
+              if not stripped or len(stripped) > 250:
+                  continue
+              # Only short schema diagnostics, not configuration source or raw protocol data.
+              if re.search(r"0x[0-9a-f]+|[0-9a-f]{24,}|(?:\b\d+\s*,\s*){8,}|\blambda\s*:|\breturn\s", stripped, re.I):
+                  continue
+              if not re.search(r"failed config|\[source |error|invalid|not found|unknown|not allowed|not a valid|not defined|does not|cannot|could not|couldn't|unable|must|required|expected|missing|duplicate|not supported|not recognized|no such|not permitted|not specified|not available|already|warning|failed", stripped, re.I):
+                  continue
+              print(stripped)
+              count += 1
+              if count >= 40:
+                  break
+          PY
             exit 1
           fi
           echo "ESPHome config PASS"
