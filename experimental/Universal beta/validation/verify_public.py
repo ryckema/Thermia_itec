@@ -260,7 +260,12 @@ def main():
    cfg=load(esp)
    assert '-DTHERMIA_COMPOSED_MODEL_MASK='+str(mask) in cfg['build_flags'],name
    assert '-DTHERMIA_FIRMWARE_PROFILE='+str(profs.index(profile)) in cfg['build_flags'],name
-   assert any(head[model] in h for h in cfg['includes']),name
+   # Native profiles carry the model-specific target header. Passive uses the common decoder and model mask.
+   assert (x/'components/thermia_itec'/head[model]).is_file(),name
+   if profile!='passive':
+    assert any(head[model] in h for h in cfg['includes']),name
+   else:
+    assert any('model_decoder.h' in h for h in cfg['includes']),name
    for h in cfg['includes']:
     assert contained(esp.parent/h).is_file(),(name,h)
     total_headers+=1

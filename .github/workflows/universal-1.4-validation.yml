@@ -69,7 +69,7 @@ jobs:
           pathlib.Path("secrets.yaml").write_text(
               'wifi_ssid: "CI_BUILD_ONLY"\nwifi_password: "ci-build-only-123"\n'
               'thermia_fallback_password: "ci-fallback-123"\n'
-              'thermia_api_encryption_key: "' + base64.b64encode(bytes(32)).decode() + '"\n'
+              'thermia_api_encryption_key: "' + base64.b64encode(bytes(range(32))).decode() + '"\n'
               'thermia_ota_password: "ci-ota-only-123"\n'
           )
           PY
@@ -91,7 +91,7 @@ jobs:
               # Only short schema diagnostics, not configuration source or raw protocol data.
               if re.search(r"0x[0-9a-f]+|[0-9a-f]{24,}|(?:\b\d+\s*,\s*){8,}|\blambda\s*:|\breturn\s", stripped, re.I):
                   continue
-              if not re.search(r"failed config|\[source |error|invalid|not found|unknown|not allowed|not a valid|not defined|does not|cannot|could not|couldn't|unable|must|required|expected|missing|duplicate|not supported|not recognized|no such|not permitted|not specified|not available|already|warning|failed", stripped, re.I):
+              if not re.search(r"failed config|\[source |error|invalid|not found|unknown|not allowed|not a valid|not defined|does not|cannot|could not|couldn't|unable|must|required|expected|missing|duplicate|not supported|not recognized|no such|not permitted|not specified|not available|already|warning|failed|reserved|provides no protection", stripped, re.I):
                   continue
               print(stripped)
               count += 1
