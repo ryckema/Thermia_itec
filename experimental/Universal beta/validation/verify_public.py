@@ -35,6 +35,14 @@ def assemble(model,profile,base=None):
   'oem_hours':{'tag':'include','value':"packages/oem_telemetry/${'hours_passive' if firmware_profile == 'passive' else 'hours_native'}.yaml"}
  }
  p=contained(ROOT/'packages/profiles'/model/(profile+'.yaml'));selected=load(p)
+ # Reconstruct the frozen 1.0 base digests for comparison only. Live XTR
+ # native candidates below use two additional content-addressed modules.
+ if model=='xtr' and profile in ('dcm_read_only','write_user'):
+  old_uart={'dcm_read_only':'6700ca2f527cff6b3704','write_user':'43fd6a4d81be60ea45bc'}[profile]
+  old_esp={'dcm_read_only':'1399c9aa975dc653ee07','write_user':'fb6c77fe92fe696042fd'}[profile]
+  selected['uart']['value']='../../modules/uart/'+old_uart+'.yaml'
+  selected['esphome']['value']='../../modules/esphome/'+old_esp+'.yaml'
+  for i in range(4):selected['substitutions'].pop('thermia_native_dcm_key_'+str(i))
  out={};refs=[]
  for key,ref in selected.items():
   if key=='substitutions':
@@ -92,7 +100,7 @@ def check_additions(cfg,profile):
  hours=load(ROOT/'packages/oem_telemetry'/('hours_passive.yaml' if profile=='passive' else 'hours_native.yaml'))
  assert set(release)=={'text_sensor'} and set(hours)=={'sensor'}
  assert len(release['text_sensor'])==1 and release['text_sensor'][0]['id']=='thermia_universal_distribution'
- assert '1.1.0 Experimental / PUBLIC' in release['text_sensor'][0]['lambda']
+ assert '1.1.1 Experimental / PUBLIC' in release['text_sensor'][0]['lambda']
  assert len(hours['sensor'])==5 and {e['id'] for e in hours['sensor']}==HOUR_IDS
  base_ids={e['id'] for group in cfg.values() if isinstance(group,list) for e in group if isinstance(e,dict) and 'id' in e}
  assert not (base_ids & (HOUR_IDS|{'thermia_universal_distribution'}))
@@ -118,7 +126,36 @@ def main():
   assert not any('cm930_private_' in k for k in cfg['substitutions'])
   print(m,p,'PASS')
  assert seen==set((m,p) for m in MODELS for p in PROFILES)
- assert refs=={str(f.relative_to(ROOT)) for f in (ROOT/'packages/modules').rglob('*.yaml')}
+ # New XTR auth candidate, kept separate from historical base digests.
+ extra={
+  'packages/modules/uart/9bc7b78a69e4f3ba7712.yaml',
+  'packages/modules/uart/5fb6413c073ed47e499c.yaml',
+  'packages/modules/esphome/4864db01653749fc0cf7.yaml',
+  'packages/modules/esphome/6b1ddad7e31a364da168.yaml',
+ }
+ assert refs=={str(f.relative_to(ROOT)) for f in (ROOT/'packages/modules').rglob('*.yaml')}-extra
+ for profile,uart_name,esp_name in (('dcm_read_only','9bc7b78a69e4f3ba7712','4864db01653749fc0cf7'),('write_user','5fb6413c073ed47e499c','6b1ddad7e31a364da168')):
+  p=ROOT/'packages/profiles/xtr'/(profile+'.yaml');cfg=load(p)
+  for i in range(4):assert cfg['substitutions']['thermia_native_dcm_key_'+str(i)]=='0u'
+  assert cfg['uart']['value']=='../../modules/uart/'+uart_name+'.yaml'
+  assert cfg['esphome']['value']=='../../modules/esphome/'+esp_name+'.yaml'
+  uart_path=ROOT/'packages/modules/uart'/(uart_name+'.yaml')
+  esphome_path=ROOT/'packages/modules/esphome'/(esp_name+'.yaml')
+  raw=uart_path.read_bytes();assert sha(raw)[:20]==uart_name
+  raw_esp=esphome_path.read_bytes()
+  raw_norm=raw_esp.replace(b'../../../components/thermia_itec/',b'components/thermia_itec/')
+  assert sha(raw_norm)[:20]==esp_name
+  c=load(uart_path)['debug']['after']['sequence'][0]['lambda']
+  assert 'const uint32_t dcm_keys[4]' in c
+  assert 'if(any_keys && !all_keys) return false;' in c
+  assert 'if(all_keys)' in c and 'local_approval::encrypt' in c
+  assert 'known_challenge[29]' in c and 'known_response[21]' in c
+  assert 'std::equal(req.begin(),req.end(),known_challenge)' in c
+  assert 'const uint16_t crc=crc16_modbus(out.data(),19u);' in c
+  deps=load(esphome_path)['includes']
+  assert '../../../components/thermia_itec/local_approval_provider.h' in deps
+  assert (ROOT/'components/thermia_itec/local_approval_provider.h').is_file()
+ print('XTR dynamic/static auth candidate SOURCE checks PASS (2 native profiles)')
  try:assemble('xtr','service')
  except ValueError:pass
  else:raise AssertionError('Service selector accepted')

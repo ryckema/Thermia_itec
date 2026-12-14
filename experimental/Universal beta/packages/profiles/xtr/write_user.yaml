@@ -6,6 +6,11 @@ substitutions:
   show_xt: false
   show_xtr: true
   show_atec: false
+  # Optional owner-local DCM substitutions; missing secrets are never referenced.
+  thermia_native_dcm_key_0: "0u"
+  thermia_native_dcm_key_1: "0u"
+  thermia_native_dcm_key_2: "0u"
+  thermia_native_dcm_key_3: "0u"
   cm930_hide_legacy_controls: 'false'
   cm930_view_hide_atec: ${not show_atec}
   cm930_view_hide_itec: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
@@ -27,7 +32,7 @@ substitutions:
   show_energy_advanced: false
   show_calibration: false
   show_runtime_protocol_trace: false
-esphome: !include ../../modules/esphome/fb6c77fe92fe696042fd.yaml
+esphome: !include ../../modules/esphome/6b1ddad7e31a364da168.yaml
 esp32: !include ../../modules/esp32/83f31c9fb70c79873479.yaml
 psram: !include ../../modules/psram/a7ca1780b66993ceb420.yaml
 preferences: !include ../../modules/preferences/18d6364a2f9bf4c65557.yaml
@@ -40,7 +45,7 @@ logger: !include ../../modules/logger/640f2d82957cc17058f8.yaml
 time: !include ../../modules/time/bef2ddb154709f8d7aa2.yaml
 switch: !include ../../modules/switch/b2880f9026173e77fae9.yaml
 globals: !include ../../modules/globals/3e8c765ed036aeab7ae3.yaml
-uart: !include ../../modules/uart/43fd6a4d81be60ea45bc.yaml
+uart: !include ../../modules/uart/5fb6413c073ed47e499c.yaml
 sensor: !include ../../modules/sensor/2517ce84a04ead066979.yaml
 binary_sensor: !include ../../modules/binary_sensor/d5d14e29efdd22af8b14.yaml
 text_sensor: !include ../../modules/text_sensor/f517fb11892c7fefecc6.yaml

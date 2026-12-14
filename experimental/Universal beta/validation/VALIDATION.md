@@ -1,3 +1,9 @@
+## 2026-12-14 — XTR native authentication selection (Universal 1.1.1 auth candidate)
+
+**SOURCE / PREPARED / NOT RUN for target and live.** XTR DCM Read Only and Write User profiles now have a keyed response when all four owner-local numeric DCM substitutions are supplied; without keys they retain the exact already-public 29-byte challenge/21-byte response path. Partial keys reject the challenge without fallback. Unrecognized challenge and unconfirmed native session remain RX/listen with existing STOP/ABORT and physical TX guards; no static replay on failed keyed login. The four missing substitutions default to 0u; no `!secret` is referenced unless the owner explicitly adds all four to their own wrapper YAML. One existing UART owner and retained model profiles; no additional TX scheduler, write grant or controller edit.
+
+The 18/18 target-compilation results below concern **the prior 1.1.0 source only**. The updated validator reconstructs those historical canonical digests separately from the changed XTR modules and adds source-level dual-auth checks. **A complete current ESPHome compile and a bounded XTR live qualification remain required.** No new-controller TX is authorized by this source preparation. Rollback: original main 1.1.0 before applying this candidate branch.
+
 # Universal 1.1.0 Experimental — validation
 
 **SOURCE / OFFLINE TESTED / TARGET COMPILED (18/18).** The 1.0.0 validation below is historical; the following 1.1.0 CI evidence is separate.
