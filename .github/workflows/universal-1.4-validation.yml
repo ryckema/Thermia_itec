@@ -13,8 +13,26 @@ jobs:
   source:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      firmware_changed: ${{ steps.scope.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Determine whether firmware changed
+        id: scope
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        shell: bash
+        run: |
+          if [ "$EVENT" != push ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          elif git diff --quiet "$BEFORE" "$GITHUB_SHA" -- 'experimental/Universal beta/xtr_core' 'experimental/Universal beta/thermia.yaml' 'experimental/Universal beta/packages/release_info.yaml'; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -23,6 +41,8 @@ jobs:
         working-directory: experimental/Universal beta
         run: python validation/verify_public.py
   build:
+    needs: source
+    if: needs.source.outputs.firmware_changed == 'true'
     name: ${{ matrix.model }} / ${{ matrix.profile }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
