@@ -1,0 +1,95 @@
+name: Universal 1.4.0 source and ESPHome build matrix
+on:
+  push:
+    branches:
+      - experimental/universal-2-auth
+    paths:
+      - 'experimental/Universal beta/**'
+      - '.github/workflows/universal-1.4-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pyyaml jinja2
+      - name: Verify source identity and profile composition
+        working-directory: experimental/Universal beta
+        run: python validation/verify_public.py
+  build:
+    name: ${{ matrix.model }} / ${{ matrix.profile }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        model: [itec, eco, split, xt, xtr, atec]
+        profile: [passive, dcm_read_only, write_user, service]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned ESPHome
+        run: python -m pip install esphome==2026.9.0
+      - name: Prepare isolated compile-only wrapper
+        env:
+          THERMIA_MODEL: ${{ matrix.model }}
+          THERMIA_PROFILE: ${{ matrix.profile }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/thermia-universal-1-4"
+          cd "$RUNNER_TEMP/thermia-universal-1-4"
+          python - <<'PY'
+          import base64, json, os, pathlib
+          model = os.environ["THERMIA_MODEL"]
+          profile = os.environ["THERMIA_PROFILE"]
+          sha = os.environ["GITHUB_SHA"]
+          pathlib.Path("Thermia.yaml").write_text(
+              'substitutions:\n'
+              '  device_name: "thermia-ci"\n'
+              '  friendly_name: "Thermia CI"\n'
+              '  heatpump_model: ' + json.dumps(model) + '\n'
+              '  firmware_profile: ' + json.dumps(profile) + '\n'
+              'packages:\n'
+              '  thermia:\n'
+              '    url: https://github.com/ryckema/Thermia_itec\n'
+              '    ref: ' + json.dumps(sha) + '\n'
+              '    file: "experimental/Universal beta/thermia.yaml"\n'
+              '    refresh: never\n'
+          )
+          # Synthetic connectivity values only. No controller credentials or physical I/O.
+          pathlib.Path("secrets.yaml").write_text(
+              'wifi_ssid: "CI_BUILD_ONLY"\nwifi_password: "ci-build-only-123"\n'
+              'thermia_fallback_password: "ci-fallback-123"\n'
+              'thermia_api_encryption_key: "' + base64.b64encode(bytes(32)).decode() + '"\n'
+              'thermia_ota_password: "ci-ota-only-123"\n'
+          )
+          PY
+      - name: ESPHome configuration validation
+        working-directory: ${{ runner.temp }}/thermia-universal-1-4
+        shell: bash
+        run: |
+          if ! esphome config Thermia.yaml > config.log 2>&1; then
+            echo "::error::ESPHome configuration failed for this pinned model/profile."
+            grep -Ei 'error:|failed config|unable to find|not found|duplicate' config.log | sed -E 's/0x[0-9A-Fa-f]+/[hex omitted]/g' | cut -c1-200 | head -n 30 || true
+            exit 1
+          fi
+          echo "ESPHome config PASS"
+      - name: ESP32-S3 target compile (no upload)
+        working-directory: ${{ runner.temp }}/thermia-universal-1-4
+        shell: bash
+        run: |
+          if ! esphome compile Thermia.yaml > compile.log 2>&1; then
+            echo "::error::ESPHome target compile failed for this pinned model/profile."
+            grep -Ei 'fatal error:|error:|undefined reference|not found' compile.log | sed -E 's/0x[0-9A-Fa-f]+/[hex omitted]/g' | cut -c1-200 | head -n 30 || true
+            exit 1
+          fi
+          echo "ESP32-S3 target compile PASS; no upload, no physical bus operation"

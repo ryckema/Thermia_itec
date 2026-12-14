@@ -6,8 +6,6 @@ substitutions:
   show_xt: false
   show_xtr: false
   show_atec: false
-  cm930_private_approval_enabled: 'false'
-  cm930_private_approval_body: return false;
   cm930_hide_legacy_controls: 'false'
   cm930_view_hide_atec: ${not show_atec}
   cm930_view_hide_itec: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}

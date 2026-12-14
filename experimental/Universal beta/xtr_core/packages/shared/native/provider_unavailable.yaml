@@ -1,0 +1,5 @@
+# Same callback contract. No verified ATEC owner-local provider is available in this source.
+# Do not substitute XTR credentials or widen the existing physical TX scope.
+substitutions:
+  cm930_private_approval_enabled: 'false'
+  cm930_private_approval_body: return false;

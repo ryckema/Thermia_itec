@@ -1,11 +1,11 @@
-# Thermia Universal C++ Core — shared six-model 1.9.35 baseline, Universal 1.3.0
+# Thermia Universal C++ Core — shared six-model 1.9.35 baseline, Universal 1.4.0
 # Experimental SOURCE candidate; ESPHome 2026.9.0. Native profiles use locally supplied DCM credentials.
 # Retain your existing device identity, secrets, GPIO wiring and NVS.
 substitutions:
   # Repository-owned build metadata. Do not override in device YAML.
-  # Update source ID with python verify_build_metadata.py --write after staging firmware source changes.
-  thermia_core_version: "1.9.35-universal.2"
-  thermia_source_id: "5072c28874c41d9b9295"
+  # Source ID: first 20 hex characters of Git tree SHA for xtr_core with source ID normalized to 20 zeroes.
+  thermia_core_version: "1.9.35-universal.3"
+  thermia_source_id: "dbccb53189d84b125628"
 
   device_name: "thermia-itec-xtr"
   friendly_name: "Thermia iTec XTR"
@@ -61,6 +61,8 @@ substitutions:
 # Use existing secrets.yaml. Keep packages/ and components/ together.
 packages:
   thermia: !include packages/profiles/${heatpump_model}/${firmware_profile}.yaml
+  # One provider interface for every native profile; Passive never loads a provider.
+  native_provider: !include packages/${'oem_telemetry/disabled' if firmware_profile == 'passive' else ('shared/native/provider_unavailable' if heatpump_model == 'atec' else 'shared/native/provider_cm930')}.yaml
   # Only an enabled existing provider needs the owner's local secrets.
   native_onboarding: !include packages/oem_telemetry/${'disabled' if firmware_profile == 'passive' else 'native_onboarding'}.yaml
   measured_energy: !include packages/${'oem_telemetry/disabled' if firmware_profile == 'passive' else 'energy_metered/active'}.yaml

@@ -1,10 +1,10 @@
-# Thermia Universal 1.3.0 Common Core Experimental — PUBLIC distribution
+# Thermia Universal 1.4.0 Shared Provider Experimental — PUBLIC distribution
 # ESPHome 2026.9.0. Start with RX-only Passive. Preserve existing identity and wiring.
 substitutions:
   device_name: "thermia-itec"
   friendly_name: "Thermia iTec"
 
-  # passive | dcm_read_only | write_user | service (XTR only)
+  # passive | dcm_read_only | write_user | service (model-supported functions only)
   firmware_profile: "passive"
   # itec | eco | split | xt | xtr | atec
   heatpump_model: "xtr"

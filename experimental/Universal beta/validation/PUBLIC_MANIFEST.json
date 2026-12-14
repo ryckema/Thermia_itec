@@ -1,7 +1,7 @@
 {
-  "version": "1.3.0-shared-core",
+  "version": "1.4.0-shared-provider",
   "edition": "PUBLIC experimental candidate",
-  "status": "SOURCE / OFFLINE STATIC GRAPH CHECKED; CURRENT TARGET COMPILE AND LIVE NOT RUN",
+  "status": "SOURCE / STAGED GIT TREE CHECKED; CURRENT TARGET COMPILE AND LIVE NOT RUN",
   "experiment_status": "PREPARED / NOT RUN",
   "baseline": "Internal Core 1.0 FINAL (private source retained)",
   "public_recording_reference": "ryckema/Thermia_itec Write User 1.1, blob 850212bb9a9f4751b83bb9b1986c3c6b546e343b; previously published single exact match, unknown rejected",
@@ -433,6 +433,36 @@
       "private_material_protection": "No new private challenge-response, firmware secrets or raw 0x0708 emulation source transferred; public core uses prior published exact replay."
     }
   },
-  "prior_validation_scope": "1.1.0 18/18 TARGET COMPILED historical only. 1.2.0 XTR auth and 1.3.0 six-model source candidate have no target compile/live claims. See validation/VALIDATION.md.",
-  "new_active_profile_count": 24
+  "prior_validation_scope": "1.1.0 18/18 TARGET COMPILED historical only; 1.2.0, 1.3.0 and 1.4.0 candidates require their own target and live qualification.",
+  "new_active_profile_count": 24,
+  "current_release": {
+    "release": "1.4.0",
+    "core_version": "1.9.35-universal.3",
+    "source_id": "dbccb53189d84b125628",
+    "source_id_method": "First 20 hex characters of normalized xtr_core Git tree SHA; only thermia_source_id is normalized to twenty zeroes",
+    "baseline_commit": "ae26726a85ef7563bf586bd7afa52044b04cac99",
+    "models": [
+      "itec",
+      "eco",
+      "split",
+      "xt",
+      "xtr",
+      "atec"
+    ],
+    "profiles": [
+      "passive",
+      "dcm_read_only",
+      "write_user",
+      "service"
+    ],
+    "profile_combinations": 24,
+    "provider_interface": "Shared provider package selected centrally; all 18 active profiles no longer own provider definitions. Passive loads no provider.",
+    "non_xtr_scope": "Existing bounded Read Only provider scope retained for iTec/Eco/Split/XT; Write User and Service share the adapter but remain ineligible for new unqualified physical approval; ATEC unavailable adapter.",
+    "xtr_scope": "Existing XTR provider and unchanged native UART behavior; no new authentication material",
+    "staged_tree_checks": "18 active profiles changed, 2 provider packages added, core selector and metadata changed. All 6 Passive profiles, C++ components, and both UART modules unchanged.",
+    "current_target_compiled": false,
+    "current_live": false,
+    "qualification_status": "PREPARED / NOT RUN",
+    "rollback": "ae26726a85ef7563bf586bd7afa52044b04cac99"
+  }
 }

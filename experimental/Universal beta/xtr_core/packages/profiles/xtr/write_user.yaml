@@ -6,9 +6,6 @@ substitutions:
   show_xt: false
   show_xtr: true
   show_atec: false
-  # Shared private XTR native provider; actual controller acceptance required.
-  cm930_private_approval_enabled: "${'true' if ((thermia_native_dcm_key_0 | string | lower) not in ['0','0u','0x0','0x0u']) and ((thermia_native_dcm_key_1 | string | lower) not in ['0','0u','0x0','0x0u']) and ((thermia_native_dcm_key_2 | string | lower) not in ['0','0u','0x0','0x0u']) and ((thermia_native_dcm_key_3 | string | lower) not in ['0','0u','0x0','0x0u']) else 'false'}"
-  cm930_private_approval_body: !include ../../shared/native/xtr_approval_body.yaml
   cm930_hide_legacy_controls: 'false'
   cm930_view_hide_atec: ${not show_atec}
   cm930_view_hide_itec: ${not (show_itec_1stgen or show_eco or show_split or show_xt or show_xtr)}
